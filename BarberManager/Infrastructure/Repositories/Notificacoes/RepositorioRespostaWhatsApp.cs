@@ -75,18 +75,32 @@ public sealed class RepositorioRespostaWhatsApp
             .Distinct()
             .ToList();
 
+
+        var conexaoIdentity = new
+        {
+            Servidor = _authContext.Database
+        .GetDbConnection().DataSource,
+
+            Banco = _authContext.Database
+        .GetDbConnection().Database,
+
+            Estado = _authContext.Database
+        .GetDbConnection().State
+        };
         // PhoneNumber pertence ao contexto Identity.
-        var contatos = await _authContext.Users
-            .AsNoTracking()
-            .Where(u =>
-                usuariosIds.Contains(u.Id) &&
-                u.PhoneNumber != null)
-            .Select(u => new
-            {
-                u.Id,
-                u.PhoneNumber
-            })
-            .ToListAsync(cancellationToken);
+         var contatos = await _authContext.Users
+              .AsNoTracking()
+              .Where(u =>
+                  usuariosIds.Contains(u.Id) &&
+                  u.PhoneNumber != null)
+              .Select(u => new
+              {
+                  u.Id,
+                  u.PhoneNumber
+              })
+              .ToListAsync(cancellationToken);
+
+     
 
         var usuariosCorrespondentes = contatos
             .Where(u =>
@@ -95,11 +109,25 @@ public sealed class RepositorioRespostaWhatsApp
             .Select(u => u.Id)
             .ToHashSet();
 
-        return clientesVinculados
+        var diagnosticoTelefones = contatos
+    .Select(u => new
+    {
+        u.Id,
+        TelefoneOriginal = u.PhoneNumber,
+        TelefoneNormalizado = NormalizarTelefone(u.PhoneNumber ?? ""),
+        TelefoneRecebido = telefoneNormalizado,
+        Corresponde =
+            NormalizarTelefone(u.PhoneNumber ?? "") == telefoneNormalizado
+    })
+    .ToList();
+
+        var clientesvinculo = clientesVinculados
             .Where(c => usuariosCorrespondentes.Contains(c.UsuarioId))
             .Select(c => c.ClienteId)
             .Distinct()
             .ToList();
+
+        return clientesvinculo;
     }
 
     public async Task<List<Agendamento>> ObterAgendamentosElegiveisAsync(

@@ -104,7 +104,7 @@ namespace Infrastructure.Seeds.AuthUsers
                 SeedUser.UsuarioBarbeariaAdministrador,
                 SeedUser.EmailAdministradorBarbearia,
                 SeedUser.SenhaAdministradorBarbearia,
-                "+55(51)999635987");
+                "+55(51)999635997");
 
             var BarbeiroTeste = await ObterOuCriarUsuarioAsync(
                  userManager,
@@ -120,34 +120,34 @@ namespace Infrastructure.Seeds.AuthUsers
                SeedUser.UsuarioBarbeariaAdministrador1,
                "contato@oldschoolbarber.com.br",
                SeedUser.SenhaAdministradorBarbeariaTeste,
-               "+55(51)999635987");
+               "+55(51)999635988");
 
             var administradorBarbearia2 = await ObterOuCriarUsuarioAsync(
               userManager,
               SeedUser.UsuarioBarbeariaAdministrador2,
               "contato@imperiobarber.com.br",
               SeedUser.SenhaAdministradorBarbeariaTeste,
-              "+55(51)999635987");
+              "+55(51)999635989");
 
             var administradorBarbearia3 = await ObterOuCriarUsuarioAsync(
               userManager,
               SeedUser.UsuarioBarbeariaAdministrador3,
               "contato@domcorte.com.br",
               SeedUser.SenhaAdministradorBarbeariaTeste,
-              "+55(51)999635987");
+              "+55(51)999635990");
 
             var administradorBarbearia4 = await ObterOuCriarUsuarioAsync(
               userManager,
               SeedUser.UsuarioBarbeariaAdministrador4,
               "contato@primebarber.com.br",
               SeedUser.SenhaAdministradorBarbeariaTeste,
-              "+55(51)999635987");
+              "+55(51)999635981");
             var administradorBarbearia5 = await ObterOuCriarUsuarioAsync(
               userManager,
               SeedUser.UsuarioBarbeariaAdministrador5,
               "contato@blackbeard.com.br",
               SeedUser.SenhaAdministradorBarbeariaTeste,
-              "+55(51)999635987");
+              "+55(51)999635985");
             /////////////////////////
 
             await GarantirRoleAsync(
