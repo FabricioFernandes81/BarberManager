@@ -144,21 +144,6 @@ public sealed class CadastrarClienteWhatsAppService
 
             if (cliente is null)
             {
-                if (!string.IsNullOrWhiteSpace(cliente.Cpf))
-                {
-                    var cpfExistente = NormalizarCpf(cliente.Cpf);
-
-                    if (cpfExistente != cpf)
-                    {
-                        throw Erro(
-                            "O CPF informado é diferente do CPF já cadastrado para este cliente. É necessária uma atualização cadastral autorizada.");
-                    }
-                }
-
-                if (!cliente.Ativo)
-                    throw Erro("O perfil de cliente está inativo.");
-
-
                 cliente = new Cliente
                 {
                     Id = Guid.NewGuid(),
@@ -170,7 +155,6 @@ public sealed class CadastrarClienteWhatsAppService
                     Ativo = true
                 };
 
-               
                 var vinculo = CriarVinculo(
                     cliente.Id,
                     empresaId);
@@ -188,9 +172,20 @@ public sealed class CadastrarClienteWhatsAppService
                 return Sucesso(cliente.Id, false);
             }
 
+            // A partir daqui, cliente já existe.
+            if (!string.IsNullOrWhiteSpace(cliente.Cpf))
+            {
+                var cpfExistente = NormalizarCpf(cliente.Cpf);
+
+                if (cpfExistente != cpf)
+                {
+                    throw Erro(
+                        "O CPF informado é diferente do CPF já cadastrado para este cliente. É necessária uma atualização cadastral autorizada.");
+                }
+            }
+
             if (!cliente.Ativo)
                 throw Erro("O perfil de cliente está inativo.");
-
             // 6. Verificar o vínculo com a empresa.
 
             var vinculoExistente = await _repositorioCliente
