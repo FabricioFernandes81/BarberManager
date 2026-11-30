@@ -40,5 +40,10 @@ CancellationToken cancellationToken = default);
         Task CriarVinculoAsync(
             ClienteEmpresa vinculo,
             CancellationToken cancellationToken = default);
+
+        Task<bool> ExisteCpfEmOutroClienteAsync(
+            string cpf,
+            Guid usuarioId,
+            CancellationToken cancellationToken = default);
     }
 }

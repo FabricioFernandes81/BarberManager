@@ -137,5 +137,21 @@ namespace Infrastructure.Repositories.Clientes
 
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
+
+        public async Task<bool> ExisteCpfEmOutroClienteAsync(
+    string cpf,
+    Guid usuarioId,
+    CancellationToken cancellationToken = default)
+        {
+            var cpfNormalizado = new string(
+                cpf.Where(char.IsDigit).ToArray());
+
+            return await _dbContext.Clientes
+                .AsNoTracking()
+                .AnyAsync(
+                    x => x.Cpf == cpfNormalizado &&
+                         x.UsuarioId != usuarioId,
+                    cancellationToken);
+        }
     }
 }

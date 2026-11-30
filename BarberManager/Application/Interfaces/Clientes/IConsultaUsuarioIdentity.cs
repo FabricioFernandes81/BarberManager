@@ -1,4 +1,5 @@
-﻿using Domain.Entities.Clientes;
+﻿using Domain.Entities.AuthUsers;
+using Domain.Entities.Clientes;
 
 namespace Application.Interfaces.Clientes
 {
@@ -12,9 +13,12 @@ namespace Application.Interfaces.Clientes
        string telefone,
        Guid empresaId,
        CancellationToken cancellationToken = default);
-
+        Task<IReadOnlyList<Usuario>> ObterUsuariosPorTelefoneAsync(
+    string telefone,
+    CancellationToken cancellationToken = default);
 
     }
+
 
     public sealed record DadosContatoUsuarioDto(
         string? Email,

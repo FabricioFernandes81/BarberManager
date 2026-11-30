@@ -103,7 +103,31 @@ namespace Infrastructure.Services
             return clientesEncontrados.SingleOrDefault();
         }
 
+        public async Task<IReadOnlyList<Usuario>> ObterUsuariosPorTelefoneAsync(
+    string telefone,
+    CancellationToken cancellationToken = default)
+        {
+            var telefoneNormalizado = new string(
+                telefone.Where(char.IsDigit).ToArray());
 
+            if (string.IsNullOrWhiteSpace(telefoneNormalizado))
+                return Array.Empty<Usuario>();
+
+            return await _userManager.Users
+                .Where(x => x.PhoneNumber != null)
+                .Where(x =>
+                    x.PhoneNumber!
+                        .Replace("+", "")
+                        .Replace("(", "")
+                        .Replace(")", "")
+                        .Replace("-", "")
+                        .Replace(" ", "")
+                        .Replace(".", "")
+                        .Replace("/", "")
+                    == telefoneNormalizado)
+                .Take(2)
+                .ToListAsync(cancellationToken);
+        }
 
     }
 }

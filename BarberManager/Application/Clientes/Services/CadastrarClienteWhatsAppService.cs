@@ -18,17 +18,21 @@ public sealed class CadastrarClienteWhatsAppService
     private readonly IRepositorioCliente _repositorioCliente;
     private readonly IRepositorioConfiguracaoWhatsApp _repositorioConfiguracao;
     private readonly ILogger<CadastrarClienteWhatsAppService> _logger;
+    private readonly IConsultaUsuarioIdentity _consultaUsuarioIdentity;
+
 
     public CadastrarClienteWhatsAppService(
         UserManager<Usuario> userManager,
         IRepositorioCliente repositorioCliente,
         IRepositorioConfiguracaoWhatsApp repositorioConfiguracao,
-        ILogger<CadastrarClienteWhatsAppService> logger)
+        ILogger<CadastrarClienteWhatsAppService> logger,
+        IConsultaUsuarioIdentity consultaUsuarioIdentity)
     {
         _userManager = userManager;
         _repositorioCliente = repositorioCliente;
         _repositorioConfiguracao = repositorioConfiguracao;
         _logger = logger;
+        _consultaUsuarioIdentity = consultaUsuarioIdentity;
     }
 
     public async Task<CadastrarClienteWhatsAppResultadoDto> CadastrarAsync(
@@ -72,10 +76,10 @@ public sealed class CadastrarClienteWhatsAppService
 
         // 3. Localizar usuário existente pelo telefone.
 
-        var usuarios =  _userManager.Users
-            .Where(x => x.PhoneNumber == telefone)
-            .Take(2)
-            .ToList();
+        var usuarios = await _consultaUsuarioIdentity
+      .ObterUsuariosPorTelefoneAsync(
+          telefone,
+          cancellationToken);
 
         if (usuarios.Count > 1)
             throw Erro("Existe mais de uma conta associada ao telefone informado.");
@@ -125,6 +129,18 @@ public sealed class CadastrarClienteWhatsAppService
                 .ObterPorUsuarioIdAsync(
                     usuario.Id,
                     cancellationToken);
+            var cpfEmUso = await _repositorioCliente
+    .ExisteCpfEmOutroClienteAsync(
+        cpf,
+        usuario.Id,
+        cancellationToken);
+
+            if (cpfEmUso)
+            {
+                throw Erro(
+                    "O CPF informado já está vinculado a outro cadastro.");
+            }
+
 
             if (cliente is null)
             {
@@ -139,6 +155,16 @@ public sealed class CadastrarClienteWhatsAppService
                     Ativo = true
                 };
 
+                if (!string.IsNullOrWhiteSpace(cliente.Cpf))
+                {
+                    var cpfExistente = NormalizarCpf(cliente.Cpf);
+
+                    if (cpfExistente != cpf)
+                    {
+                        throw Erro(
+                            "O CPF informado é diferente do CPF já cadastrado para este cliente. É necessária uma atualização cadastral autorizada.");
+                    }
+                }
                 var vinculo = CriarVinculo(
                     cliente.Id,
                     empresaId);
@@ -188,29 +214,57 @@ public sealed class CadastrarClienteWhatsAppService
         }
         catch
         {
-            // Nunca excluir uma conta Identity preexistente.
-            // A exclusão compensatória só se aplica à conta criada
-            // exclusivamente por esta operação.
-
+            // A compensação só se aplica ao usuário Identity
+            // criado exclusivamente por esta operação.
             if (usuarioCriado)
             {
                 try
                 {
-                    var resultadoExclusao =
-                        await _userManager.DeleteAsync(usuario);
+                    // Antes de excluir o usuário, confirmar se o perfil
+                    // operacional chegou a ser persistido.
+                    var clientePersistido = await _repositorioCliente
+                        .ObterPorUsuarioIdAsync(
+                            usuario.Id,
+                            CancellationToken.None);
 
-                    if (!resultadoExclusao.Succeeded)
+                    if (clientePersistido is null)
                     {
-                        _logger.LogCritical(
-                            "Falha na compensação da conta Identity {UsuarioId}.",
-                            usuario.Id);
+                        var resultadoExclusao =
+                            await _userManager.DeleteAsync(usuario);
+
+                        if (!resultadoExclusao.Succeeded)
+                        {
+                            _logger.LogCritical(
+                                "Falha ao excluir usuário Identity {UsuarioId} durante compensação. Erros: {Errors}",
+                                usuario.Id,
+                                string.Join(
+                                    "; ",
+                                    resultadoExclusao.Errors.Select(x => x.Code)));
+                        }
+                        else
+                        {
+                            _logger.LogInformation(
+                                "Usuário Identity {UsuarioId} removido durante compensação.",
+                                usuario.Id);
+                        }
+                    }
+                    else
+                    {
+                        // O perfil existe. Excluir o Identity deixaria
+                        // o cadastro operacional sem uma conta associada.
+                        _logger.LogWarning(
+                            "Usuário Identity {UsuarioId} mantido porque o perfil Cliente {ClienteId} já foi persistido. Necessária reconciliação.",
+                            usuario.Id,
+                            clientePersistido.Id);
                     }
                 }
-                catch (Exception ex)
+                catch (Exception compensacaoEx)
                 {
+                    // Se não for possível confirmar a persistência,
+                    // preservar o Identity é a opção mais segura.
                     _logger.LogCritical(
-                        ex,
-                        "Erro ao compensar a conta Identity {UsuarioId}.",
+                        compensacaoEx,
+                        "Não foi possível confirmar a persistência do perfil Cliente do usuário {UsuarioId}. A conta Identity foi mantida para evitar inconsistência.",
                         usuario.Id);
                 }
             }
