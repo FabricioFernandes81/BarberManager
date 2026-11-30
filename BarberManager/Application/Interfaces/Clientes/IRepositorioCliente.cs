@@ -26,5 +26,19 @@ namespace Application.Interfaces.Clientes
 Guid usuarioId,
 Guid empresaId,
 CancellationToken cancellationToken = default);
+
+        Task<ClienteEmpresa?> ObterVinculoAsync(
+            Guid clienteId,
+            Guid empresaId,
+            CancellationToken cancellationToken = default);
+
+        Task CriarComVinculoAsync(
+            Cliente cliente,
+            ClienteEmpresa vinculo,
+            CancellationToken cancellationToken = default);
+
+        Task CriarVinculoAsync(
+            ClienteEmpresa vinculo,
+            CancellationToken cancellationToken = default);
     }
 }

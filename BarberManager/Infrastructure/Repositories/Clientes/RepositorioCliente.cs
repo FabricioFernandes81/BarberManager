@@ -97,5 +97,45 @@ namespace Infrastructure.Repositories.Clientes
                             e.Ativo),
                     cancellationToken);
         }
+
+        public async Task<ClienteEmpresa?> ObterVinculoAsync(
+         Guid clienteId,
+         Guid empresaId,
+         CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.ClientesEmpresas
+                .SingleOrDefaultAsync(
+                    x => x.ClienteId == clienteId &&
+                         x.EmpresaId == empresaId,
+                    cancellationToken);
+        }
+
+        public async Task CriarComVinculoAsync(
+            Cliente cliente,
+            ClienteEmpresa vinculo,
+            CancellationToken cancellationToken = default)
+        {
+            cliente.Empresas = new List<ClienteEmpresa>
+    {
+        vinculo
+    };
+
+            await _dbContext.Clientes.AddAsync(
+                cliente,
+                cancellationToken);
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task CriarVinculoAsync(
+            ClienteEmpresa vinculo,
+            CancellationToken cancellationToken = default)
+        {
+            await _dbContext.ClientesEmpresas.AddAsync(
+                vinculo,
+                cancellationToken);
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 }

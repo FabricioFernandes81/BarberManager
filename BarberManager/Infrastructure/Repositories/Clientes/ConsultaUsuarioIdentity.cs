@@ -37,9 +37,11 @@ namespace Infrastructure.Services
                 usuario.PhoneNumber);
         }
 
+
         public async Task<Guid?> ObterUsuarioIdPorTelefoneAsync(
-    string telefone,
-    CancellationToken cancellationToken = default)
+            string telefone,
+            Guid empresaId,
+            CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(telefone))
                 return null;
@@ -52,15 +54,56 @@ namespace Infrastructure.Services
             if (string.IsNullOrWhiteSpace(telefoneNormalizado))
                 return null;
 
-            var usuario = await _userManager.Users
+            // Primeiro localiza os usuários pelo telefone,
+            // removendo os caracteres de formatação no SQL.
+            var usuariosIds = await _userManager.Users
                 .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    x => x.PhoneNumber == telefoneNormalizado,
-                    cancellationToken);
+                .Where(x => x.PhoneNumber != null)
+                .Where(x =>
+                    x.PhoneNumber!
+                        .Replace("+", "")
+                        .Replace("(", "")
+                        .Replace(")", "")
+                        .Replace("-", "")
+                        .Replace(" ", "")
+                        .Replace(".", "")
+                        .Replace("/", "")
+                    == telefoneNormalizado)
+                .Select(x => x.Id)
+                .ToListAsync(cancellationToken);
 
-            return usuario?.Id;
+            if (usuariosIds.Count == 0)
+                return null;
+
+            // Agora considera somente clientes ativos
+            // vinculados à empresa da instância WhatsApp.
+            var clientesEncontrados = await _context.Clientes
+                .AsNoTracking()
+                .Where(c =>
+                    usuariosIds.Contains(c.UsuarioId) &&
+                    c.Ativo &&
+                    c.Empresas.Any(e =>
+                        e.EmpresaId == empresaId &&
+                        e.Ativo))
+                .Select(c => c.UsuarioId)
+                .Distinct()
+                .Take(2)
+                .ToListAsync(cancellationToken);
+
+            if (clientesEncontrados.Count > 1)
+            {
+                throw new Application.Common.Exceptions.CustomValidationException(
+                    new[]
+                    {
+                "Existe mais de um cliente ativo com este telefone " +
+                "vinculado à barbearia. É necessário revisar os cadastros."
+                    });
+            }
+
+            return clientesEncontrados.SingleOrDefault();
         }
 
-     
+
+
     }
 }

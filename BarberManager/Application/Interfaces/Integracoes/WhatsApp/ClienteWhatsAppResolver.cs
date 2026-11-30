@@ -52,9 +52,10 @@ namespace Application.Interfaces.Integracoes.WhatsApp
                 telefone.Where(char.IsDigit).ToArray());
 
             var usuarioId = await _consultaUsuario
-                .ObterUsuarioIdPorTelefoneAsync(
-                    telefoneNormalizado,
-                    cancellationToken);
+      .ObterUsuarioIdPorTelefoneAsync(
+          telefone,
+          configuracao.EmpresaId,
+          cancellationToken);
 
             if (usuarioId is null)
                 return null;

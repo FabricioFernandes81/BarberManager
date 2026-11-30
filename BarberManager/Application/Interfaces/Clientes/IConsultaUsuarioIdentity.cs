@@ -9,10 +9,11 @@ namespace Application.Interfaces.Clientes
             CancellationToken cancellationToken = default);
 
         Task<Guid?> ObterUsuarioIdPorTelefoneAsync(
-    string telefone,
-    CancellationToken cancellationToken = default);
+       string telefone,
+       Guid empresaId,
+       CancellationToken cancellationToken = default);
 
- 
+
     }
 
     public sealed record DadosContatoUsuarioDto(

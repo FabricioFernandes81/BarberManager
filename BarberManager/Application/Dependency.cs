@@ -1,9 +1,11 @@
-﻿using Application.Common.Middlewares;
+﻿using Application.Clientes.Services;
+using Application.Common.Middlewares;
 using Application.Common.Middlewares.Handler;
 using Application.Common.Pagination;
 using Application.Common.Security;
 using Application.Interfaces;
 using Application.Interfaces.Agendamentos;
+using Application.Interfaces.Clientes;
 using Application.Interfaces.Empresas.Pagamentos;
 using Application.Interfaces.Financeiro;
 using Application.Interfaces.Notificacoes;
@@ -70,6 +72,11 @@ public static class Dependency
     CriarAgendamentoService>();
 
         services.AddScoped<  IEnvioWhatsAppService,  EnvioWhatsAppService>();
+
+
+        services.AddScoped<ICadastrarClienteWhatsAppService,CadastrarClienteWhatsAppService>();
+
+
         return services;
     }
 

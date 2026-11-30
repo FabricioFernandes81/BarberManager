@@ -99,7 +99,7 @@ namespace Infrastructure.Seeds.Clientes
                 "Ana Carolina",
                 "Souza",
                 "19054201029",
-                "+55(51)999635987",
+                "+55(51)99635987",
 
 
                 new DateTime(1995, 5, 12)),
