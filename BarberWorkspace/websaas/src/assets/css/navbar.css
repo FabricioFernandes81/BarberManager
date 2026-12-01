@@ -1,0 +1,1191 @@
+/* ============================================================
+   NAVBAR
+   Projeto Barbearias
+   ------------------------------------------------------------
+   CSS exclusivo do componente Navbar.
+   Ícones: Material Symbols Rounded
+   ============================================================ */
+
+
+/* ============================================================
+   1. VARIÁVEIS
+   ============================================================ */
+
+:root {
+
+    /* ---------- Dimensões ---------- */
+
+    --navbar-height: 70px;
+
+
+    /* ---------- Cores ---------- */
+
+    --navbar-background: #1f2937;
+
+    --navbar-text: #f1f5f9;
+
+    --navbar-text-muted: #a6b7d2;
+
+    --navbar-background-secondary: #3d4859;
+
+    --navbar-background-hover: #48566a;
+
+    --navbar-border: #3b475c;
+
+    --navbar-active: #695cfe;
+
+    --navbar-danger: #ff4d6d;
+
+    --navbar-success: #22c55e;
+
+
+    /* ---------- Efeitos ---------- */
+
+    --navbar-shadow: rgba(0, 0, 0, 0.30);
+}
+
+
+/* ============================================================
+   2. NAVBAR PRINCIPAL
+   ============================================================ */
+
+.navbar {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 1000;
+
+    width: 100%;
+
+    height: var(--navbar-height);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 25px;
+
+    box-sizing: border-box;
+
+    background:
+        var(--navbar-background);
+
+    border-bottom:
+        1px solid var(--navbar-border);
+
+    box-shadow:
+        0 2px 5px var(--navbar-shadow);
+}
+
+
+/* ============================================================
+   3. LADO ESQUERDO
+   ============================================================ */
+
+.navbar-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    height: 100%;
+
+    min-width: 0;
+}
+
+
+/* ============================================================
+   4. BOTÃO DO SIDEBAR
+   ============================================================ */
+
+.sidebar-toggle-btn {
+
+    width: 42px;
+
+    height: 42px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    padding: 0;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background:
+        var(--navbar-background-secondary);
+
+    color:
+        var(--navbar-text);
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease;
+}
+
+
+/* Hover */
+
+.sidebar-toggle-btn:hover {
+
+    background:
+        var(--navbar-background-hover);
+
+    color: #ffffff;
+}
+
+
+/* ============================================================
+   5. ÍCONE DO MENU
+   ============================================================ */
+
+.sidebar-toggle-btn .material-symbols-rounded {
+
+    font-size: 24px;
+
+    line-height: 1;
+
+    font-weight: 400;
+}
+
+
+/* ============================================================
+   6. MARCA / LOGO
+   ============================================================ */
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    white-space: nowrap;
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 1.25rem;
+
+    font-weight: 600;
+
+    letter-spacing: -0.5px;
+}
+
+
+/* Barber */
+
+.brand-white {
+
+    color:
+        var(--navbar-text);
+}
+
+
+/* Shop */
+
+.brand-red {
+
+    color:
+        var(--navbar-danger);
+}
+
+
+/* ============================================================
+   7. LADO DIREITO
+   ============================================================ */
+
+.navbar-right {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    height: 100%;
+
+    min-width: 0;
+}
+
+
+/* ============================================================
+   8. LISTA DO NAV RIGHT
+   ============================================================ */
+
+.navbar-right .nav-right {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    height: 100%;
+
+    gap: 6px;
+
+    margin: 0;
+
+    padding: 0;
+
+    list-style: none;
+}
+
+
+/* ============================================================
+   9. ITENS DO NAV RIGHT
+   ============================================================ */
+
+.navbar-right .nav-right > li {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    height: 100%;
+
+    margin: 0;
+
+    padding: 0;
+}
+
+
+/* ============================================================
+   10. DROPDOWN
+   ============================================================ */
+
+.navbar .dropdown {
+
+    position: relative;
+}
+
+
+/* ============================================================
+   11. BOTÃO DO DROPDOWN
+   ============================================================ */
+
+.navbar .dropdown-toggle {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 45px;
+
+    height: 45px;
+
+    padding: 0 10px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    color:
+        var(--navbar-text-muted);
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease;
+}
+
+
+/* Remove a seta padrão do Bootstrap */
+
+.navbar .dropdown-toggle::after {
+
+    display: none;
+}
+
+
+/* Hover */
+
+.navbar .dropdown-toggle:hover {
+
+    color:
+        var(--navbar-text);
+
+    background:
+        var(--navbar-background-secondary);
+}
+
+
+/* ============================================================
+   12. ÍCONES MATERIAL SYMBOLS
+   ============================================================ */
+
+.navbar .material-symbols-rounded {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 22px;
+
+    line-height: 1;
+
+    font-weight: 400;
+
+    font-style: normal;
+
+    white-space: nowrap;
+
+    user-select: none;
+}
+
+
+/* ============================================================
+   13. ÍCONES DO NAV RIGHT
+   ============================================================ */
+
+.navbar-right .dropdown-toggle > .material-symbols-rounded {
+
+    width: 24px;
+
+    height: 24px;
+
+    color:
+        var(--navbar-text-muted);
+
+    transition:
+        color 0.3s ease;
+}
+
+
+/* Hover */
+
+.navbar-right .dropdown-toggle:hover > .material-symbols-rounded {
+
+    color:
+        var(--navbar-text);
+}
+
+
+/* ============================================================
+   14. BADGES
+   ============================================================ */
+
+.navbar .header-notification .badge {
+
+    position: absolute;
+
+    top: 3px;
+
+    right: 2px;
+
+    z-index: 2;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 18px;
+
+    height: 18px;
+
+    padding: 0 5px;
+
+    box-sizing: border-box;
+
+    border-radius: 50%;
+
+    color: #ffffff;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    line-height: 1;
+}
+
+
+/* Notificações */
+
+.navbar .bg-c-pink {
+
+    background:
+        var(--navbar-danger);
+}
+
+
+/* Mensagens */
+
+.navbar .bg-c-green {
+
+    background:
+        var(--navbar-success);
+}
+
+
+/* Badge "Novas" */
+
+.navbar .bg-danger {
+
+    background:
+        var(--navbar-danger);
+}
+
+
+/* ============================================================
+   15. DROPDOWN GENÉRICO
+   ============================================================ */
+
+.navbar .dropdown-menu {
+
+    position: absolute;
+
+    top: calc(100% + 8px);
+
+    right: 0;
+
+    left: auto;
+
+    z-index: 2000;
+
+    display: block;
+
+    margin: 0;
+
+    padding: 0;
+
+    list-style: none;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background:
+        var(--navbar-background);
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.25);
+
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   16. DROPDOWN DE NOTIFICAÇÕES
+   ============================================================ */
+
+.navbar .notification-view {
+
+    width: 350px;
+
+    max-width: calc(100vw - 20px);
+}
+
+
+/* ============================================================
+   17. CABEÇALHO DAS NOTIFICAÇÕES
+   ============================================================ */
+
+.notification-view .notification-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    min-height: 50px;
+
+    padding: 12px 20px;
+
+    box-sizing: border-box;
+
+    border-bottom:
+        1px solid var(--navbar-border);
+}
+
+
+/* Título */
+
+.notification-view .notification-header h6 {
+
+    margin: 0;
+
+    color:
+        var(--navbar-text);
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+/* ============================================================
+   18. ITENS DAS NOTIFICAÇÕES
+   ============================================================ */
+
+.notification-view > li:not(.notification-header) {
+
+    padding: 15px 20px;
+
+    border-bottom:
+        1px solid var(--navbar-border);
+
+    transition:
+        background 0.2s ease;
+}
+
+
+/* Hover */
+
+.notification-view > li:not(.notification-header):hover {
+
+    background:
+        var(--navbar-background-secondary);
+}
+
+
+/* Último item */
+
+.notification-view > li:last-child {
+
+    border-bottom: none;
+}
+
+
+/* ============================================================
+   19. ITEM DA NOTIFICAÇÃO
+   ============================================================ */
+
+.notification-item {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    width: 100%;
+}
+
+
+/* ============================================================
+   20. AVATAR DA NOTIFICAÇÃO
+   ============================================================ */
+
+.notification-avatar {
+
+    flex-shrink: 0;
+}
+
+
+.notification-avatar img {
+
+    display: block;
+
+    width: 40px;
+
+    height: 40px;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+}
+
+
+/* ============================================================
+   21. CONTEÚDO DA NOTIFICAÇÃO
+   ============================================================ */
+
+.notification-content {
+
+    flex: 1;
+
+    min-width: 0;
+}
+
+
+/* ============================================================
+   22. USUÁRIO DA NOTIFICAÇÃO
+   ============================================================ */
+
+.notification-user {
+
+    margin: 0 0 4px;
+
+    color:
+        var(--navbar-text);
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+
+/* ============================================================
+   23. MENSAGEM DA NOTIFICAÇÃO
+   ============================================================ */
+
+.notification-msg {
+
+    margin: 0 0 4px;
+
+    color:
+        var(--navbar-text-muted);
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+}
+
+
+/* ============================================================
+   24. HORÁRIO
+   ============================================================ */
+
+.notification-time {
+
+    color:
+        var(--navbar-text-muted);
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 11px;
+}
+
+
+/* ============================================================
+   25. MENSAGENS
+   ============================================================ */
+
+.displayChatbox {
+
+    position: relative;
+
+    width: 45px;
+
+    height: 45px;
+}
+
+
+/* ============================================================
+   26. PERFIL DO USUÁRIO
+   ============================================================ */
+
+.user-profile {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    height: 100%;
+}
+
+
+/* ============================================================
+   27. BOTÃO DO PERFIL
+   ============================================================ */
+
+.user-profile-toggle {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    min-width: auto;
+
+    height: 50px;
+
+    padding: 0 10px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    color:
+        var(--navbar-text);
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease;
+}
+
+
+/* Hover */
+
+.user-profile-toggle:hover {
+
+    background:
+        var(--navbar-background-secondary);
+}
+
+
+/* ============================================================
+   28. AVATAR DO PERFIL
+   ============================================================ */
+
+.user-profile-toggle .img-radius {
+
+    display: block;
+
+    width: 38px;
+
+    height: 38px;
+
+    flex-shrink: 0;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+
+    border:
+        2px solid var(--navbar-active);
+}
+
+
+/* ============================================================
+   29. NOME DO USUÁRIO
+   ============================================================ */
+
+.user-profile-toggle > span:not(.material-symbols-rounded) {
+
+    color:
+        var(--navbar-text);
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   30. SETA DO PERFIL
+   ============================================================ */
+
+.user-profile-toggle .profile-arrow {
+
+    width: 20px;
+
+    height: 20px;
+
+    color:
+        var(--navbar-text-muted);
+
+    font-size: 20px;
+
+    transition:
+        transform 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* Hover */
+
+.user-profile-toggle:hover .profile-arrow {
+
+    color:
+        var(--navbar-text);
+}
+
+
+/* ============================================================
+   31. DROPDOWN DO PERFIL
+   ============================================================ */
+
+.navbar .profile-notification {
+
+    width: 220px;
+
+    min-width: 220px;
+
+    padding: 8px 0;
+
+    margin: 0;
+
+    list-style: none;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background:
+        var(--navbar-background);
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.25);
+
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   32. ITENS DO PERFIL
+   ============================================================ */
+
+.profile-notification li {
+
+    width: 100%;
+
+    margin: 0;
+
+    padding: 0;
+
+    list-style: none;
+}
+
+
+/* ============================================================
+   33. LINKS DO PERFIL
+   ============================================================ */
+
+.profile-notification li a {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    min-height: 42px;
+
+    padding: 9px 16px;
+
+    box-sizing: border-box;
+
+    color:
+        var(--navbar-text-muted);
+
+    text-decoration: none;
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size: 13px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* ============================================================
+   34. ÍCONES DO MENU DO PERFIL
+   ============================================================ */
+
+.profile-notification li a .material-symbols-rounded {
+
+    width: 22px;
+
+    height: 22px;
+
+    flex-shrink: 0;
+
+    color:
+        var(--navbar-text-muted);
+
+    font-size: 21px;
+
+    transition:
+        color 0.2s ease;
+}
+
+
+/* ============================================================
+   35. HOVER DO MENU DO PERFIL
+   ============================================================ */
+
+.profile-notification li a:hover {
+
+    color:
+        #ffffff;
+
+    background:
+        var(--navbar-background-secondary);
+}
+
+
+.profile-notification li a:hover .material-symbols-rounded {
+
+    color:
+        #ffffff;
+}
+
+
+/* ============================================================
+   36. FOCO ACESSÍVEL
+   ============================================================ */
+
+.navbar button:focus-visible {
+
+    outline: 2px solid var(--navbar-active);
+
+    outline-offset: 2px;
+}
+
+
+/* ============================================================
+   37. RESPONSIVIDADE - TABLET
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+    .navbar {
+
+        height: var(--navbar-height);
+
+        padding: 0 15px;
+    }
+
+
+    .navbar-left {
+
+        gap: 12px;
+    }
+
+
+    .brand {
+
+        font-size: 1.1rem;
+    }
+
+
+    .navbar-right .nav-right {
+
+        gap: 2px;
+    }
+
+
+    .user-profile-toggle {
+
+        gap: 7px;
+
+        padding: 0 5px;
+    }
+
+
+    .user-profile-toggle > span:not(.material-symbols-rounded) {
+
+        display: none;
+    }
+
+
+    .notification-view {
+
+        width: 320px;
+    }
+
+
+    .profile-notification {
+
+        width: 210px;
+
+        min-width: 210px;
+    }
+}
+
+
+/* ============================================================
+   38. RESPONSIVIDADE - CELULAR
+   ============================================================ */
+
+@media (max-width: 480px) {
+
+    .navbar {
+
+        padding: 0 10px;
+    }
+
+
+    .navbar-left {
+
+        gap: 8px;
+    }
+
+
+    .brand {
+
+        font-size: 1rem;
+    }
+
+
+    .navbar-right .nav-right {
+
+        gap: 0;
+    }
+
+
+    .sidebar-toggle-btn {
+
+        width: 40px;
+
+        height: 40px;
+    }
+
+
+    .navbar .dropdown-toggle {
+
+        min-width: 40px;
+
+        width: 40px;
+
+        height: 40px;
+
+        padding: 0;
+    }
+
+
+    .user-profile-toggle {
+
+        width: 40px;
+
+        min-width: 40px;
+
+        padding: 0;
+    }
+
+
+    .user-profile-toggle .img-radius {
+
+        width: 34px;
+
+        height: 34px;
+    }
+
+
+    .user-profile-toggle .profile-arrow {
+
+        display: none;
+    }
+
+
+    .notification-view {
+
+        position: fixed;
+
+        top: calc(var(--navbar-height) + 5px);
+
+        right: 10px;
+
+        left: auto;
+
+        width: calc(100vw - 20px);
+
+        max-width: 350px;
+    }
+
+
+    .profile-notification {
+
+        position: fixed;
+
+        top: calc(var(--navbar-height) + 5px);
+
+        right: 10px;
+
+        left: auto;
+
+        width: 220px;
+
+        min-width: 220px;
+    }
+}
+
+
+/* ============================================================
+   39. TELAS MUITO PEQUENAS
+   ============================================================ */
+
+@media (max-width: 360px) {
+
+    .brand {
+
+        font-size: 0.95rem;
+    }
+
+
+    .navbar {
+
+        padding: 0 6px;
+    }
+
+
+    .navbar-left {
+
+        gap: 5px;
+    }
+
+
+    .navbar-right .nav-right {
+
+        gap: 0;
+    }
+
+
+    .notification-view {
+
+        right: 5px;
+
+        width: calc(100vw - 10px);
+    }
+
+
+    .profile-notification {
+
+        right: 5px;
+    }
+}

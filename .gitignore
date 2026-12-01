@@ -75,3 +75,15 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+
+# Dependências
+node_modules/
+
+# Arquivos de build (produção)
+build/
+dist/
+
+# Variáveis de ambiente locais
+.env
+.env.local

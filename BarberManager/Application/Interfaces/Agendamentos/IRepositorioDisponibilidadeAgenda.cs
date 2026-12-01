@@ -63,5 +63,9 @@ namespace Application.Interfaces.Agendamentos
         Task<ConfiguracaoAgendaEmpresa?> ObterConfiguracaoAgendaEmpresaAsync(
     Guid empresaId,
     CancellationToken cancellationToken);
+
+        Task<List<HorarioFuncionamento>> ObterTodosFuncionamentosAsync(
+    Guid empresaId,
+    CancellationToken cancellationToken);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "name": "barber-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "webbarber",
+    "websaas"
+  ],
+  "devDependencies": {
+    "ajv": "^8.20.0"
+  },
+  "dependencies": {
+    "jwt-decode": "^4.0.0",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7",
+    "redux": "^5.0.1",
+    "redux-thunk": "^3.1.0"
+  }
+}

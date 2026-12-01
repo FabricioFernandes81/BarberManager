@@ -1,0 +1,192 @@
+
+
+.admin-layout {
+
+    width: 100%;
+
+    min-height: 100vh;
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+/* ============================================================
+   2. ÁREA PRINCIPAL
+   ------------------------------------------------------------
+   Área localizada abaixo do Navbar.
+   Contém Sidebar + conteúdo.
+   ============================================================ */
+
+.admin-body {
+
+    width: 100%;
+
+    min-height: calc(100vh - 70px);
+
+    display: flex;
+
+    position: relative;
+}
+
+
+/* ============================================================
+   3. ÁREA DE CONTEÚDO
+   ------------------------------------------------------------
+   Ocupa todo o espaço restante depois do Sidebar.
+   ============================================================ */
+
+.main-content {
+
+    flex: 1;
+
+    min-width: 0;
+
+    min-height: calc(100vh - 70px);
+
+    padding: 30px;
+
+    overflow-x: hidden;
+}
+
+
+/* ============================================================
+   4. SIDEBAR RECOLHIDO
+   ------------------------------------------------------------
+   Quando o Sidebar fica recolhido, o conteúdo ocupa
+   automaticamente o espaço liberado.
+   ============================================================ */
+
+.admin-body.sidebar-collapsed .main-content {
+
+    /* O flex: 1 já faz o conteúdo ocupar o espaço restante. */
+
+}
+
+
+/* ============================================================
+   5. RESPONSIVIDADE
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+    .admin-body {
+
+        min-height: calc(100vh - 70px);
+
+    }
+
+
+    .main-content {
+
+        width: 100%;
+
+        padding: 20px;
+
+    }
+}
+
+
+/* ============================================================
+   6. TELAS PEQUENAS
+   ============================================================ */
+
+@media (max-width: 480px) {
+
+    .main-content {
+
+        padding: 15px;
+
+    }
+}
+
+.main-content {
+
+    width: calc(
+        100% - var(--sidebar-width)
+    );
+
+    min-width: 0;
+
+    min-height: calc(
+        100vh - var(--navbar-height)
+    );
+
+    margin-left: var(--sidebar-width);
+
+    padding: var(--content-padding);
+
+    box-sizing: border-box;
+
+    overflow-x: hidden;
+
+    transition:
+        width var(--layout-transition),
+        margin-left var(--layout-transition);
+}
+
+
+/* ============================================================
+   5. SIDEBAR RECOLHIDO
+   ============================================================ */
+
+.admin-layout.sidebar-collapsed .main-content {
+
+    width: calc(
+        100% - var(--sidebar-width-collapsed)
+    );
+
+    margin-left: var(--sidebar-width-collapsed);
+}
+
+
+/* ============================================================
+   6. CONTEÚDO INTERNO
+   ============================================================ */
+
+.main-content > * {
+
+    max-width: 100%;
+}
+
+
+/* ============================================================
+   7. RESPONSIVIDADE
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+    .main-content {
+
+        width: 100%;
+
+        margin-left: 0;
+
+        padding: 20px;
+
+        transition:
+            margin-left var(--layout-transition);
+    }
+
+
+    .admin-layout.sidebar-collapsed .main-content {
+
+        width: 100%;
+
+        margin-left: 0;
+    }
+}
+
+
+/* ============================================================
+   8. TELAS PEQUENAS
+   ============================================================ */
+
+@media (max-width: 480px) {
+
+    .main-content {
+
+        padding: 15px;
+    }
+}

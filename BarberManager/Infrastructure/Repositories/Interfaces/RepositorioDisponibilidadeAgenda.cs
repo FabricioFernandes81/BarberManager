@@ -118,5 +118,20 @@ namespace Infrastructure.Repositories.Interfaces
                     .AnyAsync(x => x.EmpresaId == empresaId && x.ProfissionalId == profissionalId
                     && x.ServicoId == servicoId && x.Ativo == StatusGeral.Ativo, cancellationToken);
         }
+
+        public async Task<List<HorarioFuncionamento>>
+    ObterTodosFuncionamentosAsync(
+        Guid empresaId,
+        CancellationToken cancellationToken)
+        {
+            return await _dbContext.HorariosFuncionamento
+                .AsNoTracking()
+                .Where(x =>
+                    x.EmpresaId == empresaId &&
+                    x.Ativo)
+                .OrderBy(x => x.DiaSemana)
+                .ThenBy(x => x.HoraInicio)
+                .ToListAsync(cancellationToken);
+        }
     }
 }
