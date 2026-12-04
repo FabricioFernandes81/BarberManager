@@ -1189,3 +1189,21 @@
         right: 5px;
     }
 }
+
+.profile-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 15px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.profile-menu-button:hover {
+    background: rgba(0, 0, 0, 0.05);
+}

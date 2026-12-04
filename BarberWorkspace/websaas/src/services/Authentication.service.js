@@ -28,7 +28,9 @@ class AuthenticationService {
                 requestOptions
             );
 
-            return await handlerResponse(response);
+           return await handlerResponse(response, {
+    handleUnauthorized: false
+});
 
         } catch (error) {
 

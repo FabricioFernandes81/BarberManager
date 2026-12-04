@@ -1,5 +1,7 @@
-
-export async function handlerResponse(response) {
+export async function handlerResponse(
+    response,
+    { handleUnauthorized = true } = {}
+) {
 
     const contentType =
         response.headers.get("content-type");
@@ -10,6 +12,13 @@ export async function handlerResponse(response) {
     const data = isJson
         ? await response.json()
         : await response.text();
+
+    if (response.status === 401 && handleUnauthorized) {
+
+        window.dispatchEvent(
+            new Event("auth:unauthorized")
+        );
+    }
 
     if (!response.ok) {
 

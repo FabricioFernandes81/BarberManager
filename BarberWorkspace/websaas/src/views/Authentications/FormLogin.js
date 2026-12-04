@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+    Link,
+    useNavigate,
+    useLocation
+} from "react-router-dom";
 import "../../assets/css/login.css";
 import { connect } from "react-redux";
 import { UpdateLoginField,SubmitLogin } from "../../action/action.Authentication";
@@ -7,10 +11,13 @@ import { UpdateLoginField,SubmitLogin } from "../../action/action.Authentication
 
 const Login = (props) => {
     const {dataFormLogin ={},loading,error,UpdateLoginField,SubmitLogin} = props;
-    const navigate = useNavigate();
 
     const [showPassword, setShowPassword] = useState(false);
-  
+  const navigate = useNavigate();
+const location = useLocation();
+
+const returnUrl =
+    location.state?.from?.pathname || "/dashboard";
    
 
     const handleChange = (event) => {
@@ -27,16 +34,16 @@ const Login = (props) => {
 
         await SubmitLogin(dataFormLogin);
 
-        navigate("/dashboard", {
-            replace: true
-        });
-
+      navigate(returnUrl, {
+    replace: true
+});
     } catch (error) {
 
         // O erro já foi registrado no Redux.
         // A View apresenta a mensagem ao usuário.
     }
 };
+
 
     return (
         <main className="login-page">

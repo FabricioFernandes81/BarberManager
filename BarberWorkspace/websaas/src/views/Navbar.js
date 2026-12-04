@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import "../assets/css/navbar.css";
 import avatar from "../assets/images/avatar-4.jpg";
-
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { Logout } from "../action/action.Authentication";
 export function Navbar({ onToggleSidebar }) {
 
     const [openMenu, setOpenMenu] = useState(null);
@@ -20,7 +22,23 @@ export function Navbar({ onToggleSidebar }) {
         );
 
     };
+const dispatch = useDispatch();
+const navigate = useNavigate();
 
+const user = useSelector(
+    (state) => state.Authentication.user
+);
+
+const handleLogout = () => {
+
+    dispatch(Logout());
+
+    setOpenMenu(null);
+
+    navigate("/login", {
+        replace: true
+    });
+};
 
     return (
 
@@ -271,7 +289,7 @@ export function Navbar({ onToggleSidebar }) {
                                 {/* Nome */}
 
                                 <span>
-                                    Administrador
+                                    {user?.nome || user?.email || "Administrador"}
                                 </span>
 
 
@@ -372,20 +390,20 @@ export function Navbar({ onToggleSidebar }) {
                                     {/* Sair */}
 
                                     <li>
+                                    <button
+                                        type="button"
+                                        className="profile-menu-button"
+                                        onClick={handleLogout}
+                                    >
+                                        <span className="material-symbols-rounded">
+                                            logout
+                                        </span>
 
-                                        <a href="/logout">
-
-                                            <span className="material-symbols-rounded">
-                                                logout
-                                            </span>
-
-                                            <span>
-                                                Sair
-                                            </span>
-
-                                        </a>
-
-                                    </li>
+                                        <span>
+                                            Sair
+                                        </span>
+                                    </button>
+                                </li>
 
                                 </ul>
 
