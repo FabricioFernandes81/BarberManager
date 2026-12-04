@@ -8,52 +8,105 @@ import {useSelector} from 'react-redux';
 
 
 
-function ProtectedRoute({ isAuthenticated, children }) {
-  const location = useLocation();
+function ProtectedRoute({
+    isAuthenticated,
+    sessionInitialized,
+    children
+}) {
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
+    const location = useLocation();
 
-  return children;
+    // Aguarda a restauração da sessão.
+    if (!sessionInitialized) {
+        return (
+            <div className="auth-loading">
+                Verificando autenticação...
+            </div>
+        );
+    }
+
+    // Só redireciona depois da verificação.
+    if (!isAuthenticated) {
+
+        return (
+            <Navigate
+                to="/login"
+                state={{ from: location }}
+                replace
+            />
+        );
+    }
+
+    return children;
 }
 
-function AppRoutes({ isAuthenticated }) {
-  return (
-    <Routes>
-      <Route path="/login" element={<FormLogin />} />
-      <Route path="/forgot-password" element={<ForgotPassword/>} />
-      <Route element={<Layout />}>
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <Home/>
-          </ProtectedRoute>
-        }
-      />
+function AppRoutes({
+    isAuthenticated,
+    sessionInitialized
+}) {
 
-        </Route>
-      {/* Redireciona rota raiz e caminhos desconhecidos */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
-    
-  );
+    return (
+        <Routes>
+
+            <Route
+                path="/login"
+                element={<FormLogin />}
+            />
+
+            <Route
+                path="/forgot-password"
+                element={<ForgotPassword />}
+            />
+
+            <Route element={<Layout />}>
+
+                <Route
+                    path="/dashboard"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <Home />
+                        </ProtectedRoute>
+                    }
+                />
+
+            </Route>
+
+            <Route
+                path="/"
+                element={<Navigate to="/dashboard" replace />}
+            />
+
+            <Route
+                path="*"
+                element={<Navigate to="/login" replace />}
+            />
+
+        </Routes>
+    );
 }
 
 function App() {
- 
-const isAuthenticated = useSelector(
-    (state) =>
-        state.Authentication.isAuthenticated
-);
 
-  return (
-    <div className="App">
-      <AppRoutes isAuthenticated={isAuthenticated} />
-    </div>
-  );
+    const {
+        isAuthenticated,
+        sessionInitialized
+    } = useSelector(
+        (state) => state.Authentication
+    );
+
+    return (
+        <div className="App">
+
+            <AppRoutes
+                isAuthenticated={isAuthenticated}
+                sessionInitialized={sessionInitialized}
+            />
+
+        </div>
+    );
 }
 
 export default App;

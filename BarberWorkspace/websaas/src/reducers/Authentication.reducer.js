@@ -2,38 +2,26 @@
 import { TypeLogin } from "../action/Type/typeLogin";
 
 const initialState = {
-
     dataFormLogin: {
-
         email: "",
-
         senha: "",
-
         tipoAcesso: "1",
-
         empresa: null,
-
         rememberMe: false
     },
 
     loading: false,
-
     error: null,
 
     isAuthenticated: false,
+    sessionInitialized: false,
 
     accessToken: null,
-
     expires: null,
-
     user: null,
-
     email: null,
-
     roles: [],
-
     permissions: [],
-
     claims: null
 };
 
@@ -88,45 +76,29 @@ export const AuthenticationReducer = (
 
         case TypeLogin.LOGIN_SUCCESS:
 
-            return {
+    return {
+        ...state,
 
-                ...state,
+        loading: false,
+        sessionInitialized: true,
+        isAuthenticated: true,
 
-                loading: false,
+        error: null,
 
-                isAuthenticated: true,
+        accessToken: action.payload.accessToken,
+        expires: action.payload.expires,
+        user: action.payload.user,
+        email: action.payload.email,
 
-                error: null,
+        roles: action.payload.roles ?? [],
+        permissions: action.payload.permissions ?? [],
+        claims: action.payload.claims,
 
-                accessToken:
-                    action.payload.accessToken,
-
-                expires:
-                    action.payload.expires,
-
-                user:
-                    action.payload.user,
-
-                email:
-                    action.payload.email,
-
-                roles:
-                    action.payload.roles ?? [],
-
-                permissions:
-                    action.payload.permissions ?? [],
-
-                claims:
-                    action.payload.claims,
-
-                dataFormLogin: {
-
-                    ...state.dataFormLogin,
-
-                    senha: ""
-                }
-            };
-
+        dataFormLogin: {
+            ...state.dataFormLogin,
+            senha: ""
+        }
+    };
 
         case TypeLogin.LOGIN_ERROR:
 
@@ -142,16 +114,22 @@ export const AuthenticationReducer = (
 
         case TypeLogin.LOGIN_LOGOUT:
 
-            return {
+    return {
+        ...initialState,
 
-                ...initialState,
+        sessionInitialized: true,
 
-                dataFormLogin: {
-                    ...initialState.dataFormLogin
-                }
-            };
+        dataFormLogin: {
+            ...initialState.dataFormLogin
+        }
+    };
 
+        case TypeLogin.SESSION_RESTORED:
 
+    return {
+        ...state,
+        sessionInitialized: true
+    };        
         default:
 
             return state;

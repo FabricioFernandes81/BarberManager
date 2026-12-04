@@ -51,7 +51,7 @@ export function Sidebar({ isCollapsed }) {
                     <MenuItem
                         icon="grid_view"
                         label="Dashboard"
-                        path="/home"
+                        path="/dashboard"
                         isCollapsed={isCollapsed}
                     />
 

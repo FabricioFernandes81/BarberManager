@@ -35,6 +35,14 @@ export const SubmitLogin = (data) => {
             const response =
                 await AuthenticationService.login(data);
 
+
+            console.log("LOGIN API:", {
+    sucesso: response?.sucesso,
+    possuiToken: Boolean(response?.accessToken),
+    mensagem: response?.mensagem
+});
+
+
             const sucesso =
                 response?.sucesso ??
                 response?.Sucesso;
@@ -98,7 +106,10 @@ export const SubmitLogin = (data) => {
 
                 payload
             });
-
+            console.log(
+    "TOKEN ARMAZENADO:",
+    Boolean(TokenService.load())
+);
             return response;
 
         } catch (error) {
@@ -165,50 +176,56 @@ export const RestoreSession = () => {
 
     return (dispatch) => {
 
-        const accessToken =
-            TokenService.load();
+        try {
 
-        if (!accessToken) {
-            return;
-        }
+            const accessToken = TokenService.load();
 
-        if (TokenService.isExpired(accessToken)) {
+            if (!accessToken) {
+                return;
+            }
 
-            TokenService.remove();
+            if (TokenService.isExpired(accessToken)) {
+
+                TokenService.remove();
+
+                return;
+            }
 
             dispatch({
-                type: TypeLogin.LOGIN_LOGOUT
+
+                type: TypeLogin.LOGIN_SUCCESS,
+
+                payload: {
+
+                    accessToken,
+
+                    expires:
+                        TokenService.getExpiration(accessToken),
+
+                    user:
+                        TokenService.getUser(accessToken),
+
+                    email:
+                        TokenService.getEmail(accessToken),
+
+                    roles:
+                        TokenService.getRoles(accessToken),
+
+                    permissions:
+                        TokenService.getPermissions(accessToken),
+
+                    claims:
+                        TokenService.getClaims(accessToken)
+                }
             });
 
-            return;
+        } finally {
+
+            // A verificação da sessão terminou,
+            // independentemente de existir token.
+            dispatch({
+                type: TypeLogin.SESSION_RESTORED
+            });
         }
-
-        dispatch({
-
-            type: TypeLogin.LOGIN_SUCCESS,
-
-            payload: {
-
-                accessToken,
-
-                expires:
-                    TokenService.getExpiration(accessToken),
-
-                user:
-                    TokenService.getUser(accessToken),
-
-                email:
-                    TokenService.getEmail(accessToken),
-
-                roles:
-                    TokenService.getRoles(accessToken),
-
-                permissions:
-                    TokenService.getPermissions(accessToken),
-
-                claims:
-                    TokenService.getClaims(accessToken)
-            }
-        });
     };
 };
