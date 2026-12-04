@@ -44,7 +44,10 @@ function AppRoutes({ isAuthenticated }) {
 
 function App() {
  
-  const isAuthenticated = Boolean(useSelector((state) => state.Authentication.Authentication));
+const isAuthenticated = useSelector(
+    (state) =>
+        state.Authentication.isAuthenticated
+);
 
   return (
     <div className="App">

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../../assets/css/login.css";
-import { legacy_connect } from "react-redux";
+import { connect } from "react-redux";
 import { UpdateLoginField,SubmitLogin } from "../../action/action.Authentication";
 
 
@@ -20,43 +20,23 @@ const Login = (props) => {
     };
 
     const handleSubmit = async (event) => {
-        event.preventDefault();
 
-       // setError("");
+    event.preventDefault();
 
-        if (!dataFormLogin.email || !dataFormLogin.senha) {
-            // setError("Informe o e-mail e a senha.");
-            return;
-        }
-        
-        try {
-           await SubmitLogin(dataFormLogin);
-        
-        } catch (err) {
-            console.error("Login error:", err);
-        }
-        
-        
-      /*  try {
-          //  setLoading(true);
+    try {
 
-            await login(formData);
+        await SubmitLogin(dataFormLogin);
 
-            console.log("Form_Login:", formData);
+        navigate("/dashboard", {
+            replace: true
+        });
 
-            // Temporário até ligarmos à API
-            //navigate("/dashboard");
+    } catch (error) {
 
-        } catch (err) {
-            setError(
-                err?.response?.data?.message ||
-                "Não foi possível realizar o login."
-            );
-        } finally {
-          //  setLoading(false);
-        }*/
-
-    };
+        // O erro já foi registrado no Redux.
+        // A View apresenta a mensagem ao usuário.
+    }
+};
 
     return (
         <main className="login-page">
@@ -337,19 +317,33 @@ const Login = (props) => {
     );
 };
 
-const mapStateToProps = (state) => {
-  return{ 
-    loading: state.Authentication.loading,
-    error: state.Authentication.error,
-    dataFormLogin: state.Authentication.dataFormLogin, 
-  }
-}
+const mapStateToProps = (state) => ({
+
+    loading:
+        state.Authentication.loading,
+
+    error:
+        state.Authentication.error,
+
+    dataFormLogin:
+        state.Authentication.dataFormLogin
+});
+
+
 const mapDispatchToProps = (dispatch) => ({
-SubmitLogin:(payload) => dispatch(SubmitLogin(payload)),
-UpdateLoginField:(field, value) => dispatch(UpdateLoginField(field, value)),
 
-})
+    SubmitLogin: (payload) =>
+        dispatch(SubmitLogin(payload)),
 
-const FormLogin = legacy_connect(mapStateToProps, mapDispatchToProps)(Login);
+    UpdateLoginField: (field, value) =>
+        dispatch(UpdateLoginField(field, value))
+
+});
+
+
+const FormLogin = connect(
+    mapStateToProps,
+    mapDispatchToProps
+)(Login);
 
 export default FormLogin;

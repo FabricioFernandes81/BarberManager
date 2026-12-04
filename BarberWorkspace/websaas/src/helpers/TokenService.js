@@ -1,8 +1,7 @@
+
 import { jwtDecode } from "jwt-decode";
 
-
 const ACCESS_TOKEN_KEY = "accessToken";
-const REFRESH_TOKEN_KEY = "refreshToken";
 
 const CLAIMS = {
 
@@ -21,61 +20,56 @@ const CLAIMS = {
 
 export const TokenService = {
 
-    save(token) {
-        localStorage.setItem(
-            ACCESS_TOKEN_KEY,
-            token
-        );
+    save(token, rememberMe = false) {
+
+        this.remove();
+
+        const storage = rememberMe
+            ? localStorage
+            : sessionStorage;
+
+        storage.setItem(ACCESS_TOKEN_KEY, token);
     },
 
     load() {
-        return localStorage.getItem(
-            ACCESS_TOKEN_KEY
+
+        return (
+            localStorage.getItem(ACCESS_TOKEN_KEY) ||
+            sessionStorage.getItem(ACCESS_TOKEN_KEY)
         );
     },
 
-    saveRefreshToken(token) {
-        localStorage.setItem(
-            REFRESH_TOKEN_KEY,
-            token
-        );
-    },
-
-    loadRefreshToken() {
-        return localStorage.getItem(
-            REFRESH_TOKEN_KEY
-        );
+    get() {
+        return this.load();
     },
 
     remove() {
 
-        localStorage.removeItem(
-            ACCESS_TOKEN_KEY
-        );
+        localStorage.removeItem(ACCESS_TOKEN_KEY);
 
-        localStorage.removeItem(
-            REFRESH_TOKEN_KEY
-        );
+        sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     },
 
     decode(token) {
 
-        if (!token)
-            return null;
+        if (!token) return null;
 
         try {
-
             return jwtDecode(token);
-
-        } catch (error) {
-
-            console.error(
-                "Erro ao decodificar JWT:",
-                error
-            );
-
+        } catch {
             return null;
         }
+    },
+
+    isExpired(token = null) {
+
+        token ??= this.load();
+
+        const jwt = this.decode(token);
+
+        if (!jwt?.exp) return true;
+
+        return Date.now() >= jwt.exp * 1000;
     },
 
     isAuthenticated() {
@@ -85,46 +79,27 @@ export const TokenService = {
         return !!token && !this.isExpired(token);
     },
 
-    isExpired(token = null) {
-
-        token ??= this.load();
-
-        if (!token)
-            return true;
-
-        const jwt = this.decode(token);
-
-        if (!jwt?.exp)
-            return true;
-
-        return Date.now() >= jwt.exp * 1000;
-    },
-
     getUser(token = null) {
 
         token ??= this.load();
 
-        if (!token)
-            return null;
-
         const jwt = this.decode(token);
 
-        if (!jwt)
-            return null;
+        if (!jwt) return null;
 
         return {
 
             id:
-                jwt[CLAIMS.NameIdentifier]
-                ?? jwt.usuarioId,
+                jwt[CLAIMS.NameIdentifier] ??
+                jwt.usuarioId,
 
             nome:
-                jwt[CLAIMS.Name]
-                ?? jwt.nome,
+                jwt[CLAIMS.Name] ??
+                jwt.nome,
 
             email:
-                jwt[CLAIMS.Email]
-                ?? jwt.email,
+                jwt[CLAIMS.Email] ??
+                jwt.email,
 
             tipoUsuario:
                 jwt.tipoUsuario
@@ -135,18 +110,12 @@ export const TokenService = {
 
         token ??= this.load();
 
-        if (!token)
-            return null;
-
         const jwt = this.decode(token);
 
-        if (!jwt)
-            return null;
-
         return (
-            jwt[CLAIMS.Email]
-            ?? jwt.email
-            ?? null
+            jwt?.[CLAIMS.Email] ??
+            jwt?.email ??
+            null
         );
     },
 
@@ -154,13 +123,9 @@ export const TokenService = {
 
         token ??= this.load();
 
-        if (!token)
-            return [];
-
         const jwt = this.decode(token);
 
-        if (!jwt)
-            return [];
+        if (!jwt) return [];
 
         const roles = jwt[CLAIMS.Role];
 
@@ -175,13 +140,9 @@ export const TokenService = {
 
         token ??= this.load();
 
-        if (!token)
-            return [];
-
         const jwt = this.decode(token);
 
-        if (!jwt)
-            return [];
+        if (!jwt) return [];
 
         const permissions = jwt.permissao;
 
@@ -196,9 +157,6 @@ export const TokenService = {
 
         token ??= this.load();
 
-        if (!token)
-            return null;
-
         return this.decode(token);
     },
 
@@ -206,13 +164,9 @@ export const TokenService = {
 
         token ??= this.load();
 
-        if (!token)
-            return null;
-
         const jwt = this.decode(token);
 
-        if (!jwt?.exp)
-            return null;
+        if (!jwt?.exp) return null;
 
         return new Date(
             jwt.exp * 1000

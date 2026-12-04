@@ -1,25 +1,45 @@
-import {handlerResponse} from "../helpers/HandlerResponse";
+import { handlerResponse } from "../helpers/HandlerResponse";
 
-export const ApiSaas = "https://localhost:7152";
+const ApiSaas = "https://localhost:7152";
 
 class AuthenticationService {
-    async login(data) {
-       
-        const requestOptions = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({email: data.email, senha: data.senha, tipoAcesso: parseInt(data.tipoAcesso), empresaId: data.empresa})
-    }
-     try{
-        const response = await fetch(`${ApiSaas}/api/Auth/login`, requestOptions);
-       
-        return await handlerResponse (response);
 
-     }catch(error){
-        console.error("Error during login:", error);
-        throw error;
+    async login(data) {
+
+        const payload = {
+            email: data.email.trim(),
+            senha: data.senha,
+            tipoAcesso: Number(data.tipoAcesso ?? 1)
+        };
+
+        const requestOptions = {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+        };
+
+        try {
+
+            const response = await fetch(
+                `${ApiSaas}/api/Auth/login`,
+                requestOptions
+            );
+
+            return await handlerResponse(response);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao autenticar na API SaaS:",
+                error
+            );
+
+            throw error;
+        }
     }
-  }
 }
 
 export default new AuthenticationService();
