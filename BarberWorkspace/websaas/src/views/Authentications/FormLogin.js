@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../../assets/css/login.css";
 import { legacy_connect } from "react-redux";
-//import { login,updateField } from "../../action/Authentication.action";
+import { UpdateLoginField,SubmitLogin } from "../../action/action.Authentication";
 
 
 const Login = (props) => {
-    const {formData ={},loading,error,login,updateField} = props;
+    const {dataFormLogin ={},loading,error,UpdateLoginField,SubmitLogin} = props;
     const navigate = useNavigate();
 
     const [showPassword, setShowPassword] = useState(false);
@@ -15,7 +15,7 @@ const Login = (props) => {
 
     const handleChange = (event) => {
         const { name, value, type, checked } = event.target;
-        updateField(name, type === "checkbox" ? checked : value);
+        UpdateLoginField(name, type === "checkbox" ? checked : value);
      
     };
 
@@ -24,13 +24,14 @@ const Login = (props) => {
 
        // setError("");
 
-        if (!formData.email || !formData.password) {
+        if (!dataFormLogin.email || !dataFormLogin.senha) {
             // setError("Informe o e-mail e a senha.");
             return;
         }
         
         try {
-            await login(formData);
+           await SubmitLogin(dataFormLogin);
+        
         } catch (err) {
             console.error("Login error:", err);
         }
@@ -125,7 +126,7 @@ const Login = (props) => {
                                 type="email"
                                 autoComplete="email"
                                 placeholder="nome@exemplo.com"
-                                value={formData.email}
+                                value={dataFormLogin.email}
                                 onChange={handleChange}
                                 disabled={loading}
 
@@ -148,8 +149,8 @@ const Login = (props) => {
                             <div className="password-input">
 
                                 <input
-                                    id="password"
-                                    name="password"
+                                    id="senha"
+                                    name="senha"
                                     type={
                                         showPassword
                                             ? "text"
@@ -157,7 +158,7 @@ const Login = (props) => {
                                     }
                                     autoComplete="current-password"
                                     placeholder="Digite sua senha"
-                                    value={formData.password}
+                                    value={dataFormLogin.senha}
                                     onChange={handleChange}
                                     disabled={loading}
                                 />
@@ -196,7 +197,7 @@ const Login = (props) => {
                                 <input
                                     type="checkbox"
                                     name="rememberMe"
-                                    checked={formData.rememberMe}
+                                    checked={dataFormLogin.rememberMe}
                                     onChange={handleChange}
                                 />
 
@@ -338,14 +339,14 @@ const Login = (props) => {
 
 const mapStateToProps = (state) => {
   return{ 
-  //  loading: state.Authentication.loading,
-  //  error: state.Authentication.error,
-  //  formData: state.Authentication.formData, 
+    loading: state.Authentication.loading,
+    error: state.Authentication.error,
+    dataFormLogin: state.Authentication.dataFormLogin, 
   }
 }
 const mapDispatchToProps = (dispatch) => ({
-//login:(payload) => dispatch(login(payload)),
-//updateField:(field, value) => dispatch(updateField(field, value)),
+SubmitLogin:(payload) => dispatch(SubmitLogin(payload)),
+UpdateLoginField:(field, value) => dispatch(UpdateLoginField(field, value)),
 
 })
 

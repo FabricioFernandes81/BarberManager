@@ -3,6 +3,10 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import FormLogin from './views/Authentications/FormLogin';
 import {Layout} from './views/Layout';
 import {Home} from './views/Dashboard/Home';
+import ForgotPassword from './views/Authentications/forgotpassword';
+import {useSelector} from 'react-redux';
+
+
 
 function ProtectedRoute({ isAuthenticated, children }) {
   const location = useLocation();
@@ -18,16 +22,14 @@ function AppRoutes({ isAuthenticated }) {
   return (
     <Routes>
       <Route path="/login" element={<FormLogin />} />
-
+      <Route path="/forgot-password" element={<ForgotPassword/>} />
       <Route element={<Layout />}>
       <Route
         path="/dashboard"
         element={
-          <Home/>
-          /*
           <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <div>Painel Principal</div>
-          </ProtectedRoute>*/
+            <Home/>
+          </ProtectedRoute>
         }
       />
 
@@ -41,8 +43,8 @@ function AppRoutes({ isAuthenticated }) {
 }
 
 function App() {
-  // Exemplo simples: verifica se existe token salvo no navegador
-  const isAuthenticated = Boolean(localStorage.getItem('token'));
+ 
+  const isAuthenticated = Boolean(useSelector((state) => state.Authentication.Authentication));
 
   return (
     <div className="App">

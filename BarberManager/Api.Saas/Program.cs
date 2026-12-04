@@ -147,6 +147,17 @@ builder.Services.AddHostedService<OutboxPublisherWorker>();
 // 8. Pipeline HTTP
 // ==========================================
 
+//9. Add cors
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", builder =>
+    {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionMiddleware>();
@@ -165,6 +176,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("AllowAll");
 app.UseRouting();
 app.UseRateLimiter();
 
