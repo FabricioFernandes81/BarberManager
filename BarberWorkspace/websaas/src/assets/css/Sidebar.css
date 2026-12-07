@@ -426,7 +426,13 @@ body:has(.pagelogin) .navbar {
   transition: all 0.3s ease;
   border-radius: 8px;
 }
+.menu-list .menu-item > div.menu-link {
+    cursor: pointer;
+}
 
+.menu-list .menu-item > div.menu-link .arrow {
+    margin-left: auto;
+}
 /* Link Pai */
 .menu-link {
   gap: 12px;
@@ -469,4 +475,8 @@ body:has(.pagelogin) .navbar {
   position: absolute;
   left: 30px;
 }
-
+.active-sub {
+    color: var(--color-hover-primary) !important;
+    font-weight: 600;
+    background: transparent;
+}

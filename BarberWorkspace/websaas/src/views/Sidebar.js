@@ -1,33 +1,38 @@
 
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { MenuItem } from "./MenuItem";
 import "../assets/css/Sidebar.css";
 
+import { usePermissions } from "../hooks/usePermissions";
+import { menuConfig } from "../config/menuConfig";
+import { MenuPermissionService } from "../helpers/MenuPermissionService";
+
 export function Sidebar({ isCollapsed }) {
 
-    return (
+    const { permissions } = usePermissions();
 
+    const visibleMenus = useMemo(
+        () => MenuPermissionService.filterMenuItems(
+            menuConfig,
+            permissions
+        ),
+        [permissions]
+    );
+
+    return (
         <aside
             className={`sidebar ${
-                isCollapsed
-                    ? "collapsed"
-                    : ""
+                isCollapsed ? "collapsed" : ""
             }`}
         >
-
             <div className="sidebar-content">
 
-                {/* ==================================================
-                    PESQUISA
-                ================================================== */}
+                {/* PESQUISA */}
 
                 <form
                     className="search-form"
-                    onClick={(event) => {
-                        event.preventDefault();
-                    }}
+                    onSubmit={(event) => event.preventDefault()}
                 >
-
                     <span className="material-symbols-rounded">
                         search
                     </span>
@@ -38,61 +43,23 @@ export function Sidebar({ isCollapsed }) {
                             placeholder="Pesquisar..."
                         />
                     )}
-
                 </form>
 
-
-                {/* ==================================================
-                    MENU
-                ================================================== */}
+                {/* MENU */}
 
                 <ul className="menu-list">
 
-                    <MenuItem
-                        icon="grid_view"
-                        label="Dashboard"
-                        path="/dashboard"
-                        isCollapsed={isCollapsed}
-                    />
-
-
-                    <MenuItem
-                        icon="add_ad"
-                        label="Cadastros"
-                        path="/cadastros"
-                        isCollapsed={isCollapsed}
-                        subItems={[
-                            {
-                                label: "Empresa",
-                                path: "/empresa"
-                            },
-                            {
-                                label: "Filial",
-                                path: "/filial"
-                            },
-                            {
-                                label: "Plano",
-                                path: "/planos"
-                            },
-                            {
-                                label: "Assinaturas",
-                                path: "/assinaturas"
-                            }
-                        ]}
-                    />
-
-
-                    <MenuItem
-                        icon="group"
-                        label="Operadores"
-                        path="/operadores"
-                        isCollapsed={isCollapsed}
-                    />
+                    {visibleMenus.map(item => (
+                        <MenuItem
+                            key={item.id}
+                            item={item}
+                            isCollapsed={isCollapsed}
+                        />
+                    ))}
 
                 </ul>
 
             </div>
-
         </aside>
     );
 }
