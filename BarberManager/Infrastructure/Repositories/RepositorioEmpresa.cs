@@ -30,13 +30,14 @@ namespace Infrastructure.Repositories
             var empresa = await _dbContext.Empresas
                  .FirstOrDefaultAsync(x => x.Id == empresaId, cancellationToken);
 
-            if (empresa.Ativa == StatusGeral.Inativo)
-            {
-                return ResultadoAlteracaoAcessoEmpresa.EmpresaInativa;
-            }
             if (empresa is null)
             {
                 return ResultadoAlteracaoAcessoEmpresa.EmpresaNaoEncontrada;
+            }
+
+            if (empresa.Ativa == StatusGeral.Inativo)
+            {
+                return ResultadoAlteracaoAcessoEmpresa.EmpresaInativa;
             }
             if (habilitarAcesso)
             {
