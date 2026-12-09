@@ -4,41 +4,26 @@ import { EmpresaService } from "../services/EmpresaService";
 
 export const AtualizarFiltroBarbearias = (field, value) => ({
     type: TypeBarbearias.ATUALIZAR_FILTRO,
-    payload: {
-        field,
-        value
-    }
+    payload: { field, value }
 });
 
 export const LimparErroBarbearias = () => ({
     type: TypeBarbearias.LIMPAR_ERRO
 });
 
+export const LimparResultadoAcessoBarbearia = () => ({
+    type: TypeBarbearias.LIMPAR_RESULTADO_ACESSO
+});
+
 export const ListarBarbearias = (parametros = {}) => {
     return async (dispatch, getState) => {
         const estado = getState().Barbearias;
 
-        const pageNumber =
-            parametros.pageNumber ??
-            estado.paginacao.pageNumber;
-
-        const pageSize =
-            parametros.pageSize ??
-            estado.paginacao.pageSize;
-
-        const searchTerm =
-            parametros.searchTerm ??
-            estado.filtros.searchTerm;
-
-        const status =
-            parametros.status ??
-            estado.filtros.status;
-
         const consulta = {
-            pageNumber,
-            pageSize,
-            searchTerm,
-            status
+            pageNumber: parametros.pageNumber ?? estado.paginacao.pageNumber,
+            pageSize: parametros.pageSize ?? estado.paginacao.pageSize,
+            searchTerm: parametros.searchTerm ?? estado.filtros.searchTerm,
+            status: parametros.status ?? estado.filtros.status
         };
 
         dispatch({
@@ -58,12 +43,61 @@ export const ListarBarbearias = (parametros = {}) => {
         } catch (error) {
             dispatch({
                 type: TypeBarbearias.LISTAR_FAILURE,
-                payload:
-                    error?.message ||
+                payload: error?.message ||
                     "Não foi possível carregar as barbearias."
             });
 
-            throw error;
+            return null;
+        }
+    };
+};
+
+export const AlterarAcessoBarbearia = (
+    empresaId,
+    habilitarAcesso,
+    motivo = null
+) => {
+    return async (dispatch, getState) => {
+        const estado = getState().Barbearias;
+
+        // Evita duas alterações simultâneas.
+        if (estado.alteracaoAcesso.loading) {
+            return null;
+        }
+
+        dispatch({
+            type: TypeBarbearias.ALTERAR_ACESSO_REQUEST,
+            payload: { empresaId }
+        });
+
+        try {
+            const response = await EmpresaService.alterarAcesso(
+                empresaId,
+                { habilitarAcesso, motivo }
+            );
+
+            dispatch({
+                type: TypeBarbearias.ALTERAR_ACESSO_SUCCESS,
+                payload: {
+                    empresaId,
+                    habilitarAcesso,
+                    mensagem: response?.mensagem ||
+                        "Acesso atualizado com sucesso."
+                }
+            });
+
+            // Atualiza a listagem usando os filtros e a página atuais.
+            await dispatch(ListarBarbearias());
+
+            return response;
+        } catch (error) {
+            dispatch({
+                type: TypeBarbearias.ALTERAR_ACESSO_FAILURE,
+                payload: error?.message ||
+                    "Não foi possível alterar o acesso da barbearia."
+            });
+
+            return null;
         }
     };
 };

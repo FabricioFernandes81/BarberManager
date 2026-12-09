@@ -24,5 +24,25 @@ export const EmpresaService = {
         }
 
         return apiRequest(`${ENDPOINT}?${params.toString()}`);
+    },
+
+    async alterarAcesso(empresaId, dados) {
+        if (!empresaId) {
+            throw new Error("Identificador da barbearia não informado.");
+        }
+
+        return apiRequest(
+            `${ENDPOINT}/${empresaId}/acesso`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    habilitarAcesso: dados.habilitarAcesso,
+                    motivo: dados.motivo || null
+                })
+            }
+        );
     }
 };

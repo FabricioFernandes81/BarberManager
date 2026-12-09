@@ -166,6 +166,62 @@ namespace Infrastructure.Repositories
                 }).ToListAsync(cancellationToken);
         }
 
+        public async Task<GetEmpresaDetalhesDto?> ObterDetalhesAsync(
+      Guid empresaId,
+      CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Empresas
+                .AsNoTracking()
+                .Where(e => e.Id == empresaId)
+                .Select(e => new GetEmpresaDetalhesDto
+                {
+                    Id = e.Id,
+                    RazaoSocial = e.RazaoSocial,
+                    NomeFantasia = e.NomeFantasia,
+                    CNPJ = e.Cnpj,
+                    Email = e.Email,
+                    Telefone = e.Telefone,
+                    LogoUrl = e.LogoUrl,
+
+                    Status = e.Ativa.ToString(),
+                    DataBloqueio = e.DataBloqueio,
+                    MotivoBloqueio = e.MotivoBloqueio,
+
+                    Responsavel = e.Responsavel == null
+                        ? null
+                        : new ResponsavelEmpresaDto
+                        {
+                            Id = e.Responsavel.Id,
+                            Nome = e.Responsavel.Nome,
+                            Email = e.Responsavel.Email,
+                            Telefone = e.Responsavel.Telefone,
+                            CPF = e.Responsavel.Cpf
+                        },
+
+                    Assinatura = e.Assinaturas
+                        .OrderByDescending(a => a.DataInicio)
+                        .Select(a => new AssinaturaEmpresaDto
+                        {
+                            Id = a.Id,
+                            Plano = a.Plano.Nome,
+                            Status = a.Ativa.ToString(),
+                            Valor = a.Valor,
+                            PeriodicidadeCobranca = a.PeriodicidadeCobranca.ToString(),
+
+                            DataInicio = a.DataInicio,
+                            DataVencimento = a.DataVencimento,
+                            DataUltimoPagamento = a.DataUltimoPagamento,
+                            DataCancelamento = a.DataCancelamento,
+
+                            RenovacaoAutomatica = a.RenovacaoAutomatica,
+                            Trial = a.Trial,
+                            DataFimTrial = a.DataFimTrial
+                        })
+                        .FirstOrDefault()
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         public async Task<PlanoCadastroDto?> ObterPlanoAtivoAsync(Guid planoId, CancellationToken cancellationToken = default)
         {
             return await _dbContext.Planos

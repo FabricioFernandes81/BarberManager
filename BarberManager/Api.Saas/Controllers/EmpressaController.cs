@@ -135,5 +135,31 @@ namespace Api.Saas.Controllers
             });
         }
 
+        [Authorize(Roles = "Administrador")]
+        [HttpGet("{empresaId:guid}/detalhes")]
+        public async Task<ActionResult<GetEmpresaDetalhesDto>> ObterDetalhes(
+    Guid empresaId,
+    CancellationToken cancellationToken)
+        {
+            if (empresaId == Guid.Empty)
+                return BadRequest(new
+                {
+                    mensagem = "Identificador da empresa inválido."
+                });
+
+            var empresa = await _dispatcher.Query<
+                GetEmpresaDetalhesQuery,
+                GetEmpresaDetalhesDto?>(
+                    new GetEmpresaDetalhesQuery(empresaId),
+                    cancellationToken);
+
+            if (empresa is null)
+                return NotFound(new
+                {
+                    mensagem = "Empresa não encontrada."
+                });
+
+            return Ok(empresa);
+        }
     }
 }

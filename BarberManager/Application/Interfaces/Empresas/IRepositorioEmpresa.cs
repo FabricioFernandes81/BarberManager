@@ -36,5 +36,10 @@ namespace Application.Interfaces.Empresas
 
         Task<List<PlanoPublicoDto>> ListarPlanosPublicosAsync(
         CancellationToken cancellationToken = default);
+
+
+        Task<GetEmpresaDetalhesDto?> ObterDetalhesAsync(
+    Guid empresaId,
+    CancellationToken cancellationToken);
     }
 }

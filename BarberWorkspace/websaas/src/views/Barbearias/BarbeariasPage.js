@@ -1,16 +1,17 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
     ListarBarbearias,
-    AtualizarFiltroBarbearias
+    AtualizarFiltroBarbearias,
+    AlterarAcessoBarbearia,
+    LimparResultadoAcessoBarbearia
 } from "../../action/action.Barbearias";
 
 import "../../assets/css/BarbeariasPage.css";
 
 export function BarbeariasPage() {
-
     const dispatch = useDispatch();
 
     const {
@@ -18,8 +19,12 @@ export function BarbeariasPage() {
         loading,
         error,
         filtros,
-        paginacao
+        paginacao,
+        alteracaoAcesso
     } = useSelector(state => state.Barbearias);
+
+    const [empresaSelecionada, setEmpresaSelecionada] = useState(null);
+    const [motivo, setMotivo] = useState("");
 
     useEffect(() => {
         dispatch(ListarBarbearias());
@@ -27,10 +32,7 @@ export function BarbeariasPage() {
 
     function pesquisar(event) {
         event.preventDefault();
-
-        dispatch(ListarBarbearias({
-            pageNumber: 1
-        }));
+        dispatch(ListarBarbearias({ pageNumber: 1 }));
     }
 
     function alterarPagina(pageNumber) {
@@ -42,9 +44,7 @@ export function BarbeariasPage() {
             return;
         }
 
-        dispatch(ListarBarbearias({
-            pageNumber
-        }));
+        dispatch(ListarBarbearias({ pageNumber }));
     }
 
     function formatarCnpj(cnpj) {
@@ -70,14 +70,105 @@ export function BarbeariasPage() {
         return "status-default";
     }
 
+    function abrirModal(empresa) {
+        dispatch(LimparResultadoAcessoBarbearia());
+        setMotivo("");
+        setEmpresaSelecionada(empresa);
+    }
+
+    function fecharModal() {
+        if (alteracaoAcesso.loading) return;
+
+        setEmpresaSelecionada(null);
+        setMotivo("");
+        dispatch(LimparResultadoAcessoBarbearia());
+    }
+
+    async function confirmarAlteracao(event) {
+        event.preventDefault();
+
+        if (!empresaSelecionada || alteracaoAcesso.loading) {
+            return;
+        }
+
+        const status = String(
+            empresaSelecionada.status || ""
+        ).toLowerCase();
+
+        const habilitarAcesso = status.includes("susp");
+
+        if (!habilitarAcesso && !motivo.trim()) {
+            return;
+        }
+
+        const resultado = await dispatch(
+            AlterarAcessoBarbearia(
+                empresaSelecionada.id,
+                habilitarAcesso,
+                habilitarAcesso ? null : motivo.trim()
+            )
+        );
+
+        if (resultado) {
+            setEmpresaSelecionada(null);
+            setMotivo("");
+        }
+    }
+
+    function statusNormalizado(status) {
+        return String(status || "").toLowerCase();
+    }
+
+    function renderizarAcao(empresa) {
+        const status = statusNormalizado(empresa.status);
+
+        if (status.includes("inativ")) {
+            return (
+                <span className="acao-indisponivel">
+                    Empresa inativa
+                </span>
+            );
+        }
+
+        if (status.includes("susp")) {
+            return (
+                <button
+                    type="button"
+                    className="btn-habilitar"
+                    disabled={alteracaoAcesso.loading}
+                    onClick={() => abrirModal(empresa)}
+                >
+                    Habilitar
+                </button>
+            );
+        }
+
+        if (status.includes("ativ")) {
+            return (
+                <button
+                    type="button"
+                    className="btn-suspender"
+                    disabled={alteracaoAcesso.loading}
+                    onClick={() => abrirModal(empresa)}
+                >
+                    Suspender
+                </button>
+            );
+        }
+
+        return <span>-</span>;
+    }
+
+    const empresaSuspensa = empresaSelecionada
+        ? statusNormalizado(empresaSelecionada.status).includes("susp")
+        : false;
+
     return (
         <section className="barbearias-page">
 
             <header className="barbearias-header">
-
                 <div>
                     <h1>Barbearias</h1>
-
                     <p>
                         Gerencie as barbearias cadastradas na plataforma.
                     </p>
@@ -87,18 +178,16 @@ export function BarbeariasPage() {
                     <strong>{paginacao.totalRecords}</strong>
                     <span>Barbearias cadastradas</span>
                 </div>
-
             </header>
 
             <form
                 className="barbearias-search"
                 onSubmit={pesquisar}
             >
-
                 <input
                     type="search"
                     value={filtros.searchTerm}
-                    onChange={(event) =>
+                    onChange={event =>
                         dispatch(
                             AtualizarFiltroBarbearias(
                                 "searchTerm",
@@ -109,13 +198,9 @@ export function BarbeariasPage() {
                     placeholder="Pesquisar por nome ou CNPJ..."
                 />
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                >
+                <button type="submit" disabled={loading}>
                     Pesquisar
                 </button>
-
             </form>
 
             {error && (
@@ -124,10 +209,14 @@ export function BarbeariasPage() {
                 </div>
             )}
 
+            {alteracaoAcesso.mensagem && (
+                <div className="barbearias-success">
+                    {alteracaoAcesso.mensagem}
+                </div>
+            )}
+
             <div className="barbearias-table-container">
-
                 <table className="barbearias-table">
-
                     <thead>
                         <tr>
                             <th>Nome fantasia</th>
@@ -135,43 +224,32 @@ export function BarbeariasPage() {
                             <th>Plano</th>
                             <th>Assinatura</th>
                             <th>Status</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
                         {loading ? (
-
                             <tr>
-                                <td colSpan="5" className="table-message">
+                                <td colSpan="6" className="table-message">
                                     Carregando barbearias...
                                 </td>
                             </tr>
-
                         ) : barbearias.length === 0 ? (
-
                             <tr>
-                                <td colSpan="5" className="table-message">
+                                <td colSpan="6" className="table-message">
                                     Nenhuma barbearia encontrada.
                                 </td>
                             </tr>
-
                         ) : (
-
                             barbearias.map(empresa => (
-
                                 <tr key={empresa.id}>
-
                                     <td>{empresa.nameFantasia}</td>
-
                                     <td>{formatarCnpj(empresa.cnpj)}</td>
-
                                     <td>{empresa.plano || "-"}</td>
-
                                     <td>
                                         {empresa.statusAssinatura || "-"}
                                     </td>
-
                                     <td>
                                         <span
                                             className={`status-badge ${classeStatus(empresa.status)}`}
@@ -179,34 +257,26 @@ export function BarbeariasPage() {
                                             {empresa.status || "-"}
                                         </span>
                                     </td>
-
+                                    <td>
+                                        {renderizarAcao(empresa)}
+                                    </td>
                                 </tr>
-
                             ))
-
                         )}
-
                     </tbody>
-
                 </table>
-
             </div>
 
             <footer className="barbearias-pagination">
-
                 <span>
                     Página {paginacao.pageNumber} de{" "}
                     {paginacao.totalPages || 1}
                 </span>
 
                 <div>
-
                     <button
                         type="button"
-                        disabled={
-                            loading ||
-                            paginacao.pageNumber <= 1
-                        }
+                        disabled={loading || paginacao.pageNumber <= 1}
                         onClick={() =>
                             alterarPagina(paginacao.pageNumber - 1)
                         }
@@ -226,10 +296,92 @@ export function BarbeariasPage() {
                     >
                         Próxima
                     </button>
-
                 </div>
-
             </footer>
+
+            {empresaSelecionada && (
+                <div className="modal-overlay">
+                    <div
+                        className="modal-acesso"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="modal-acesso-titulo"
+                    >
+                        <h2 id="modal-acesso-titulo">
+                            {empresaSuspensa
+                                ? "Habilitar acesso"
+                                : "Suspender acesso"}
+                        </h2>
+
+                        <p>
+                            Barbearia:{" "}
+                            <strong>
+                                {empresaSelecionada.nameFantasia}
+                            </strong>
+                        </p>
+
+                        {empresaSuspensa ? (
+                            <p>
+                                Confirma a habilitação do acesso desta
+                                barbearia à plataforma?
+                            </p>
+                        ) : (
+                            <div className="campo-motivo">
+                                <label htmlFor="motivo-suspensao">
+                                    Motivo da suspensão
+                                </label>
+
+                                <textarea
+                                    id="motivo-suspensao"
+                                    value={motivo}
+                                    onChange={event =>
+                                        setMotivo(event.target.value)
+                                    }
+                                    placeholder="Informe o motivo da suspensão..."
+                                    rows={4}
+                                    required
+                                />
+                            </div>
+                        )}
+
+                        {alteracaoAcesso.error && (
+                            <div className="barbearias-error">
+                                {alteracaoAcesso.error}
+                            </div>
+                        )}
+
+                        <div className="modal-acesso-acoes">
+                            <button
+                                type="button"
+                                onClick={fecharModal}
+                                disabled={alteracaoAcesso.loading}
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                type="button"
+                                className={
+                                    empresaSuspensa
+                                        ? "btn-habilitar"
+                                        : "btn-suspender"
+                                }
+                                disabled={
+                                    alteracaoAcesso.loading ||
+                                    (!empresaSuspensa && !motivo.trim())
+                                }
+                                onClick={confirmarAlteracao}
+                            >
+                                {alteracaoAcesso.loading
+                                    ? "Processando..."
+                                    : empresaSuspensa
+                                        ? "Confirmar habilitação"
+                                        : "Confirmar suspensão"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
         </section>
     );
