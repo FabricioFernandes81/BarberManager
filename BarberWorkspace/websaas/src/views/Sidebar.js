@@ -49,10 +49,11 @@ export function Sidebar({ isCollapsed }) {
 
                 <ul className="menu-list">
 
-             {visibleMenus.map(item => (
+            {visibleMenus.map(item => (
     <MenuItem
         key={item.id}
         {...item}
+        subItems={item.children}
         isCollapsed={isCollapsed}
     />
 ))}

@@ -71,7 +71,17 @@ function AppRoutes({
                         </ProtectedRoute>
                     }
                 />
-
+                <Route
+                        path="/empresa"
+                        element={
+                            <ProtectedRoute
+                                isAuthenticated={isAuthenticated}
+                                sessionInitialized={sessionInitialized}
+                            >
+                                <EmpresaPage />
+                            </ProtectedRoute>
+                        }
+                    />
             </Route>
 
             <Route
