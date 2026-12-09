@@ -1,14 +1,39 @@
 
-
-.admin-layout {
-
+/* Área principal: Sidebar + conteúdo */
+.admin-body {
     width: 100%;
-
-    min-height: 100vh;
-
+    min-height: calc(100vh - 70px);
     display: flex;
+    position: relative;
+    align-items: stretch;
+}
 
-    flex-direction: column;
+/* Conteúdo ocupa somente o espaço restante */
+.main-content {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: calc(100vh - 70px);
+    margin-left: 0;
+    padding: 30px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    transition: padding 0.3s ease;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 15px;
+    }
 }
 
 

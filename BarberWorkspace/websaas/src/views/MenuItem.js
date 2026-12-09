@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
-export const MenuItem = ({ icon, label, path, subItems, isCollapsed }) => {
+export const MenuItem = ({
+    icon,
+    label,
+    path,
+    subItems,
+    isCollapsed
+}) => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(location.pathname.startsWith(path));
 

@@ -60,7 +60,8 @@ body {
   transition: width 0.4s ease;
 }
 .sidebar.collapsed {
-  width: 90px;
+    width: 90px;
+    flex-basis: 90px;
 }
 .sidebar .sidebar-header {
   padding: 20px 18px;
@@ -386,10 +387,18 @@ body.dark-theme .theme-toggle-indicator {
 }
 
 .sidebar {
-  /* Ajustado para ficar abaixo da navbar se preferir, 
-     ou manter fixo. Aqui ele ocupa a altura total abaixo da nav */
-  height: calc(100vh - 70px);
-  top: 70px;
+    position: sticky;
+    top: 70px;
+    width: 270px;
+    flex: 0 0 270px;
+    height: calc(100vh - 70px);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg-sidebar);
+    border-right: 1px solid var(--color-border-hr);
+    box-shadow: 0 3px 9px var(--color-shadow);
+    transition: width 0.4s ease, flex-basis 0.4s ease;
+    z-index: 20;
 }
 
 /* Esconder Navbar na tela de login */
