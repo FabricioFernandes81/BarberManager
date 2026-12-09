@@ -1,57 +1,50 @@
 
-import React, { useCallback, useEffect, useState } from "react";
-import { EmpresaService } from "../../services/EmpresaService";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+
+import {
+    ListarBarbearias,
+    AtualizarFiltroBarbearias
+} from "../../action/action.Barbearias";
+
 import "../../assets/css/BarbeariasPage.css";
 
 export function BarbeariasPage() {
-    const [barbearias, setBarbearias] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
-    const [searchTerm, setSearchTerm] = useState("");
-    const [pageNumber, setPageNumber] = useState(1);
-    const [pageSize] = useState(10);
+    const dispatch = useDispatch();
 
-    const [pagination, setPagination] = useState({
-        totalPages: 0,
-        totalRecords: 0
-    });
-
-    const carregarBarbearias = useCallback(async () => {
-        setLoading(true);
-        setError("");
-
-        try {
-            const response = await EmpresaService.listar({
-                pageNumber,
-                pageSize,
-                searchTerm
-            });
-
-            setBarbearias(response?.data ?? []);
-
-            setPagination({
-                totalPages: response?.totalPages ?? 0,
-                totalRecords: response?.totalRecords ?? 0
-            });
-        } catch (err) {
-            setError(
-                err.message || "Não foi possível carregar as barbearias."
-            );
-            setBarbearias([]);
-        } finally {
-            setLoading(false);
-        }
-    }, [pageNumber, pageSize, searchTerm]);
+    const {
+        barbearias,
+        loading,
+        error,
+        filtros,
+        paginacao
+    } = useSelector(state => state.Barbearias);
 
     useEffect(() => {
-        carregarBarbearias();
-    }, [carregarBarbearias]);
+        dispatch(ListarBarbearias());
+    }, [dispatch]);
 
     function pesquisar(event) {
         event.preventDefault();
-        setPageNumber(1);
-        carregarBarbearias();
+
+        dispatch(ListarBarbearias({
+            pageNumber: 1
+        }));
+    }
+
+    function alterarPagina(pageNumber) {
+        if (
+            pageNumber < 1 ||
+            pageNumber > paginacao.totalPages ||
+            loading
+        ) {
+            return;
+        }
+
+        dispatch(ListarBarbearias({
+            pageNumber
+        }));
     }
 
     function formatarCnpj(cnpj) {
@@ -81,35 +74,48 @@ export function BarbeariasPage() {
         <section className="barbearias-page">
 
             <header className="barbearias-header">
+
                 <div>
                     <h1>Barbearias</h1>
+
                     <p>
                         Gerencie as barbearias cadastradas na plataforma.
                     </p>
                 </div>
 
                 <div className="barbearias-total">
-                    <strong>{pagination.totalRecords}</strong>
+                    <strong>{paginacao.totalRecords}</strong>
                     <span>Barbearias cadastradas</span>
                 </div>
+
             </header>
 
             <form
                 className="barbearias-search"
                 onSubmit={pesquisar}
             >
+
                 <input
                     type="search"
-                    value={searchTerm}
-                    onChange={(event) => {
-                        setSearchTerm(event.target.value);
-                    }}
+                    value={filtros.searchTerm}
+                    onChange={(event) =>
+                        dispatch(
+                            AtualizarFiltroBarbearias(
+                                "searchTerm",
+                                event.target.value
+                            )
+                        )
+                    }
                     placeholder="Pesquisar por nome ou CNPJ..."
                 />
 
-                <button type="submit" disabled={loading}>
+                <button
+                    type="submit"
+                    disabled={loading}
+                >
                     Pesquisar
                 </button>
+
             </form>
 
             {error && (
@@ -119,7 +125,9 @@ export function BarbeariasPage() {
             )}
 
             <div className="barbearias-table-container">
+
                 <table className="barbearias-table">
+
                     <thead>
                         <tr>
                             <th>Nome fantasia</th>
@@ -131,49 +139,77 @@ export function BarbeariasPage() {
                     </thead>
 
                     <tbody>
+
                         {loading ? (
+
                             <tr>
                                 <td colSpan="5" className="table-message">
                                     Carregando barbearias...
                                 </td>
                             </tr>
+
                         ) : barbearias.length === 0 ? (
+
                             <tr>
                                 <td colSpan="5" className="table-message">
                                     Nenhuma barbearia encontrada.
                                 </td>
                             </tr>
+
                         ) : (
-                            barbearias.map((empresa) => (
+
+                            barbearias.map(empresa => (
+
                                 <tr key={empresa.id}>
+
                                     <td>{empresa.nameFantasia}</td>
+
                                     <td>{formatarCnpj(empresa.cnpj)}</td>
+
                                     <td>{empresa.plano || "-"}</td>
+
                                     <td>
                                         {empresa.statusAssinatura || "-"}
                                     </td>
+
                                     <td>
-                                        <span className={`status-badge ${classeStatus(empresa.status)}`}>
+                                        <span
+                                            className={`status-badge ${classeStatus(empresa.status)}`}
+                                        >
                                             {empresa.status || "-"}
                                         </span>
                                     </td>
+
                                 </tr>
+
                             ))
+
                         )}
+
                     </tbody>
+
                 </table>
+
             </div>
 
             <footer className="barbearias-pagination">
+
                 <span>
-                    Página {pageNumber} de {pagination.totalPages || 1}
+                    Página {paginacao.pageNumber} de{" "}
+                    {paginacao.totalPages || 1}
                 </span>
 
                 <div>
+
                     <button
                         type="button"
-                        disabled={pageNumber <= 1 || loading}
-                        onClick={() => setPageNumber((page) => page - 1)}
+                        disabled={
+                            loading ||
+                            paginacao.pageNumber <= 1
+                        }
+                        onClick={() =>
+                            alterarPagina(paginacao.pageNumber - 1)
+                        }
                     >
                         Anterior
                     </button>
@@ -182,13 +218,17 @@ export function BarbeariasPage() {
                         type="button"
                         disabled={
                             loading ||
-                            pageNumber >= pagination.totalPages
+                            paginacao.pageNumber >= paginacao.totalPages
                         }
-                        onClick={() => setPageNumber((page) => page + 1)}
+                        onClick={() =>
+                            alterarPagina(paginacao.pageNumber + 1)
+                        }
                     >
                         Próxima
                     </button>
+
                 </div>
+
             </footer>
 
         </section>
