@@ -5,7 +5,7 @@ import {Layout} from './views/Layout';
 import {Home} from './views/Dashboard/Home';
 import ForgotPassword from './views/Authentications/forgotpassword';
 import {useSelector} from 'react-redux';
-
+import { BarbeariasPage } from "./views/Barbearias/BarbeariasPage";
 
 
 function ProtectedRoute({
@@ -72,16 +72,16 @@ function AppRoutes({
                     }
                 />
                 <Route
-                        path="/empresa"
-                        element={
-                            <ProtectedRoute
-                                isAuthenticated={isAuthenticated}
-                                sessionInitialized={sessionInitialized}
-                            >
-                                <EmpresaPage />
-                            </ProtectedRoute>
-                        }
-                    />
+    path="/barbearias"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <BarbeariasPage />
+        </ProtectedRoute>
+    }
+/>
             </Route>
 
             <Route

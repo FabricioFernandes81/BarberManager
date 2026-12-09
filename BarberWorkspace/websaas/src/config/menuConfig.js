@@ -14,7 +14,7 @@ export const menuConfig = [
             {
                 id: "empresa",
                 label: "Empresa",
-                path: "/empresa",
+                path: "/barbearias",
                 icon: "business",
                 permission: "empresa.detalhes"
             },
