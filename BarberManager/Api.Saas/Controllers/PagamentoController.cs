@@ -4,6 +4,7 @@ using Application.Saas.Pagamentos.Commands;
 using Application.Saas.Pagamentos.DTOs;
 using Application.Saas.Pagamentos.Queries;
 using Domain.Entities.Common.Enuns;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Saas.Controllers
@@ -193,7 +194,45 @@ namespace Api.Saas.Controllers
 
             return Ok(resultado);
         }
+        [HttpGet("faturas/{faturaId:guid}/detalhes")]
+        [Authorize(Roles = "Administrador")]
+        [ProducesResponseType(
+    typeof(ObterDetalhesFaturaDto),
+    StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ObterDetalhesFaturaDto>>
+    ObterDetalhesFatura(
+        Guid faturaId,
+        CancellationToken cancellationToken)
+        {
+            if (faturaId == Guid.Empty)
+            {
+                return BadRequest(
+                    "O identificador da fatura é obrigatório.");
+            }
 
+            var resultado = await dispatcher.Query<
+                ObterDetalhesFaturaQuery,
+                ObterDetalhesFaturaDto?>(
+                    new ObterDetalhesFaturaQuery
+                    {
+                        FaturaId = faturaId
+                    },
+                    cancellationToken);
+
+            if (resultado is null)
+            {
+                return NotFound(new
+                {
+                    mensagem = "Fatura não encontrada."
+                });
+            }
+
+            return Ok(resultado);
+        }
     }
 }
 
