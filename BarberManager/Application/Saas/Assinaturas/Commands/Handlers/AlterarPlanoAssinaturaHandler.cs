@@ -99,6 +99,32 @@ namespace Application.Saas.Assinaturas.Commands.Handlers
 
             var substituiuAnterior = alteracaoAnterior is not null;
 
+
+            if (alteracaoAnterior is not null &&
+    alteracaoAnterior.PlanoSolicitadoId == planoNovo.Id)
+            {
+                return new AlterarPlanoAssinaturaDto
+                {
+                    AlteracaoId = alteracaoAnterior.Id,
+                    AssinaturaId = assinatura.Id,
+
+                    PlanoAtualId = assinatura.PlanoId,
+                    PlanoAtual = assinatura.Plano.Nome,
+
+                    PlanoSolicitadoId = planoNovo.Id,
+                    PlanoSolicitado = planoNovo.Nome,
+
+                    ValorAtual = assinatura.Valor,
+                    ValorSolicitado = alteracaoAnterior.ValorSolicitado,
+
+                    DataEfetivacaoPrevista =
+                        alteracaoAnterior.DataEfetivacaoPrevista,
+
+                    SubstituiuAlteracaoAnterior = false,
+
+                    Status = alteracaoAnterior.Status.ToString()
+                };
+            }
             if (alteracaoAnterior is not null)
             {
                 alteracaoAnterior.Status = StatusAlteracaoPlano.Substituida;
