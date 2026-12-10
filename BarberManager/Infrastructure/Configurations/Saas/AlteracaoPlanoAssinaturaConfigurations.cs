@@ -58,6 +58,10 @@ namespace Infrastructure.Configurations.Saas
                 x.AssinaturaId,
                 x.Status
             });
+
+            builder.HasIndex(x => x.AssinaturaId)
+    .IsUnique()
+    .HasFilter("[Status] = 1");
         }
     }
 }

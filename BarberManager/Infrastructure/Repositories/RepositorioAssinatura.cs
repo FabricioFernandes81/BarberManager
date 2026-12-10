@@ -99,5 +99,26 @@ namespace Infrastructure.Repositories
                          x.Ativo == StatusGeral.Ativo,
                     cancellationToken);
         }
+
+
+        public async Task<AlteracaoPlanoAssinatura?> ObterAlteracaoPendenteAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.AlteracoesPlanoAssinatura
+                .FirstOrDefaultAsync(
+                    x => x.AssinaturaId == assinaturaId &&
+                         x.Status == StatusAlteracaoPlano.Pendente,
+                    cancellationToken);
+        }
+
+        public async Task AdicionarAlteracaoPlanoAsync(
+            AlteracaoPlanoAssinatura alteracao,
+            CancellationToken cancellationToken = default)
+        {
+            await _dbContext.AlteracoesPlanoAssinatura.AddAsync(
+                alteracao,
+                cancellationToken);
+        }
     }
 }

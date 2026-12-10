@@ -21,5 +21,14 @@ namespace Application.Interfaces.Empresas
         Task<Plano?> ObterPlanoAtivoAsync(
             Guid planoId,
             CancellationToken cancellationToken = default);
+
+
+        Task<AlteracaoPlanoAssinatura?> ObterAlteracaoPendenteAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default);
+
+        Task AdicionarAlteracaoPlanoAsync(
+            AlteracaoPlanoAssinatura alteracao,
+            CancellationToken cancellationToken = default);
     }
 }
