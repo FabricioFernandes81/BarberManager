@@ -120,5 +120,20 @@ namespace Infrastructure.Repositories
                 alteracao,
                 cancellationToken);
         }
+
+        public async Task<Assinatura?> ObterParaOperacaoComBloqueioAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Assinaturas
+                .FromSqlInterpolated($@"
+            SELECT *
+            FROM [Saas].[Assinaturas] WITH (UPDLOCK, HOLDLOCK)
+            WHERE [Id] = {assinaturaId}")
+                .AsTracking()
+                .Include(x => x.Plano)
+                .Include(x => x.PlanoPendente)
+                .SingleOrDefaultAsync(cancellationToken);
+        }
     }
 }

@@ -28,9 +28,9 @@ namespace Application.Saas.Assinaturas.Commands.Handlers
             ValidarCommand(command);
 
             var assinatura = await _repositorioAssinatura
-                .ObterParaAlteracaoPlanoAsync(
-                    command.AssinaturaId,
-                    cancellationToken);
+    .ObterParaOperacaoComBloqueioAsync(
+        command.AssinaturaId,
+        cancellationToken);
 
             if (assinatura is null)
                 throw Erro("Assinatura não encontrada.");

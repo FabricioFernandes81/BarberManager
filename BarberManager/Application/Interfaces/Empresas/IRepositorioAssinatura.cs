@@ -30,5 +30,10 @@ namespace Application.Interfaces.Empresas
         Task AdicionarAlteracaoPlanoAsync(
             AlteracaoPlanoAssinatura alteracao,
             CancellationToken cancellationToken = default);
+
+
+        Task<Assinatura?> ObterParaOperacaoComBloqueioAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default);
     }
 }

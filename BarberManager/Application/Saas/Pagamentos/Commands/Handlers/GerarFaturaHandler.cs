@@ -41,9 +41,10 @@ namespace Application.Saas.Pagamentos.Commands.Handlers
 
             // 1. Localizar a assinatura.
             var assinatura =
-                await _repositorioFatura.ObterAssinaturaAsync(
-                    command.AssinaturaId,
-                    cancellationToken);
+     await _repositorioAssinatura
+         .ObterParaOperacaoComBloqueioAsync(
+             command.AssinaturaId,
+             cancellationToken);
 
             if (assinatura is null)
             {
