@@ -44,6 +44,13 @@ namespace Infrastructure.Configurations.Saas
                     Domain.Entities.Common.Enuns.PeriodicidadeCobranca.Mensal
                 );
 
+            builder.HasOne(x => x.PlanoPendente)
+    .WithMany()
+    .HasForeignKey(x => x.PlanoIdPendente)
+    .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(x => x.ValorPendente)
+                .HasPrecision(18, 2);
         }
     }
 }

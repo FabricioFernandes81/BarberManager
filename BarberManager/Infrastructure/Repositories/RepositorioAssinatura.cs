@@ -1,6 +1,7 @@
 ﻿using Application.Interfaces.Empresas;
 using Application.Saas.Assinaturas.DTOs;
 using Domain.Entities.Common.Enuns;
+using Domain.Entities.Saas;
 using Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -73,6 +74,30 @@ namespace Infrastructure.Repositories
 
             return (items, total);
 
+        }
+
+
+        public async Task<Assinatura?> ObterParaAlteracaoPlanoAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Assinaturas
+                .Include(x => x.Plano)
+                .Include(x => x.PlanoPendente)
+                .FirstOrDefaultAsync(
+                    x => x.Id == assinaturaId,
+                    cancellationToken);
+        }
+
+        public async Task<Plano?> ObterPlanoAtivoAsync(
+            Guid planoId,
+            CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Planos
+                .FirstOrDefaultAsync(
+                    x => x.Id == planoId &&
+                         x.Ativo == StatusGeral.Ativo,
+                    cancellationToken);
         }
     }
 }

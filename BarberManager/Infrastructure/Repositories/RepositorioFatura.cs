@@ -89,5 +89,17 @@ namespace Infrastructure.Repositories
 
             return (faturas, totalRecords);
         }
+
+
+        public async Task<DateTime?> ObterUltimoPeriodoFaturadoAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Faturas
+                .Where(x => x.AssinaturaId == assinaturaId)
+                .MaxAsync(
+                    x => (DateTime?)x.PeriodoFim,
+                    cancellationToken);
+        }
     }
 }

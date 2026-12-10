@@ -1,4 +1,5 @@
 ﻿using Application.Saas.Assinaturas.DTOs;
+using Domain.Entities.Saas;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,14 @@ namespace Application.Interfaces.Empresas
     {
         Task<(List<GetAssinaturaDto> asssinaturas, int totalrecord)> ListAsync(int pageNumber, int pageSize, string? searchTerm, string? sortBy, string? Status,
                                             CancellationToken cancellationToken = default);
-   
+
+
+        Task<Assinatura?> ObterParaAlteracaoPlanoAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default);
+
+        Task<Plano?> ObterPlanoAtivoAsync(
+            Guid planoId,
+            CancellationToken cancellationToken = default);
     }
 }

@@ -19,6 +19,15 @@ namespace Domain.Entities.Saas
 
         public Plano Plano { get; set; } = null!;
 
+        // Alteração de plano agendada
+        public Guid? PlanoIdPendente { get; set; }
+
+        public Plano? PlanoPendente { get; set; }
+
+        public decimal? ValorPendente { get; set; }
+
+        public DateTime? DataEfetivacaoPlano { get; set; }
+
         public DateTime DataInicio { get; set; }
 
         public DateTime DataVencimento { get; set; }
@@ -46,5 +55,8 @@ namespace Domain.Entities.Saas
 
         public PeriodicidadeCobranca PeriodicidadeCobranca { get; set; }
     = PeriodicidadeCobranca.Mensal;
+
+
+
     }
 }

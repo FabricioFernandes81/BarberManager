@@ -36,5 +36,10 @@ namespace Application.Interfaces.Empresas
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken = default);
+
+
+        Task<DateTime?> ObterUltimoPeriodoFaturadoAsync(
+    Guid assinaturaId,
+    CancellationToken cancellationToken = default);
     }
 }
