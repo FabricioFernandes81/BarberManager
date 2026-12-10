@@ -1,5 +1,6 @@
 ﻿using Application.Common.Pagination;
 using Application.Dispatcher;
+using Application.Saas.Assinaturas.Commands;
 using Application.Saas.Assinaturas.DTOs;
 using Application.Saas.Assinaturas.Queries;
 using Microsoft.AspNetCore.Authorization;
@@ -72,6 +73,49 @@ namespace Api.Saas.Controllers
                     mensagem = "Assinatura não encontrada."
                 });
             }
+
+            return Ok(resultado);
+        }
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPost("{assinaturaId:guid}/alterar-plano")]
+        [ProducesResponseType(
+    typeof(AlterarPlanoAssinaturaDto),
+    StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<AlterarPlanoAssinaturaDto>>
+    AlterarPlano(
+        Guid assinaturaId,
+        [FromBody] AlterarPlanoAssinaturaRequest request,
+        CancellationToken cancellationToken)
+        {
+            if (assinaturaId == Guid.Empty)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Identificador da assinatura inválido."
+                });
+            }
+
+            if (request.PlanoId == Guid.Empty)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Identificador do plano inválido."
+                });
+            }
+
+            var command = new AlterarPlanoAssinaturaCommand(
+                assinaturaId,
+                request.PlanoId);
+
+            var resultado = await _dispatcher.Command<
+                AlterarPlanoAssinaturaCommand,
+                AlterarPlanoAssinaturaDto>(
+                    command,
+                    cancellationToken);
 
             return Ok(resultado);
         }
