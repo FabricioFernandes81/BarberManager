@@ -21,7 +21,7 @@ namespace Api.Saas.Controllers
         {
             _dispatcher = dispatcher;
         }
-
+        [Authorize(Roles = "Administrador")]
         [HttpGet]
         public async Task<ActionResult> ListarEmpresas([FromQuery] PaginationFilter filter)
         {
@@ -39,6 +39,7 @@ namespace Api.Saas.Controllers
 
             return Ok(empresas);
         }
+        [Authorize(Roles = "Administrador")]
         [HttpPatch("{empresaId:guid}/acesso")]
         public async Task<IActionResult> AlterarAcesso(
      Guid empresaId,
