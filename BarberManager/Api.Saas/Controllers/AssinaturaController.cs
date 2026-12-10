@@ -2,6 +2,7 @@
 using Application.Dispatcher;
 using Application.Saas.Assinaturas.DTOs;
 using Application.Saas.Assinaturas.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,8 +18,9 @@ namespace Api.Saas.Controllers
         {
             _dispatcher = dispatcher;
         }
-        [HttpGet]
 
+        [Authorize(Roles = "Administrador")]
+        [HttpGet]
         public async Task<ActionResult> ListarAssinaturas([FromQuery] PaginationFilter filter)
         {
             var result = await _dispatcher.Query<GetAssinaturaQuery, PagedResponse<List<GetAssinaturaDto>>> (
@@ -35,5 +37,43 @@ namespace Api.Saas.Controllers
             return Ok(result);
         }
 
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet("{assinaturaId:guid}/faturas")]
+        public async Task<ActionResult> ListarFaturas(
+    Guid assinaturaId,
+    [FromQuery] PaginationFilter filter,
+    CancellationToken cancellationToken)
+        {
+            if (assinaturaId == Guid.Empty)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Identificador da assinatura inválido."
+                });
+            }
+
+            var resultado = await _dispatcher.Query<
+                GetFaturasAssinaturaQuery,
+                PagedResponse<List<GetFaturaAssinaturaDto>>?>(
+                    new GetFaturasAssinaturaQuery
+                    {
+                        AssinaturaId = assinaturaId,
+                        PageNumber = filter.PageNumber,
+                        PageSize = filter.PageSize,
+                        Route = Request.Path.Value
+                    },
+                    cancellationToken);
+
+            if (resultado is null)
+            {
+                return NotFound(new
+                {
+                    mensagem = "Assinatura não encontrada."
+                });
+            }
+
+            return Ok(resultado);
+        }
     }
 }

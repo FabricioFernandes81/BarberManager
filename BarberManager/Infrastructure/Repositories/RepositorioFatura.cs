@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Empresas;
+using Application.Saas.Assinaturas.DTOs;
 using Domain.Entities.Common.Enuns;
 using Domain.Entities.Saas;
 using Infrastructure.Context;
@@ -51,6 +52,42 @@ namespace Infrastructure.Repositories
                     .FirstOrDefaultAsync(x => x.AssinaturaId == assinaturaId &&
                     x.PeriodoInicio == periodoInicio &&
                     x.PeriodoFim == periodoFim, cancellationToken);
+        }
+
+        public async Task<(
+    List<GetFaturaAssinaturaDto> Faturas,
+    int TotalRecords)> ListarPorAssinaturaAsync(
+        Guid assinaturaId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+        {
+            var query = _dbContext.Faturas
+                .AsNoTracking()
+                .Where(f => f.AssinaturaId == assinaturaId);
+
+            var totalRecords = await query.CountAsync(
+                cancellationToken);
+
+            var faturas = await query
+                .OrderByDescending(f => f.Vencimento)
+                .ThenByDescending(f => f.Id)
+                .Select(f => new GetFaturaAssinaturaDto
+                {
+                    Id = f.Id,
+                    AssinaturaId = f.AssinaturaId,
+                    Valor = f.Valor,
+                    Vencimento = f.Vencimento,
+                    DataPagamento = f.DataPagamento,
+                    PeriodoInicio = f.PeriodoInicio,
+                    PeriodoFim = f.PeriodoFim,
+                    Status = f.Status.ToString()
+                })
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return (faturas, totalRecords);
         }
     }
 }

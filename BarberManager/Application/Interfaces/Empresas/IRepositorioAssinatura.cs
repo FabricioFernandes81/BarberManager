@@ -11,6 +11,6 @@ namespace Application.Interfaces.Empresas
     {
         Task<(List<GetAssinaturaDto> asssinaturas, int totalrecord)> ListAsync(int pageNumber, int pageSize, string? searchTerm, string? sortBy, string? Status,
                                             CancellationToken cancellationToken = default);
-
+   
     }
 }

@@ -1,4 +1,5 @@
-﻿using Domain.Entities.Saas;
+﻿using Application.Saas.Assinaturas.DTOs;
+using Domain.Entities.Saas;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +27,14 @@ namespace Application.Interfaces.Empresas
         Task<IReadOnlyList<Assinatura>>
     ObterAssinaturasParaFaturamentoAsync(
         DateTime limiteVencimento,
+        CancellationToken cancellationToken = default);
+
+
+        Task<(List<GetFaturaAssinaturaDto> Faturas, int TotalRecords)>
+    ListarPorAssinaturaAsync(
+        Guid assinaturaId,
+        int pageNumber,
+        int pageSize,
         CancellationToken cancellationToken = default);
     }
 }
