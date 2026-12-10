@@ -195,6 +195,12 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                     b.Property<bool>("RenovacaoAutomatica")
                         .HasColumnType("bit");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<bool>("Trial")
                         .HasColumnType("bit");
 
@@ -221,7 +227,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("60000000-0000-0000-0000-000000000001"),
                             Ativa = 2,
                             DataAtualizacao = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 48, DateTimeKind.Utc).AddTicks(1174),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 816, DateTimeKind.Utc).AddTicks(6299),
                             DataInicio = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataVencimento = new DateTime(2026, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DiaVencimento = 15,
@@ -229,6 +235,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             PeriodicidadeCobranca = 1,
                             PlanoId = new Guid("20000000-0000-0000-0000-000000000002"),
                             RenovacaoAutomatica = false,
+                            RowVersion = new byte[0],
                             Trial = false,
                             Valor = 49.90m
                         },
@@ -237,7 +244,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("60000000-0000-0000-0000-000000000002"),
                             Ativa = 5,
                             DataAtualizacao = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 48, DateTimeKind.Utc).AddTicks(3882),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(1053),
                             DataFimTrial = new DateTime(2026, 10, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataInicio = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataVencimento = new DateTime(2027, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -246,6 +253,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             PeriodicidadeCobranca = 1,
                             PlanoId = new Guid("20000000-0000-0000-0000-000000000001"),
                             RenovacaoAutomatica = false,
+                            RowVersion = new byte[0],
                             Trial = true,
                             Valor = 0m
                         },
@@ -254,7 +262,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("60000000-0000-0000-0000-000000000003"),
                             Ativa = 2,
                             DataAtualizacao = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 48, DateTimeKind.Utc).AddTicks(3890),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(1059),
                             DataInicio = new DateTime(2026, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataVencimento = new DateTime(2027, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DiaVencimento = 15,
@@ -262,6 +270,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             PeriodicidadeCobranca = 1,
                             PlanoId = new Guid("20000000-0000-0000-0000-000000000003"),
                             RenovacaoAutomatica = true,
+                            RowVersion = new byte[0],
                             Trial = false,
                             Valor = 0m
                         },
@@ -270,7 +279,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("60000000-0000-0000-0000-000000000004"),
                             Ativa = 2,
                             DataAtualizacao = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 48, DateTimeKind.Utc).AddTicks(4055),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(1063),
                             DataInicio = new DateTime(2026, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataVencimento = new DateTime(2027, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DiaVencimento = 15,
@@ -278,6 +287,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             PeriodicidadeCobranca = 1,
                             PlanoId = new Guid("20000000-0000-0000-0000-000000000004"),
                             RenovacaoAutomatica = true,
+                            RowVersion = new byte[0],
                             Trial = false,
                             Valor = 0m
                         },
@@ -285,7 +295,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("60000000-0000-0000-0000-000000000005"),
                             Ativa = 2,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 48, DateTimeKind.Utc).AddTicks(4059),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(1129),
                             DataInicio = new DateTime(2026, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataVencimento = new DateTime(2027, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DiaVencimento = 0,
@@ -293,6 +303,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             PeriodicidadeCobranca = 1,
                             PlanoId = new Guid("20000000-0000-0000-0000-000000000005"),
                             RenovacaoAutomatica = true,
+                            RowVersion = new byte[0],
                             Trial = false,
                             Valor = 249.90m
                         },
@@ -301,7 +312,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("60000000-0000-0000-0000-000000000006"),
                             Ativa = 2,
                             DataAtualizacao = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 48, DateTimeKind.Utc).AddTicks(4083),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(1140),
                             DataFimTrial = new DateTime(2026, 10, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataInicio = new DateTime(2026, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DataVencimento = new DateTime(2027, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -310,6 +321,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             PeriodicidadeCobranca = 1,
                             PlanoId = new Guid("20000000-0000-0000-0000-000000000006"),
                             RenovacaoAutomatica = true,
+                            RowVersion = new byte[0],
                             Trial = false,
                             Valor = 499.90m
                         });
@@ -375,7 +387,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("50000000-0000-0000-0000-000000000001"),
                             Ativa = 1,
                             Cnpj = "85.804.648/0001-73",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 44, DateTimeKind.Utc).AddTicks(3587),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 813, DateTimeKind.Utc).AddTicks(5604),
                             Email = "contato@barbeariavintage.com.br",
                             NomeFantasia = "Barbearia Vintage",
                             RazaoSocial = "Barbearia Vintage LTDA",
@@ -387,7 +399,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("50000000-0000-0000-0000-000000000002"),
                             Ativa = 1,
                             Cnpj = "80.856.888/0001-06",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 44, DateTimeKind.Utc).AddTicks(6591),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 813, DateTimeKind.Utc).AddTicks(9696),
                             Email = "contato@oldschoolbarber.com.br",
                             NomeFantasia = "Old School Barber",
                             RazaoSocial = "Old School Barber LTDA",
@@ -399,7 +411,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("50000000-0000-0000-0000-000000000003"),
                             Ativa = 1,
                             Cnpj = "21.416.493/0001-15",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 44, DateTimeKind.Utc).AddTicks(6596),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 813, DateTimeKind.Utc).AddTicks(9700),
                             Email = "contato@blackbeard.com.br",
                             NomeFantasia = "Black Beard Barber",
                             RazaoSocial = "Black Beard Barber LTDA",
@@ -411,7 +423,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("50000000-0000-0000-0000-000000000004"),
                             Ativa = 1,
                             Cnpj = "01.985.559/0001-80",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 44, DateTimeKind.Utc).AddTicks(6598),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 813, DateTimeKind.Utc).AddTicks(9711),
                             Email = "contato@imperiobarber.com.br",
                             NomeFantasia = "Império Barber",
                             RazaoSocial = "Império Barber LTDA",
@@ -423,7 +435,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("50000000-0000-0000-0000-000000000005"),
                             Ativa = 1,
                             Cnpj = "38.170.265/0001-00",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 44, DateTimeKind.Utc).AddTicks(6600),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 813, DateTimeKind.Utc).AddTicks(9714),
                             Email = "contato@domcorte.com.br",
                             NomeFantasia = "Dom Corte",
                             RazaoSocial = "Dom Corte LTDA",
@@ -435,7 +447,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                             Id = new Guid("50000000-0000-0000-0000-000000000006"),
                             Ativa = 1,
                             Cnpj = "76.676.405/0001-06",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 44, DateTimeKind.Utc).AddTicks(6602),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 813, DateTimeKind.Utc).AddTicks(9716),
                             Email = "contato@primebarber.com.br",
                             NomeFantasia = "Prime Barber Club",
                             RazaoSocial = "Prime Barber Club LTDA",
@@ -789,7 +801,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("50000000-0000-0000-0000-000000000001"),
                             AssinaturaId = new Guid("60000000-0000-0000-0000-000000000001"),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 49, DateTimeKind.Utc).AddTicks(2316),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(6980),
                             DataPagamento = new DateTime(2026, 1, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoFim = new DateTime(2026, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoInicio = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -802,7 +814,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("50000000-0000-0000-0000-000000000002"),
                             AssinaturaId = new Guid("60000000-0000-0000-0000-000000000001"),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 49, DateTimeKind.Utc).AddTicks(3719),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(8261),
                             DataPagamento = new DateTime(2026, 2, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoFim = new DateTime(2026, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoInicio = new DateTime(2026, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -815,7 +827,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("50000000-0000-0000-0000-000000000003"),
                             AssinaturaId = new Guid("60000000-0000-0000-0000-000000000001"),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 49, DateTimeKind.Utc).AddTicks(3725),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(8267),
                             PeriodoFim = new DateTime(2026, 3, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoInicio = new DateTime(2026, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Status = 3,
@@ -826,7 +838,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("50000000-0000-0000-0000-000000000004"),
                             AssinaturaId = new Guid("60000000-0000-0000-0000-000000000001"),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 49, DateTimeKind.Utc).AddTicks(3728),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(8275),
                             PeriodoFim = new DateTime(2026, 4, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoInicio = new DateTime(2026, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Status = 4,
@@ -837,7 +849,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("50000000-0000-0000-0000-000000000005"),
                             AssinaturaId = new Guid("60000000-0000-0000-0000-000000000001"),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 49, DateTimeKind.Utc).AddTicks(3732),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(8278),
                             PeriodoFim = new DateTime(2026, 5, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoInicio = new DateTime(2026, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReferenciaGateway = "TESTE-FATURA-005",
@@ -849,7 +861,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("50000000-0000-0000-0000-000000000006"),
                             AssinaturaId = new Guid("60000000-0000-0000-0000-000000000001"),
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 49, DateTimeKind.Utc).AddTicks(3735),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 817, DateTimeKind.Utc).AddTicks(8281),
                             PeriodoFim = new DateTime(2026, 6, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PeriodoInicio = new DateTime(2026, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReferenciaGateway = "TESTE-FATURA-006",
@@ -1058,7 +1070,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("20000000-0000-0000-0000-000000000001"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 46, DateTimeKind.Utc).AddTicks(9514),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(8355),
                             DuracaoTrialDias = 30,
                             EhTrial = true,
                             LimiteEmpresas = 1,
@@ -1071,7 +1083,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("20000000-0000-0000-0000-000000000002"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 47, DateTimeKind.Utc).AddTicks(2038),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 816, DateTimeKind.Utc).AddTicks(309),
                             DuracaoTrialDias = 0,
                             EhTrial = false,
                             LimiteEmpresas = 1,
@@ -1084,7 +1096,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("20000000-0000-0000-0000-000000000003"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 47, DateTimeKind.Utc).AddTicks(2198),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 816, DateTimeKind.Utc).AddTicks(406),
                             DuracaoTrialDias = 0,
                             EhTrial = false,
                             LimiteEmpresas = 1,
@@ -1097,7 +1109,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("20000000-0000-0000-0000-000000000004"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 47, DateTimeKind.Utc).AddTicks(2208),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 816, DateTimeKind.Utc).AddTicks(409),
                             DuracaoTrialDias = 0,
                             EhTrial = false,
                             LimiteEmpresas = 1,
@@ -1110,7 +1122,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("20000000-0000-0000-0000-000000000005"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 47, DateTimeKind.Utc).AddTicks(2210),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 816, DateTimeKind.Utc).AddTicks(412),
                             DuracaoTrialDias = 0,
                             EhTrial = false,
                             LimiteEmpresas = 1,
@@ -1123,7 +1135,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("20000000-0000-0000-0000-000000000006"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 47, DateTimeKind.Utc).AddTicks(2230),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 816, DateTimeKind.Utc).AddTicks(422),
                             DuracaoTrialDias = 0,
                             EhTrial = false,
                             LimiteEmpresas = 999,
@@ -1466,7 +1478,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("30000000-0000-0000-0000-000000000001"),
                             Cpf = "111.111.111-11",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 45, DateTimeKind.Utc).AddTicks(9077),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(154),
                             Email = "joao.silva@barberpro.com.br",
                             Nome = "João Carlos Silva",
                             Telefone = "(51) 99991-0001",
@@ -1476,7 +1488,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("30000000-0000-0000-0000-000000000002"),
                             Cpf = "222.222.222-22",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 46, DateTimeKind.Utc).AddTicks(730),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(1773),
                             Email = "marcos.oliveira@barberpro.com.br",
                             Nome = "Marcos Oliveira",
                             Telefone = "(51) 99991-0002",
@@ -1486,7 +1498,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("30000000-0000-0000-0000-000000000003"),
                             Cpf = "333.333.333-33",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 46, DateTimeKind.Utc).AddTicks(734),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(1775),
                             Email = "pedro.souza@barberpro.com.br",
                             Nome = "Pedro Henrique Souza",
                             Telefone = "(51) 99991-0003",
@@ -1496,7 +1508,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("30000000-0000-0000-0000-000000000004"),
                             Cpf = "444.444.444-44",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 46, DateTimeKind.Utc).AddTicks(737),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(1777),
                             Email = "lucas.ferreira@barberpro.com.br",
                             Nome = "Lucas Ferreira",
                             Telefone = "(51) 99991-0004",
@@ -1506,7 +1518,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("30000000-0000-0000-0000-000000000005"),
                             Cpf = "555.555.555-55",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 46, DateTimeKind.Utc).AddTicks(739),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(1779),
                             Email = "rafael.almeida@barberpro.com.br",
                             Nome = "Rafael Almeida",
                             Telefone = "(51) 99991-0005",
@@ -1516,7 +1528,7 @@ namespace Infrastructure.Migrations.BarbeariaSaasDb
                         {
                             Id = new Guid("30000000-0000-0000-0000-000000000006"),
                             Cpf = "666.666.666-66",
-                            DataCadastro = new DateTime(2026, 12, 10, 18, 23, 19, 46, DateTimeKind.Utc).AddTicks(741),
+                            DataCadastro = new DateTime(2026, 12, 10, 19, 21, 19, 815, DateTimeKind.Utc).AddTicks(1788),
                             Email = "gabriel.martins@barberpro.com.br",
                             Nome = "Gabriel Martins",
                             Telefone = "(51) 99991-0006",

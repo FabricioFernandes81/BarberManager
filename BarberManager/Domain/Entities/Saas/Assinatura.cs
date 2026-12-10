@@ -56,7 +56,7 @@ namespace Domain.Entities.Saas
         public PeriodicidadeCobranca PeriodicidadeCobranca { get; set; }
     = PeriodicidadeCobranca.Mensal;
 
-
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     }
 }

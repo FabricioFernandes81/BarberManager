@@ -51,6 +51,10 @@ namespace Infrastructure.Configurations.Saas
 
             builder.Property(x => x.ValorPendente)
                 .HasPrecision(18, 2);
+
+            builder.Property(x => x.RowVersion)
+    .IsRowVersion()
+    .IsConcurrencyToken();
         }
     }
 }
