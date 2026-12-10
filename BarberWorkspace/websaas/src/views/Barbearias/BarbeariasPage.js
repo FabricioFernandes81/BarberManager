@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { useNavigate } from "react-router-dom";
 import {
     ListarBarbearias,
     AtualizarFiltroBarbearias,
@@ -25,7 +25,7 @@ export function BarbeariasPage() {
 
     const [empresaSelecionada, setEmpresaSelecionada] = useState(null);
     const [motivo, setMotivo] = useState("");
-
+const navigate = useNavigate();
     useEffect(() => {
         dispatch(ListarBarbearias());
     }, [dispatch]);
@@ -258,8 +258,20 @@ export function BarbeariasPage() {
                                         </span>
                                     </td>
                                     <td>
-                                        {renderizarAcao(empresa)}
-                                    </td>
+    <div className="acoes-barbearia">
+        <button
+            type="button"
+            className="btn-detalhes"
+            onClick={() =>
+                navigate(`/barbearias/${empresa.id}`)
+            }
+        >
+            Detalhes
+        </button>
+
+        {renderizarAcao(empresa)}
+    </div>
+</td>
                                 </tr>
                             ))
                         )}

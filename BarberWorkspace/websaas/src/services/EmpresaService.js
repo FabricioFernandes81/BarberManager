@@ -26,6 +26,20 @@ export const EmpresaService = {
         return apiRequest(`${ENDPOINT}?${params.toString()}`);
     },
 
+    async obterDetalhes(empresaId) {
+    if (!empresaId) {
+        throw new Error(
+            "Identificador da barbearia não informado."
+        );
+    }
+
+    return apiRequest(
+        `${ENDPOINT}/${empresaId}/detalhes`,
+        {
+            method: "GET"
+        }
+    );
+    },
     async alterarAcesso(empresaId, dados) {
         if (!empresaId) {
             throw new Error("Identificador da barbearia não informado.");
@@ -44,5 +58,9 @@ export const EmpresaService = {
                 })
             }
         );
+
+        
     }
+
+    
 };

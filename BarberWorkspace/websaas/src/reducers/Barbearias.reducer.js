@@ -23,6 +23,12 @@ const initialState = {
         empresaId: null,
         error: null,
         mensagem: null
+    },
+
+    detalhes: {
+        empresa: null,
+        loading: false,
+        error: null
     }
 };
 
@@ -141,6 +147,45 @@ export const BarbeariasReducer = (state = initialState, action) => {
                 }
             };
 
+            case TypeBarbearias.DETALHES_REQUEST:
+    return {
+        ...state,
+        detalhes: {
+            empresa: null,
+            loading: true,
+            error: null
+        }
+    };
+
+case TypeBarbearias.DETALHES_SUCCESS:
+    return {
+        ...state,
+        detalhes: {
+            empresa: action.payload,
+            loading: false,
+            error: null
+        }
+    };
+
+case TypeBarbearias.DETALHES_FAILURE:
+    return {
+        ...state,
+        detalhes: {
+            empresa: null,
+            loading: false,
+            error: action.payload
+        }
+    };
+
+case TypeBarbearias.LIMPAR_DETALHES:
+    return {
+        ...state,
+        detalhes: {
+            empresa: null,
+            loading: false,
+            error: null
+        }
+    };
         default:
             return state;
     }

@@ -6,7 +6,9 @@ import {Home} from './views/Dashboard/Home';
 import ForgotPassword from './views/Authentications/forgotpassword';
 import {useSelector} from 'react-redux';
 import { BarbeariasPage } from "./views/Barbearias/BarbeariasPage";
-
+import { BarbeariaDetalhesPage } from "./views/Barbearias/BarbeariaDetalhesPage";
+import ProtectedPermission from "./components/ProtectedPermission";
+import AccessDenied from "./views/AccessDenied";
 
 function ProtectedRoute({
     isAuthenticated,
@@ -57,7 +59,17 @@ function AppRoutes({
                 path="/forgot-password"
                 element={<ForgotPassword />}
             />
-
+                <Route
+    path="/acesso-negado"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <AccessDenied />
+        </ProtectedRoute>
+    }
+/>
             <Route element={<Layout />}>
 
                 <Route
@@ -79,6 +91,20 @@ function AppRoutes({
             sessionInitialized={sessionInitialized}
         >
             <BarbeariasPage />
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/barbearias/:empresaId"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <ProtectedPermission permission="empresa.detalhes">
+                <BarbeariaDetalhesPage />
+            </ProtectedPermission>
         </ProtectedRoute>
     }
 />

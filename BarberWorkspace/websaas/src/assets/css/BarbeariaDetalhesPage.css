@@ -1,0 +1,112 @@
+
+.barbearia-detalhes-page {
+    width: 100%;
+    color: var(--color-text-primary);
+}
+
+.detalhes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.detalhes-header h1 {
+    margin: 15px 0 5px;
+    font-size: 1.7rem;
+}
+
+.detalhes-header p {
+    color: var(--color-text-placeholder);
+    font-size: 0.9rem;
+}
+
+.btn-voltar-detalhes {
+    border: 1px solid var(--color-border-hr);
+    border-radius: 7px;
+    padding: 9px 14px;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+}
+
+.detalhes-card {
+    margin-bottom: 20px;
+    padding: 22px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 10px;
+    background: var(--color-bg-sidebar);
+}
+
+.detalhes-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.detalhes-card-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.detalhes-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--color-bg-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.detalhes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.detalhe-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.detalhe-campo span {
+    color: var(--color-text-placeholder);
+    font-size: 0.8rem;
+}
+
+.detalhe-campo strong {
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.detalhes-vazio,
+.detalhes-mensagem {
+    color: var(--color-text-placeholder);
+    font-size: 0.9rem;
+}
+
+.detalhes-erro {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+@media (max-width: 600px) {
+    .detalhes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detalhes-card {
+        padding: 16px;
+    }
+
+    .detalhes-card-header {
+        align-items: flex-start;
+    }
+}

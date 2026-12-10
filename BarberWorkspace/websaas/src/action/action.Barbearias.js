@@ -100,4 +100,47 @@ export const AlterarAcessoBarbearia = (
             return null;
         }
     };
+    
+    
+};
+
+
+export const LimparDetalhesBarbearia = () => ({
+    type: TypeBarbearias.LIMPAR_DETALHES
+});
+
+export const ObterDetalhesBarbearia = (empresaId) => {
+    return async (dispatch) => {
+        if (!empresaId) {
+            dispatch({
+                type: TypeBarbearias.DETALHES_FAILURE,
+                payload: "Identificador da barbearia não informado."
+            });
+
+            return null;
+        }
+
+        dispatch({
+            type: TypeBarbearias.DETALHES_REQUEST
+        });
+
+        try {
+            const response = await EmpresaService.obterDetalhes(empresaId);
+
+            dispatch({
+                type: TypeBarbearias.DETALHES_SUCCESS,
+                payload: response
+            });
+
+            return response;
+        } catch (error) {
+            dispatch({
+                type: TypeBarbearias.DETALHES_FAILURE,
+                payload: error?.message ||
+                    "Não foi possível carregar os detalhes da barbearia."
+            });
+
+            return null;
+        }
+    };
 };
