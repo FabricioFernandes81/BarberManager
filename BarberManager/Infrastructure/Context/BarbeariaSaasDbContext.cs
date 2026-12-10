@@ -30,7 +30,8 @@ namespace Infrastructure.Context
         public DbSet<PlanoModulo> PlanoModulos { set; get; }
         public DbSet<EmpresaModulo> EmpresaModulos { get; set; }
         public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-
+        public DbSet<AlteracaoPlanoAssinatura> AlteracoesPlanoAssinatura
+    => Set<AlteracaoPlanoAssinatura>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -47,7 +48,8 @@ namespace Infrastructure.Context
             modelBuilder.ApplyConfiguration(new ModuloConfigurations());
             modelBuilder.ApplyConfiguration(new PlanoModuloConfigurations());
             modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
-
+            modelBuilder.ApplyConfiguration(
+    new AlteracaoPlanoAssinaturaConfigurations());
 
             SeedEmpresa.InicializerSeed(modelBuilder);
             SeedResponsaveis.Seed(modelBuilder);
