@@ -18,10 +18,14 @@ namespace Application.Saas.Pagamentos.Commands.Handlers
     {
         private readonly IRepositorioFatura _repositorioFatura;
         private readonly IOutboxWriter _outboxWriter;
-
-        public GerarFaturaHandler(IRepositorioFatura repositorioFatura, IOutboxWriter outboxWriter)
+        private readonly IRepositorioAssinatura _repositorioAssinatura;
+        public GerarFaturaHandler(
+    IRepositorioFatura repositorioFatura,
+    IRepositorioAssinatura repositorioAssinatura,
+    IOutboxWriter outboxWriter)
         {
             _repositorioFatura = repositorioFatura;
+            _repositorioAssinatura = repositorioAssinatura;
             _outboxWriter = outboxWriter;
         }
 
@@ -82,7 +86,11 @@ namespace Application.Saas.Pagamentos.Commands.Handlers
                     faturaExistente,
                     jaExistia: true);
             }
-
+            // Aplicar alteração de plano quando o novo ciclo
+            await AplicarPlanoPendenteAsync(
+                assinatura,
+                periodoInicio,
+                cancellationToken);
 
             if (assinatura.Valor < 0)
             {
@@ -196,6 +204,63 @@ namespace Application.Saas.Pagamentos.Commands.Handlers
                 Status = fatura.Status.ToString(),
                 JaExistia = jaExistia
             };
+        }
+
+        private async Task AplicarPlanoPendenteAsync(
+    Assinatura assinatura,
+    DateTime periodoInicio,
+    CancellationToken cancellationToken)
+        {
+            if (!assinatura.PlanoIdPendente.HasValue ||
+                !assinatura.ValorPendente.HasValue ||
+                !assinatura.DataEfetivacaoPlano.HasValue)
+            {
+                return;
+            }
+
+            if (periodoInicio.Date <
+                assinatura.DataEfetivacaoPlano.Value.Date)
+            {
+                return;
+            }
+
+            var alteracao = await _repositorioAssinatura
+                .ObterAlteracaoPendenteAsync(
+                    assinatura.Id,
+                    cancellationToken);
+
+            if (alteracao is null)
+            {
+                throw ErroValidacao(
+                    "Existe um plano pendente, mas o histórico da alteração não foi encontrado.");
+            }
+
+            if (alteracao.PlanoSolicitadoId !=
+                assinatura.PlanoIdPendente.Value)
+            {
+                throw ErroValidacao(
+                    "O plano pendente diverge do histórico da alteração.");
+            }
+
+            if (alteracao.ValorSolicitado !=
+                assinatura.ValorPendente.Value)
+            {
+                throw ErroValidacao(
+                    "O valor pendente diverge do histórico da alteração.");
+            }
+
+            // Efetiva o novo plano.
+            assinatura.PlanoId = assinatura.PlanoIdPendente.Value;
+            assinatura.Valor = assinatura.ValorPendente.Value;
+
+            // Limpa os dados da alteração pendente.
+            assinatura.PlanoIdPendente = null;
+            assinatura.ValorPendente = null;
+            assinatura.DataEfetivacaoPlano = null;
+
+            // Atualiza o histórico.
+            alteracao.Status = StatusAlteracaoPlano.Efetivada;
+            alteracao.DataEfetivacao = DateTime.UtcNow;
         }
     }
 }
