@@ -1,5 +1,6 @@
 ﻿using Application.Common;
 using Application.Common.Exceptions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -77,6 +78,26 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
                 "Atualize os dados e tente novamente.",
                 ex);
         }
+        catch (DbUpdateException ex)
+        {
+            if (EhViolacaoDeUnicidade(
+                ex,
+                "IX_AlteracoesPlanoAssinatura_AssinaturaId"))
+            {
+                throw new IdempotencyConflictException(
+                    "Já existe uma alteração de plano pendente para esta assinatura.");
+            }
+
+            if (EhViolacaoDeUnicidade(
+                ex,
+                "IX_Faturas_AssinaturaId_PeriodoInicio_PeriodoFim"))
+            {
+                throw new IdempotencyConflictException(
+                    "Já existe uma fatura para esta assinatura e período.");
+            }
+
+            throw;
+        }
 
         await _transaction.CommitAsync(cancellationToken);
     }
@@ -97,5 +118,25 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
             await _transaction.DisposeAsync();
             _transaction = null;
         }
+    }
+
+    private static bool EhViolacaoDeUnicidade(
+    DbUpdateException exception,
+    params string[] indices)
+    {
+        var sqlException = exception
+            .GetBaseException() as SqlException;
+
+        if (sqlException is null ||
+            (sqlException.Number != 2601 &&
+             sqlException.Number != 2627))
+        {
+            return false;
+        }
+
+        return indices.Any(indice =>
+            sqlException.Message.Contains(
+                indice,
+                StringComparison.OrdinalIgnoreCase));
     }
 }
