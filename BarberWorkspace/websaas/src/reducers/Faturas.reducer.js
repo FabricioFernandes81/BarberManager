@@ -21,8 +21,8 @@ const initialState = {
     },
     statusPagamento: null,
     tentativasPagamento: [],
-
-    loadingPagamento: false,
+    loadingStatusPagamento: false,
+    loadingTentativasPagamento: false,
     errorPagamento: null
 };
 
@@ -99,45 +99,46 @@ export const FaturasReducer = (
                 loadingDetalhes: false
             };
         
+
 case TypeFaturas.OBTER_STATUS_REQUEST:
     return {
         ...state,
-        loadingPagamento: true,
+        loadingStatusPagamento: true,
         errorPagamento: null
     };
 
 case TypeFaturas.OBTER_STATUS_SUCCESS:
     return {
         ...state,
-        loadingPagamento: false,
+        loadingStatusPagamento: false,
         statusPagamento: action.payload
     };
 
 case TypeFaturas.OBTER_STATUS_FAILURE:
     return {
         ...state,
-        loadingPagamento: false,
+        loadingStatusPagamento: false,
         errorPagamento: action.payload
     };
 
 case TypeFaturas.LISTAR_TENTATIVAS_REQUEST:
     return {
         ...state,
-        loadingPagamento: true,
+        loadingTentativasPagamento: true,
         errorPagamento: null
     };
 
 case TypeFaturas.LISTAR_TENTATIVAS_SUCCESS:
     return {
         ...state,
-        loadingPagamento: false,
+        loadingTentativasPagamento: false,
         tentativasPagamento: action.payload ?? []
     };
 
 case TypeFaturas.LISTAR_TENTATIVAS_FAILURE:
     return {
         ...state,
-        loadingPagamento: false,
+        loadingTentativasPagamento: false,
         errorPagamento: action.payload
     };
 
@@ -146,9 +147,11 @@ case TypeFaturas.LIMPAR_PAGAMENTO:
         ...state,
         statusPagamento: null,
         tentativasPagamento: [],
-        loadingPagamento: false,
+        loadingStatusPagamento: false,
+        loadingTentativasPagamento: false,
         errorPagamento: null
     };
+
   
 
         default:

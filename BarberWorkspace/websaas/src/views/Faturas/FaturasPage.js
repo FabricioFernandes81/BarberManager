@@ -132,6 +132,7 @@ export const FaturasPage = () => {
                             <th>Vencimento</th>
                             <th>Data pagamento</th>
                             <th>Status</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
 
@@ -186,7 +187,19 @@ export const FaturasPage = () => {
                                             {formatarStatus(fatura.status)}
                                         </span>
                                     </td>
+                                    <td>
+                                    <button
+                                        type="button"
+                                        className="faturas-btn-voltar"
+                                        onClick={() =>
+                                            navigate(`/faturas/${fatura.id}`)
+                                        }
+                                    >
+                                        Detalhes
+                                    </button>
+                                </td>
                                 </tr>
+                                
                             ))
                         )}
                     </tbody>

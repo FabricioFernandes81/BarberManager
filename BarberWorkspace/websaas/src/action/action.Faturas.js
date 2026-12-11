@@ -139,3 +139,6 @@ export const ListarTentativasPagamentoFatura = (faturaId) => {
     };
 };
 
+export const LimparPagamento = () => ({
+    type: TypeFaturas.LIMPAR_PAGAMENTO
+});

@@ -35,6 +35,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpPost("tentativas")]
+        [Authorize(Roles = "Administrador")]
         [ProducesResponseType(
        typeof(RegistrarTentativaPagamentoDto),
        StatusCodes.Status201Created)]
@@ -114,6 +115,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpPost("faturas/{faturaId:guid}/pagamentos")]
+        [Authorize(Roles = "Administrador")]
         public async Task<ActionResult<IniciarPagamentoResultadoDto>>
      IniciarPagamento(
          Guid faturaId,
@@ -159,6 +161,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpGet("faturas/{faturaId:guid}/status")]
+        [Authorize(Roles = "Administrador")]
         [ProducesResponseType(
     typeof(ObterStatusFaturaDto),
     StatusCodes.Status200OK)]

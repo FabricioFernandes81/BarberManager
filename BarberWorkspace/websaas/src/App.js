@@ -12,7 +12,7 @@ import AccessDenied from "./views/AccessDenied";
 import { PlanosPage } from "./views/Planos/PlanosPage";
 import { AssinaturasPage } from "./views/Assinaturas/AssinaturasPage";
 import { FaturasPage } from "./views/Faturas/FaturasPage";
-
+import { FaturaDetalhesPage } from "./views/Faturas/FaturaDetalhesPage";
 
 function ProtectedRoute({
     isAuthenticated,
@@ -125,28 +125,40 @@ function AppRoutes({
                 />
 
                 <Route
-    path="/assinaturas"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <AssinaturasPage />
-        </ProtectedRoute>
-    }
-/>
+                    path="/assinaturas"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <AssinaturasPage />
+                        </ProtectedRoute>
+                    }
+                />
 
-<Route
-    path="/assinaturas/:assinaturaId/faturas"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <FaturasPage />
-        </ProtectedRoute>
-    }
-/>
+                <Route
+                    path="/assinaturas/:assinaturaId/faturas"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <FaturasPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/faturas/:faturaId"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <FaturaDetalhesPage />
+                        </ProtectedRoute>
+                    }
+                />
             </Route>
 
             <Route
