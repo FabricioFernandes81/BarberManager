@@ -224,3 +224,71 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+
+.faturas-filtros-globais {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px;
+    border-bottom: 1px solid var(--color-border-hr);
+}
+
+.faturas-filtros-globais .faturas-campo {
+    flex: 1;
+    min-width: 200px;
+}
+
+.faturas-filtros-globais input,
+.faturas-filtros-globais select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+    background: var(--color-bg-sidebar);
+    color: var(--color-text-primary);
+    font: inherit;
+}
+
+.faturas-filtros-globais input:focus,
+.faturas-filtros-globais select:focus {
+    outline: none;
+    border-color: var(--color-text-placeholder);
+}
+
+.faturas-filtros-acoes {
+    display: flex;
+    gap: 8px;
+}
+
+.faturas-filtros-acoes button {
+    padding: 10px 16px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.faturas-filtros-acoes button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .faturas-filtros-globais {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .faturas-filtros-acoes {
+        width: 100%;
+    }
+
+    .faturas-filtros-acoes button {
+        flex: 1;
+    }
+}

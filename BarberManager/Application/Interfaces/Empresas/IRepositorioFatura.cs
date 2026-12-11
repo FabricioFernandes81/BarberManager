@@ -41,5 +41,16 @@ namespace Application.Interfaces.Empresas
         Task<DateTime?> ObterUltimoPeriodoFaturadoAsync(
     Guid assinaturaId,
     CancellationToken cancellationToken = default);
+
+
+
+        Task<(List<GetFaturaGlobalDto> Faturas, int TotalRecords)>
+            ListarGlobalAsync(
+                int pageNumber,
+                int pageSize,
+                string? searchTerm,
+                string? status,
+                CancellationToken cancellationToken = default);
+
     }
 }

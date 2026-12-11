@@ -142,3 +142,44 @@ export const ListarTentativasPagamentoFatura = (faturaId) => {
 export const LimparPagamento = () => ({
     type: TypeFaturas.LIMPAR_PAGAMENTO
 });
+
+export const ListarFaturasGlobais = (parametros = {}) => {
+    return async (dispatch, getState) => {
+        const estado = getState().Faturas;
+
+        const consulta = {
+            pageNumber: parametros.pageNumber ??
+                estado.faturasGlobaisPaginacao.pageNumber,
+            pageSize: parametros.pageSize ??
+                estado.faturasGlobaisPaginacao.pageSize,
+            searchTerm: parametros.searchTerm ??
+                estado.filtrosGlobais.searchTerm,
+            status: parametros.status ??
+                estado.filtrosGlobais.status
+        };
+
+        dispatch({
+            type: TypeFaturas.GLOBAL_LISTAR_REQUEST,
+            payload: consulta
+        });
+
+        try {
+            const response = await FaturaService.listarGlobal(consulta);
+
+            dispatch({
+                type: TypeFaturas.GLOBAL_LISTAR_SUCCESS,
+                payload: response
+            });
+
+            return response;
+        } catch (error) {
+            dispatch({
+                type: TypeFaturas.GLOBAL_LISTAR_FAILURE,
+                payload: error?.message ||
+                    "Não foi possível carregar as faturas."
+            });
+
+            return null;
+        }
+    };
+};

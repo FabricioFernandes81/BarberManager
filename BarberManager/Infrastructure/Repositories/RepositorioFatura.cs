@@ -101,5 +101,68 @@ namespace Infrastructure.Repositories
                     x => (DateTime?)x.PeriodoFim,
                     cancellationToken);
         }
+
+
+        public async Task<(
+            List<GetFaturaGlobalDto> Faturas,
+            int TotalRecords)> ListarGlobalAsync(
+                int pageNumber,
+                int pageSize,
+                string? searchTerm,
+                string? status,
+                CancellationToken cancellationToken = default)
+        {
+            var query = _dbContext.Faturas
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var termo = searchTerm.Trim();
+
+                query = query.Where(f =>
+                    f.Assinatura.Empresa.NomeFantasia.Contains(termo));
+            }
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                if (!Enum.TryParse<StatusFatura>(
+                    status,
+                    true,
+                    out var statusEnum))
+                {
+                    throw new ArgumentException(
+                        "Status de fatura inválido.");
+                }
+
+                query = query.Where(f => f.Status == statusEnum);
+            }
+
+            var totalRecords = await query.CountAsync(
+                cancellationToken);
+
+            var faturas = await query
+                .OrderByDescending(f => f.Vencimento)
+                .ThenByDescending(f => f.Id)
+                .Select(f => new GetFaturaGlobalDto
+                {
+                    Id = f.Id,
+                    AssinaturaId = f.AssinaturaId,
+                    EmpresaId = f.Assinatura.EmpresaId,
+                    Empresa = f.Assinatura.Empresa.NomeFantasia,
+                    Valor = f.Valor,
+                    Vencimento = f.Vencimento,
+                    DataPagamento = f.DataPagamento,
+                    PeriodoInicio = f.PeriodoInicio,
+                    PeriodoFim = f.PeriodoFim,
+                    Status = f.Status.ToString()
+                })
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return (faturas, totalRecords);
+        }
+
     }
 }

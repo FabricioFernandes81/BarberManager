@@ -23,7 +23,23 @@ const initialState = {
     tentativasPagamento: [],
     loadingStatusPagamento: false,
     loadingTentativasPagamento: false,
-    errorPagamento: null
+    errorPagamento: null,
+
+    faturasGlobais: [],
+loadingGlobais: false,
+errorGlobais: null,
+
+filtrosGlobais: {
+    searchTerm: "",
+    status: ""
+},
+
+faturasGlobaisPaginacao: {
+    pageNumber: 1,
+    pageSize: 10,
+    totalPages: 0,
+    totalRecords: 0
+},
 };
 
 export const FaturasReducer = (
@@ -152,6 +168,39 @@ case TypeFaturas.LIMPAR_PAGAMENTO:
         errorPagamento: null
     };
 
+    case TypeFaturas.GLOBAL_LISTAR_REQUEST:
+    return {
+        ...state,
+        loadingGlobais: true,
+        errorGlobais: null,
+        filtrosGlobais: {
+            searchTerm: action.payload.searchTerm,
+            status: action.payload.status
+        }
+    };
+
+case TypeFaturas.GLOBAL_LISTAR_SUCCESS: {
+    const response = action.payload;
+
+    return {
+        ...state,
+        loadingGlobais: false,
+        faturasGlobais: response?.data ?? [],
+        faturasGlobaisPaginacao: {
+            pageNumber: response?.pageNumber ?? 1,
+            pageSize: response?.pageSize ?? 10,
+            totalPages: response?.totalPages ?? 0,
+            totalRecords: response?.totalRecords ?? 0
+        }
+    };
+}
+
+case TypeFaturas.GLOBAL_LISTAR_FAILURE:
+    return {
+        ...state,
+        loadingGlobais: false,
+        errorGlobais: action.payload
+    };
   
 
         default:

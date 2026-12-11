@@ -13,6 +13,7 @@ import { PlanosPage } from "./views/Planos/PlanosPage";
 import { AssinaturasPage } from "./views/Assinaturas/AssinaturasPage";
 import { FaturasPage } from "./views/Faturas/FaturasPage";
 import { FaturaDetalhesPage } from "./views/Faturas/FaturaDetalhesPage";
+import { FaturasGlobaisPage } from "./views/Faturas/FaturasGlobaisPage";
 
 function ProtectedRoute({
     isAuthenticated,
@@ -156,6 +157,18 @@ function AppRoutes({
                             sessionInitialized={sessionInitialized}
                         >
                             <FaturaDetalhesPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/faturas"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <FaturasGlobaisPage />
                         </ProtectedRoute>
                     }
                 />

@@ -50,6 +50,31 @@ async obterStatus(faturaId) {
     );
 },
 
+async listarGlobal({
+    pageNumber = 1,
+    pageSize = 10,
+    searchTerm = "",
+    status = ""
+} = {}) {
+    const params = new URLSearchParams({
+        PageNumber: String(pageNumber),
+        PageSize: String(pageSize)
+    });
+
+    if (searchTerm.trim()) {
+        params.set("SearchTerm", searchTerm.trim());
+    }
+
+    if (status) {
+        params.set("Status", status);
+    }
+
+    return apiRequest(
+        `${BASE_URL}/Fatura?${params.toString()}`,
+        { method: "GET" }
+    );
+},
+
 async listarTentativas(faturaId) {
     if (!faturaId) {
         throw new Error("O identificador da fatura é obrigatório.");
