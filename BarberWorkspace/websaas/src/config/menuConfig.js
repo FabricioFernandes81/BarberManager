@@ -28,13 +28,13 @@ export const menuConfig = [
                 id: "planos",
                 label: "Plano",
                 path: "/planos",
-                enabled: false
+                enabled: true
             },
             {
                 id: "assinaturas",
                 label: "Assinaturas",
                 path: "/assinaturas",
-                enabled: false
+                enabled: true
             }
         ]
     },

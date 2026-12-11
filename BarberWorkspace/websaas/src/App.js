@@ -1,14 +1,16 @@
 import './App.css';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import FormLogin from './views/Authentications/FormLogin';
-import {Layout} from './views/Layout';
-import {Home} from './views/Dashboard/Home';
+import { Layout } from './views/Layout';
+import { Home } from './views/Dashboard/Home';
 import ForgotPassword from './views/Authentications/forgotpassword';
-import {useSelector} from 'react-redux';
+import { useSelector } from 'react-redux';
 import { BarbeariasPage } from "./views/Barbearias/BarbeariasPage";
 import { BarbeariaDetalhesPage } from "./views/Barbearias/BarbeariaDetalhesPage";
 import ProtectedPermission from "./components/ProtectedPermission";
 import AccessDenied from "./views/AccessDenied";
+import { PlanosPage } from "./views/Planos/PlanosPage";
+import { AssinaturasPage } from "./views/Assinaturas/AssinaturasPage";
 
 function ProtectedRoute({
     isAuthenticated,
@@ -59,17 +61,17 @@ function AppRoutes({
                 path="/forgot-password"
                 element={<ForgotPassword />}
             />
-                <Route
-    path="/acesso-negado"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <AccessDenied />
-        </ProtectedRoute>
-    }
-/>
+            <Route
+                path="/acesso-negado"
+                element={
+                    <ProtectedRoute
+                        isAuthenticated={isAuthenticated}
+                        sessionInitialized={sessionInitialized}
+                    >
+                        <AccessDenied />
+                    </ProtectedRoute>
+                }
+            />
             <Route element={<Layout />}>
 
                 <Route
@@ -84,27 +86,50 @@ function AppRoutes({
                     }
                 />
                 <Route
-    path="/barbearias"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <BarbeariasPage />
-        </ProtectedRoute>
-    }
-/>
+                    path="/barbearias"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <BarbeariasPage />
+                        </ProtectedRoute>
+                    }
+                />
 
-<Route
-    path="/barbearias/:empresaId"
+                <Route
+                    path="/barbearias/:empresaId"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <ProtectedPermission permission="empresa.detalhes">
+                                <BarbeariaDetalhesPage />
+                            </ProtectedPermission>
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/planos"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <PlanosPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+    path="/assinaturas"
     element={
         <ProtectedRoute
             isAuthenticated={isAuthenticated}
             sessionInitialized={sessionInitialized}
         >
-            <ProtectedPermission permission="empresa.detalhes">
-                <BarbeariaDetalhesPage />
-            </ProtectedPermission>
+            <AssinaturasPage />
         </ProtectedRoute>
     }
 />

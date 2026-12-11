@@ -1,22 +1,15 @@
 import { combineReducers } from "redux";
 import { AuthenticationReducer } from "./Authentication.reducer";
 import { BarbeariasReducer } from "./Barbearias.reducer";
-/*import {Clients} from "./Clients";
-import { Profissionais } from "./Profissional";
-import { Servicoreducer } from "./Service";
-import { CategoriaReducer } from "./Categorias";
-import { ProdutosReducer} from "./Produtos";
-import AgendamentoReducer from "./agendamentoReducer";*/
+import { PlanosReducer } from "./Planos.reducer";
+import { AssinaturasReducer } from "./Assinaturas.reducer";
+
 const rootReducer = combineReducers({
     
     Authentication: AuthenticationReducer,
-    Barbearias: BarbeariasReducer
-  /*  Clients,
-    Profissionais,
-    Service: Servicoreducer,
-    Categoria: CategoriaReducer,
-    ProdutosReducer: ProdutosReducer,
-    agendamentos: AgendamentoReducer*/
+    Barbearias: BarbeariasReducer,
+    Planos: PlanosReducer,
+   Assinaturas: AssinaturasReducer
     
 })
 

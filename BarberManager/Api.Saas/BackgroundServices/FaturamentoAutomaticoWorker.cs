@@ -1,10 +1,10 @@
-﻿using Application.Dispatcher;
+﻿using Application.Common.Exceptions;
+using Application.Dispatcher;
 using Application.Interfaces.Empresas;
 using Application.Saas.Pagamentos.Commands;
 using Application.Saas.Pagamentos.DTOs;
 using Domain.Entities.Common.Enuns;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
+
 
 namespace Api.Saas.BackgroundServices
 {
@@ -94,14 +94,12 @@ namespace Api.Saas.BackgroundServices
                 {
                     throw;
                 }
-                catch (DbUpdateException ex)
-                    when (EhViolacaoUnicidade(ex))
+                catch (IdempotencyConflictException ex)
                 {
-                    // Outra execução pode ter criado a mesma fatura.
-                    // O índice único no banco é a proteção definitiva.
                     _logger.LogInformation(
+                        ex,
                         "Fatura da assinatura {AssinaturaId} já foi " +
-                        "criada por outra execução.",
+                        "processada por outra execução.",
                         assinatura.Id);
                 }
                 catch (Exception ex)
@@ -192,11 +190,6 @@ namespace Api.Saas.BackgroundServices
                 resultado.JaExistia);
         }
 
-        private static bool EhViolacaoUnicidade(
-            DbUpdateException exception)
-        {
-            return exception.GetBaseException() is SqlException sqlException
-                && sqlException.Number is 2601 or 2627;
-        }
+        
     }
 }
