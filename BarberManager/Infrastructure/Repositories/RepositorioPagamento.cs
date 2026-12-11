@@ -79,14 +79,20 @@ namespace Infrastructure.Repositories
                 .Select(x => new PagamentoTentativaDto
                 {
                     Id = x.Id,
-
                     FaturaId = x.FaturaId,
+
                     Provedor = x.Provedor,
                     ReferenciaGateway = x.ReferenciaGateway,
+                    ReferenciaClienteAsaas = x.ReferenciaClienteAsaas,
+
+                    MetodoPagamento = x.MetodoPagamento.ToString(),
+
                     Valor = x.Valor,
                     Status = x.Status.ToString(),
+
                     DataCadastro = x.DataCadastro,
                     DataProcessamento = x.DataProcessamento,
+
                     CodigoErro = x.CodigoErro,
                     MensagemErro = x.MensagemErro
 

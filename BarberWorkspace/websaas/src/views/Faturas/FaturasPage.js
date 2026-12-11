@@ -89,25 +89,37 @@ export const FaturasPage = () => {
         );
     };
 
+    const alterarQuantidadePorPagina = (quantidade) => {
+    dispatch(
+        ListarFaturasPorAssinatura(assinaturaId, {
+            pageNumber: 1,
+            pageSize: Number(quantidade)
+        })
+    );
+};
+
     return (
         <div className="faturas-page">
 
             <div className="faturas-header">
-                <div>
-                    <h1>Faturas</h1>
-                    <p>
-                        Histórico de cobranças da assinatura selecionada.
-                    </p>
-                </div>
+    <div>
+        <h1>Faturas da assinatura</h1>
+        <p>
+            Histórico de cobranças da assinatura selecionada.
+        </p>
+        <span className="faturas-total-registros">
+            {paginacao.totalRecords} fatura(s) encontrada(s)
+        </span>
+    </div>
 
-                <button
-                    type="button"
-                    className="faturas-btn-voltar"
-                    onClick={() => navigate("/assinaturas")}
-                >
-                    Voltar para assinaturas
-                </button>
-            </div>
+    <button
+        type="button"
+        className="faturas-btn-voltar"
+        onClick={() => navigate("/assinaturas")}
+    >
+        Voltar para assinaturas
+    </button>
+</div>
 
             {error && (
                 <div className="faturas-erro">
@@ -123,6 +135,27 @@ export const FaturasPage = () => {
             )}
 
             <div className="faturas-tabela-container">
+
+            <div className="faturas-controles">
+    <div className="faturas-campo">
+        <label htmlFor="quantidadeFaturas">
+            Faturas por página
+        </label>
+
+        <select
+            id="quantidadeFaturas"
+            value={paginacao.pageSize}
+            onChange={(e) =>
+                alterarQuantidadePorPagina(e.target.value)
+            }
+            disabled={loading}
+        >
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+        </select>
+    </div>
+</div>
                 <table className="faturas-tabela">
                     <thead>
                         <tr>
@@ -145,13 +178,13 @@ export const FaturasPage = () => {
                             </tr>
                         ) : error ? (
                             <tr>
-                                <td colSpan="6" className="faturas-vazio">
+                                <td colSpan="7" className="faturas-vazio">
                                     Não foi possível carregar as faturas.
                                 </td>
                             </tr>
                         ) : faturas.length === 0 ? (
                             <tr>
-                                <td colSpan="6" className="faturas-vazio">
+                                <td colSpan="7" className="faturas-vazio">
                                     Nenhuma fatura encontrada para esta assinatura.
                                 </td>
                             </tr>
@@ -208,7 +241,7 @@ export const FaturasPage = () => {
 
             <div className="faturas-paginacao">
                 <span>
-                    Página {paginacao.pageNumber} de {paginacao.totalPages}
+                  Página {paginacao.pageNumber} de {Math.max(paginacao.totalPages, 1)}
                     {" · "}
                     {paginacao.totalRecords} registros
                 </span>

@@ -178,3 +178,49 @@
         flex-direction: column;
     }
 }
+
+
+.faturas-total-registros {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--color-text-placeholder);
+    font-size: 0.82rem;
+}
+
+.faturas-controles {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+.faturas-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 150px;
+}
+
+.faturas-campo label {
+    color: var(--color-text-placeholder);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.faturas-campo select {
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+    background: var(--color-bg-sidebar);
+    color: var(--color-text-primary);
+    font: inherit;
+}
+
+.faturas-campo select:focus {
+    outline: none;
+    border-color: var(--color-text-placeholder);
+}
+
+.faturas-campo select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

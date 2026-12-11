@@ -71,6 +71,18 @@ export const AssinaturasPage = () => {
         dispatch(ListarAssinaturas({ pageNumber: 1 }));
     };
 
+    const limparFiltros = () => {
+    dispatch(AtualizarFiltroAssinaturas("searchTerm", ""));
+    dispatch(AtualizarFiltroAssinaturas("status", ""));
+    dispatch(ListarAssinaturas({ pageNumber: 1 }));
+};
+
+const alterarQuantidadePorPagina = (quantidade) => {
+    dispatch(ListarAssinaturas({
+        pageNumber: 1,
+        pageSize: Number(quantidade)
+    }));
+};
     const navigate = useNavigate();
 
     const alterarPagina = (pagina) => {
@@ -148,7 +160,24 @@ export const AssinaturasPage = () => {
                         ))}
                     </select>
                 </div>
+                            <div className="assinaturas-campo assinaturas-campo-paginacao">
+    <label htmlFor="quantidadeRegistros">
+        Registros por página
+    </label>
 
+    <select
+        id="quantidadeRegistros"
+        value={paginacao.pageSize}
+        onChange={(e) =>
+            alterarQuantidadePorPagina(e.target.value)
+        }
+        disabled={loading}
+    >
+        <option value={10}>10</option>
+        <option value={25}>25</option>
+        <option value={50}>50</option>
+    </select>
+</div>
                 <button
                     type="button"
                     className="assinaturas-btn-pesquisar"
@@ -157,8 +186,17 @@ export const AssinaturasPage = () => {
                 >
                     Pesquisar
                 </button>
-            </div>
 
+                <button
+    type="button"
+    className="assinaturas-btn-limpar"
+    onClick={limparFiltros}
+    disabled={loading}
+>
+    Limpar filtros
+</button>
+            </div>
+                        
             {error && (
                 <div className="assinaturas-erro">
                     <span>{error}</span>
@@ -199,13 +237,13 @@ export const AssinaturasPage = () => {
                             </tr>
                         ) : error ? (
                             <tr>
-                                <td colSpan="10" className="assinaturas-vazio">
+                                <td colSpan="11" className="assinaturas-vazio">
                                     Não foi possível carregar os registros.
                                 </td>
                             </tr>
                         ) : assinaturas.length === 0 ? (
                             <tr>
-                                <td colSpan="10" className="assinaturas-vazio">
+                                <td colSpan="11" className="assinaturas-vazio">
                                     Nenhuma assinatura encontrada.
                                 </td>
                             </tr>
@@ -261,10 +299,10 @@ export const AssinaturasPage = () => {
                     </tbody>
                 </table>
             </div>
-
+            
             <div className="assinaturas-paginacao">
                 <span>
-                    Página {paginacao.pageNumber} de {paginacao.totalPages}
+                  Página {paginacao.pageNumber} de {Math.max(paginacao.totalPages, 1)}
                     {" · "}
                     {paginacao.totalRecords} registros
                 </span>

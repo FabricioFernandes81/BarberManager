@@ -260,3 +260,53 @@
         flex-direction: column;
     }
 }
+
+.assinaturas-btn-limpar {
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-weight: 600;
+}
+
+.assinaturas-btn-limpar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.assinaturas-campo-paginacao {
+    flex: 0 0 150px;
+}
+
+/* Indicador de vencimento */
+
+.assinaturas-vencimento {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.assinaturas-vencimento.vencida {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.assinaturas-vencimento.vence-hoje {
+    background: rgba(249, 115, 22, 0.15);
+    color: #fb923c;
+}
+
+.assinaturas-vencimento.proximo-vencimento {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.assinaturas-vencimento.dentro-prazo {
+    background: var(--color-bg-secondary);
+    color: var(--color-text-placeholder);
+}

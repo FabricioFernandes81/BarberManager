@@ -1,3 +1,4 @@
+
 export const menuConfig = [
     {
         id: "dashboard",
@@ -29,7 +30,15 @@ export const menuConfig = [
                 label: "Plano",
                 path: "/planos",
                 enabled: true
-            },
+            }
+        ]
+    },
+    {
+        id: "financeiro",
+        label: "Financeiro",
+        path: "/financeiro",
+        icon: "payments",
+        children: [
             {
                 id: "assinaturas",
                 label: "Assinaturas",

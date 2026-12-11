@@ -16,6 +16,10 @@ namespace Application.Saas.Pagamentos.DTOs
 
         public string? ReferenciaGateway { get; set; }
 
+        public string? ReferenciaClienteAsaas { get; set; }
+
+        public string MetodoPagamento { get; set; } = string.Empty;
+
         public decimal Valor { get; set; }
 
         public string Status { get; set; } = string.Empty;
@@ -27,6 +31,7 @@ namespace Application.Saas.Pagamentos.DTOs
         public string? CodigoErro { get; set; }
 
         public string? MensagemErro { get; set; }
+     
 
     }
 }

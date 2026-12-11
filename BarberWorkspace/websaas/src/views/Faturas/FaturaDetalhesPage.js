@@ -103,7 +103,7 @@ export const FaturaDetalhesPage = () => {
     };
 
     const dadosStatus = statusPagamento || detalhes;
-
+const transacoes = detalhes?.transacoes ?? [];
     return (
         <div className="fatura-detalhes-page">
 
@@ -279,90 +279,97 @@ export const FaturaDetalhesPage = () => {
                         </div>
                     </section>
 
-                    <section className="fatura-tentativas-card">
-                        <div className="fatura-tentativas-header">
-                            <div>
-                                <h2>Histórico de pagamentos</h2>
-                                <p>
-                                    Tentativas registradas para esta fatura.
-                                </p>
-                            </div>
+                    <section className="fatura-transacoes-card">
+    <div className="fatura-transacoes-header">
+        <div>
+            <h2>Transações da fatura</h2>
+            <p>
+                Histórico das operações realizadas no gateway de pagamento.
+            </p>
+        </div>
 
-                            <span>
-                                {tentativasPagamento.length} tentativa(s)
-                            </span>
-                        </div>
+        <span>
+            {transacoes.length} transação(ões)
+        </span>
+    </div>
 
-                        {loadingTentativasPagamento ? (
-                            <div className="fatura-detalhes-vazio">
-                                Carregando tentativas...
-                            </div>
-                        ) : tentativasPagamento.length === 0 ? (
-                            <div className="fatura-detalhes-vazio">
-                                Nenhuma tentativa de pagamento encontrada.
-                            </div>
-                        ) : (
-                            <div className="fatura-tabela-container">
-                                <table className="fatura-tentativas-tabela">
-                                    <thead>
-                                        <tr>
-                                            <th>Provedor</th>
-                                            <th>Referência</th>
-                                            <th>Valor</th>
-                                            <th>Status</th>
-                                            <th>Cadastro</th>
-                                            <th>Processamento</th>
-                                            <th>Erro</th>
-                                        </tr>
-                                    </thead>
+    {transacoes.length === 0 ? (
+        <div className="fatura-detalhes-vazio">
+            Nenhuma transação registrada para esta fatura.
+        </div>
+    ) : (
+        <div className="fatura-tabela-container">
+            <table className="fatura-transacoes-tabela">
+              <thead>
+    <tr>
+        <th>Provedor</th>
+        <th>Método</th>
+        <th>Referência gateway</th>
+        <th>Referência Asaas</th>
+        <th>Valor</th>
+        <th>Status</th>
+        <th>Cadastro</th>
+        <th>Processamento</th>
+        <th>Código do erro</th>
+        <th>Mensagem do erro</th>
+    </tr>
+</thead>
 
-                                    <tbody>
-                                        {tentativasPagamento.map((item) => (
-                                            <tr key={item.id}>
-                                                <td>
-                                                    {item.provedor || "—"}
-                                                </td>
+    <tbody>
+    {tentativasPagamento.map((item) => (
+        <tr key={item.id}>
+            <td>{item.provedor || "—"}</td>
 
-                                                <td>
-                                                    {item.referenciaGateway || "—"}
-                                                </td>
+            <td>
+                {formatarMetodoPagamento(item.metodoPagamento)}
+            </td>
 
-                                                <td>
-                                                    {formatarMoeda(item.valor)}
-                                                </td>
+            <td>
+                {item.referenciaGateway || "—"}
+            </td>
 
-                                                <td>
-                                                    <span
-                                                        className={`fatura-status ${obterClasseStatus(item.status)}`}
-                                                    >
-                                                        {formatarStatus(item.status)}
-                                                    </span>
-                                                </td>
+            <td>
+                {item.referenciaClienteAsaas || "—"}
+            </td>
 
-                                                <td>
-                                                    {formatarDataHora(
-                                                        item.dataCadastro
-                                                    )}
-                                                </td>
+            <td>{formatarMoeda(item.valor)}</td>
 
-                                                <td>
-                                                    {formatarDataHora(
-                                                        item.dataProcessamento
-                                                    )}
-                                                </td>
+            <td>
+                <span
+                    className={`fatura-status ${obterClasseStatus(item.status)}`}
+                >
+                    {formatarStatus(item.status)}
+                </span>
+            </td>
 
-                                                <td>
-                                                    {item.mensagemErro
-                                                        || item.codigoErro
-                                                        || "—"}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </section>
+            <td>
+                {formatarDataHora(item.dataCadastro)}
+            </td>
+
+            <td>
+                {formatarDataHora(item.dataProcessamento)}
+            </td>
+
+            <td>
+                {item.codigoErro ? (
+                    <code className="fatura-codigo-erro">
+                        {item.codigoErro}
+                    </code>
+                ) : "—"}
+            </td>
+
+            <td>
+                <span className="fatura-mensagem-erro">
+                    {item.mensagemErro || "—"}
+                </span>
+            </td>
+        </tr>
+    ))}
+</tbody>
+            </table>
+        </div>
+    )}
+</section>
                 </>
             )}
         </div>
