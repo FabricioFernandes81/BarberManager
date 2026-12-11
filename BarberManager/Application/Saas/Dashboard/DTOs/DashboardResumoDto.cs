@@ -26,6 +26,18 @@ namespace Application.Saas.Dashboard.DTOs
         public decimal ReceitaRecebidaMes { get; set; }
         public int FaturasPagasMes { get; set; }
 
+
+        // Comparativo financeiro
+        public decimal ReceitaRecebidaMesAnterior { get; set; }
+
+        public decimal? VariacaoReceitaPercentual { get; set; }
+
+        // Indicadores de inadimplência
+        public int AssinaturasBaseInadimplencia { get; set; }
+
+        public decimal TaxaInadimplenciaPercentual { get; set; }
+
+
         public DateTime DataReferencia { get; set; }
     }
 }

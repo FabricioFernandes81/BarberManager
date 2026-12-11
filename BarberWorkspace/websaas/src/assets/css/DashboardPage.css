@@ -224,3 +224,181 @@
         padding: 16px;
     }
 }
+
+
+
+.dashboard-erro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+}
+
+.dashboard-erro p {
+    color: var(--color-text-primary);
+    font-size: 0.85rem;
+}
+
+.dashboard-erro button {
+    padding: 8px 14px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 6px;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+}
+
+
+
+.dashboard-indicador-detalhe {
+    display: block;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--color-border-hr);
+    color: var(--color-text-placeholder);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+
+.dashboard-grafico {
+    width: 100%;
+    min-width: 0;
+    padding-top: 8px;
+}
+
+.dashboard-grafico-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-grafico svg {
+    display: block;
+    width: 100%;
+    min-width: 420px;
+    height: auto;
+}
+
+.dashboard-grade {
+    stroke: var(--color-border-hr);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+}
+
+.dashboard-linha-novas {
+    fill: none;
+    stroke: #3986d7;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.dashboard-linha-cancelamentos {
+    fill: none;
+    stroke: #d58a42;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.dashboard-ponto-novas {
+    fill: #3986d7;
+}
+
+.dashboard-ponto-cancelamentos {
+    fill: #d58a42;
+}
+
+.dashboard-barra-receita {
+    fill: #3986d7;
+}
+
+.dashboard-eixo-label {
+    fill: var(--color-text-placeholder);
+    font-size: 11px;
+}
+
+.dashboard-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 12px;
+    font-size: 0.75rem;
+    color: var(--color-text-placeholder);
+}
+
+.dashboard-legenda span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.dashboard-legenda i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.dashboard-legenda-novas {
+    background: #3986d7;
+}
+
+.dashboard-legenda-cancelamentos {
+    background: #d58a42;
+}
+
+.dashboard-grafico-vazio {
+    padding: 35px 10px;
+    text-align: center;
+    color: var(--color-text-placeholder);
+    font-size: 0.85rem;
+}
+
+
+.dashboard-section-header {
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.dashboard-periodo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-periodo label {
+    color: var(--color-text-placeholder);
+    font-size: 0.82rem;
+}
+
+.dashboard-periodo select {
+    min-width: 150px;
+    padding: 9px 12px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+    background: var(--color-bg-sidebar);
+    color: var(--color-text-primary);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.dashboard-periodo select:focus {
+    outline: 2px solid var(--color-text-placeholder);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .dashboard-periodo {
+        width: 100%;
+    }
+
+    .dashboard-periodo select {
+        flex: 1;
+    }
+}

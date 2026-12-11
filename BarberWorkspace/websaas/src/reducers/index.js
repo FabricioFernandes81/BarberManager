@@ -4,7 +4,7 @@ import { BarbeariasReducer } from "./Barbearias.reducer";
 import { PlanosReducer } from "./Planos.reducer";
 import { AssinaturasReducer } from "./Assinaturas.reducer";
 import { FaturasReducer } from "./Faturas.reducer";
-
+import { DashboardReducer } from "./Dashboard.reducer";
 
 const rootReducer = combineReducers({
     
@@ -12,7 +12,8 @@ const rootReducer = combineReducers({
     Barbearias: BarbeariasReducer,
     Planos: PlanosReducer,
     Assinaturas: AssinaturasReducer,
-    Faturas: FaturasReducer
+    Faturas: FaturasReducer,
+    Dashboard: DashboardReducer
 })
 
 

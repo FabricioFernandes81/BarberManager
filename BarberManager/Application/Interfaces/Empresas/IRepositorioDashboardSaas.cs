@@ -7,5 +7,11 @@ namespace Application.Interfaces.Empresas
     {
         Task<DashboardResumoDto> ObterResumoAsync(
             CancellationToken cancellationToken = default);
+
+
+        Task<DashboardHistoricoDto> ObterHistoricoAsync(
+            int quantidadeMeses,
+            CancellationToken cancellationToken = default);
+
     }
 }

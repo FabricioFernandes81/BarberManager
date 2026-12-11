@@ -36,5 +36,28 @@ namespace Api.Saas.Controllers
 
             return Ok(resultado);
         }
+
+
+        [HttpGet("historico")]
+        [ProducesResponseType(
+            typeof(DashboardHistoricoDto),
+            StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<DashboardHistoricoDto>> ObterHistorico(
+            [FromQuery] int meses = 12,
+            CancellationToken cancellationToken = default)
+        {
+            var resultado = await _dispatcher.Query<
+                ObterDashboardHistoricoQuery,
+                DashboardHistoricoDto>(
+                    new ObterDashboardHistoricoQuery(meses),
+                    cancellationToken);
+
+            return Ok(resultado);
+        }
+
+
     }
 }

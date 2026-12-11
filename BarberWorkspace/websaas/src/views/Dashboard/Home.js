@@ -1,11 +1,40 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
+import { ObterResumoDashboard, ObterHistoricoDashboard } from "../../action/action.Dashboard";
 import "../../assets/css/DashboardPage.css";
+
+const formatarMoeda = (valor) => {
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    }).format(valor ?? 0);
+};
 
 export const Home = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+const [periodoHistorico, setPeriodoHistorico] = useState(12);
+    const {
+        resumo,
+        historico,
+        loading,
+        loadingHistorico,
+        error,
+        errorHistorico
+    } = useSelector(state => state.Dashboard);
+
+    // Carrega o resumo apenas na montagem da tela.
+useEffect(() => {
+    dispatch(ObterResumoDashboard());
+}, [dispatch]);
+
+// Atualiza o histórico quando o período selecionado mudar.
+useEffect(() => {
+    dispatch(ObterHistoricoDashboard(periodoHistorico));
+}, [dispatch, periodoHistorico]);
 
     const atalhos = [
         {
@@ -27,6 +56,263 @@ export const Home = () => {
             icone: "subscriptions"
         }
     ];
+
+
+    const indicadores = [
+        {
+            titulo: "Barbearias",
+            icone: "store",
+            valor: resumo?.totalEmpresas,
+            descricao: resumo
+                ? `${resumo.empresasAtivas ?? 0} ativas`
+                : "Total de empresas cadastradas",
+            detalhe: resumo
+                ? `${resumo.empresasSuspensas ?? 0} suspensas • ${resumo.empresasInativas ?? 0} inativas`
+                : null
+        },
+        {
+            titulo: "Assinaturas ativas",
+            icone: "subscriptions",
+            valor: resumo?.assinaturasAtivas,
+            descricao: resumo
+                ? `${resumo.totalAssinaturas ?? 0} assinaturas no total`
+                : "Assinaturas da plataforma",
+            detalhe: resumo
+                ? `${resumo.assinaturasPendentes ?? 0} pendentes • ${resumo.assinaturasInadimplentes ?? 0} inadimplentes • ${resumo.assinaturasCanceladas ?? 0} canceladas`
+                : null
+        },
+        {
+            titulo: "Faturas pendentes",
+            icone: "receipt_long",
+            valor: resumo?.faturasPendentes,
+            descricao: resumo
+                ? `${resumo.faturasVencidas ?? 0} faturas vencidas`
+                : "Faturas aguardando pagamento",
+            detalhe: resumo
+                ? `${resumo.faturasEmProcessamento ?? 0} em processamento • ${resumo.faturasComFalha ?? 0} com falha`
+                : null
+        },
+        {
+            titulo: "Receita recebida no mês",
+            icone: "payments",
+            valor: resumo
+                ? formatarMoeda(resumo.receitaRecebidaMes)
+                : null,
+            descricao: resumo
+                ? `${resumo.faturasPagasMes ?? 0} faturas pagas no mês`
+                : "Receita de faturas pagas",
+            detalhe: "Valores referentes ao mês corrente"
+        }
+    ];
+
+const GraficoAssinaturas = ({ meses }) => {
+    if (!meses?.length) {
+        return <p className="dashboard-grafico-vazio">
+            Nenhum dado histórico disponível.
+        </p>;
+    }
+
+    const largura = 600;
+    const altura = 220;
+    const margem = 35;
+    const areaLargura = largura - margem * 2;
+    const areaAltura = 150;
+
+    const maximo = Math.max(
+        1,
+        ...meses.map(x => Math.max(
+            x.novasAssinaturas ?? 0,
+            x.cancelamentos ?? 0
+        ))
+    );
+
+    const obterPontos = (campo) =>
+        meses.map((item, index) => {
+            const x = margem +
+                (index / Math.max(meses.length - 1, 1)) * areaLargura;
+
+            const y = margem + areaAltura -
+                ((item[campo] ?? 0) / maximo) * areaAltura;
+
+            return `${x},${y}`;
+        }).join(" ");
+
+    return (
+        <div className="dashboard-grafico">
+            <div className="dashboard-legenda">
+                <span>
+                    <i className="dashboard-legenda-novas" />
+                    Novas assinaturas
+                </span>
+                <span>
+                    <i className="dashboard-legenda-cancelamentos" />
+                    Cancelamentos
+                </span>
+            </div>
+
+            <div className="dashboard-grafico-scroll">
+                <svg
+                    viewBox={`0 0 ${largura} ${altura}`}
+                    role="img"
+                    aria-label="Evolução mensal de novas assinaturas e cancelamentos"
+                >
+                    {[0, 1, 2, 3].map(n => {
+                        const y = margem + n * (areaAltura / 3);
+
+                        return (
+                            <line
+                                key={n}
+                                x1={margem}
+                                y1={y}
+                                x2={largura - margem}
+                                y2={y}
+                                className="dashboard-grade"
+                            />
+                        );
+                    })}
+
+                    <polyline
+                        points={obterPontos("novasAssinaturas")}
+                        className="dashboard-linha-novas"
+                    />
+
+                    <polyline
+                        points={obterPontos("cancelamentos")}
+                        className="dashboard-linha-cancelamentos"
+                    />
+
+                    {meses.map((item, index) => {
+                        const x = margem +
+                            (index / Math.max(meses.length - 1, 1)) * areaLargura;
+
+                        const yNovas = margem + areaAltura -
+                            ((item.novasAssinaturas ?? 0) / maximo) * areaAltura;
+
+                        const yCancelamentos = margem + areaAltura -
+                            ((item.cancelamentos ?? 0) / maximo) * areaAltura;
+
+                        const rotulo =
+    `${String(item.mes).padStart(2, "0")}/${String(item.ano).slice(-2)}`;
+                        return (
+                            <g key={`${item.ano}-${item.mes}`}>
+                                <circle
+                                    cx={x}
+                                    cy={yNovas}
+                                    r="4"
+                                    className="dashboard-ponto-novas"
+                                />
+                                <circle
+                                    cx={x}
+                                    cy={yCancelamentos}
+                                    r="4"
+                                    className="dashboard-ponto-cancelamentos"
+                                />
+                                <text
+                                    x={x}
+                                    y={altura - 12}
+                                    textAnchor="middle"
+                                    className="dashboard-eixo-label"
+                                >
+                                    {rotulo}
+                                </text>
+                            </g>
+                        );
+                    })}
+                </svg>
+            </div>
+        </div>
+    );
+};
+
+const GraficoReceita = ({ meses }) => {
+    if (!meses?.length) {
+        return <p className="dashboard-grafico-vazio">
+            Nenhum dado financeiro disponível.
+        </p>;
+    }
+
+    const largura = 600;
+    const altura = 220;
+    const margem = 35;
+    const areaAltura = 150;
+    const areaLargura = largura - margem * 2;
+
+    const maximo = Math.max(
+        1,
+        ...meses.map(x => x.receitaRecebida ?? 0)
+    );
+
+    const espaco = areaLargura / meses.length;
+    const larguraBarra = Math.min(26, espaco * 0.55);
+
+    return (
+        <div className="dashboard-grafico">
+            <div className="dashboard-grafico-scroll">
+                <svg
+                    viewBox={`0 0 ${largura} ${altura}`}
+                    role="img"
+                    aria-label="Receita mensal recebida em reais"
+                >
+                    {[0, 1, 2, 3].map(n => {
+                        const y = margem + n * (areaAltura / 3);
+
+                        return (
+                            <line
+                                key={n}
+                                x1={margem}
+                                y1={y}
+                                x2={largura - margem}
+                                y2={y}
+                                className="dashboard-grade"
+                            />
+                        );
+                    })}
+
+                    {meses.map((item, index) => {
+                        const valor = item.receitaRecebida ?? 0;
+                        const alturaBarra = (valor / maximo) * areaAltura;
+
+                        const x = margem +
+                            index * espaco +
+                            (espaco - larguraBarra) / 2;
+
+                        const y = margem + areaAltura - alturaBarra;
+
+                        const rotulo =
+    `${String(item.mes).padStart(2, "0")}/${String(item.ano).slice(-2)}`;
+
+                        return (
+                            <g key={`${item.ano}-${item.mes}`}>
+                                <rect
+                                    x={x}
+                                    y={y}
+                                    width={larguraBarra}
+                                    height={alturaBarra}
+                                    rx="3"
+                                    className="dashboard-barra-receita"
+                                >
+                                    <title>
+                                        {`${rotulo}/${item.ano}: ${formatarMoeda(valor)}`}
+                                    </title>
+                                </rect>
+
+                                <text
+                                    x={x + larguraBarra / 2}
+                                    y={altura - 12}
+                                    textAnchor="middle"
+                                    className="dashboard-eixo-label"
+                                >
+                                    {rotulo}
+                                </text>
+                            </g>
+                        );
+                    })}
+                </svg>
+            </div>
+        </div>
+    );
+};
+
 
     return (
         <div className="dashboard-page">
@@ -54,57 +340,71 @@ export const Home = () => {
                     </div>
                 </div>
 
+                {error && (
+                    <div className="dashboard-erro">
+                        <p>{error}</p>
+                        <button
+                            type="button"
+                            onClick={() => dispatch(ObterResumoDashboard())}
+                        >
+                            Tentar novamente
+                        </button>
+                    </div>
+                )}
+
                 <div className="dashboard-indicadores">
+                    {indicadores.map((indicador) => (
+                        <article
+                            className="dashboard-indicador"
+                            key={indicador.titulo}
+                        >
+                            <div className="dashboard-indicador-topo">
+                                <span>{indicador.titulo}</span>
+                                <span className="material-symbols-rounded">
+                                    {indicador.icone}
+                                </span>
+                            </div>
 
-                    <article className="dashboard-indicador">
-                        <div className="dashboard-indicador-topo">
-                            <span>Barbearias</span>
-                            <span className="material-symbols-rounded">
-                                store
-                            </span>
-                        </div>
-                        <strong>—</strong>
-                        <small>Aguardando integração com a API</small>
-                    </article>
+                            <strong>
+                                {loading && !resumo
+                                    ? "..."
+                                    : indicador.valor ?? "—"}
+                            </strong>
+                            {!loading && indicador.detalhe && (
+                                <span className="dashboard-indicador-detalhe">
+                                    {indicador.detalhe}
+                                </span>
+                            )}
 
-                    <article className="dashboard-indicador">
-                        <div className="dashboard-indicador-topo">
-                            <span>Assinaturas ativas</span>
-                            <span className="material-symbols-rounded">
-                                subscriptions
-                            </span>
-                        </div>
-                        <strong>—</strong>
-                        <small>Aguardando integração com a API</small>
-                    </article>
-
-                    <article className="dashboard-indicador">
-                        <div className="dashboard-indicador-topo">
-                            <span>Faturas pendentes</span>
-                            <span className="material-symbols-rounded">
-                                receipt_long
-                            </span>
-                        </div>
-                        <strong>—</strong>
-                        <small>Aguardando integração com a API</small>
-                    </article>
-
-                    <article className="dashboard-indicador">
-                        <div className="dashboard-indicador-topo">
-                            <span>Receita recebida</span>
-                            <span className="material-symbols-rounded">
-                                payments
-                            </span>
-                        </div>
-                        <strong>—</strong>
-                        <small>Aguardando integração com a API</small>
-                    </article>
-
+                            <small>
+                                {loading && !resumo
+                                    ? "Carregando indicadores..."
+                                    : indicador.descricao}
+                            </small>
+                        </article>
+                    ))}
                 </div>
             </section>
 
             <section className="dashboard-section">
                 <div className="dashboard-section-header">
+                    <div className="dashboard-periodo">
+    <label htmlFor="periodoHistorico">
+        Período:
+    </label>
+
+    <select
+        id="periodoHistorico"
+        value={periodoHistorico}
+        onChange={(e) => setPeriodoHistorico(
+            Number(e.target.value)
+        )}
+    >
+        <option value={6}>Últimos 6 meses</option>
+        <option value={12}>Últimos 12 meses</option>
+        <option value={24}>Últimos 24 meses</option>
+    </select>
+</div>
                     <div>
                         <h2>Visão financeira e crescimento</h2>
                         <p>
@@ -113,35 +413,63 @@ export const Home = () => {
                     </div>
                 </div>
 
-                <div className="dashboard-analises">
+                
+<div className="dashboard-analises">
 
-                    <article className="dashboard-analise-card">
-                        <h3>Evolução de assinaturas</h3>
-                        <div className="dashboard-placeholder">
-                            <span className="material-symbols-rounded">
-                                monitoring
-                            </span>
-                            <p>
-                                Gráfico será integrado após a disponibilização
-                                dos dados históricos na API.
-                            </p>
-                        </div>
-                    </article>
+    <article className="dashboard-analise-card">
+        <h3>Evolução de assinaturas</h3>
 
-                    <article className="dashboard-analise-card">
-                        <h3>Resumo financeiro</h3>
-                        <div className="dashboard-placeholder">
-                            <span className="material-symbols-rounded">
-                                account_balance
-                            </span>
-                            <p>
-                                Indicadores financeiros serão carregados
-                                a partir dos dados consolidados do SaaS.
-                            </p>
-                        </div>
-                    </article>
+        {loadingHistorico ? (
+            <div className="dashboard-placeholder">
+                <p>Carregando histórico de assinaturas...</p>
+            </div>
+        ) : errorHistorico ? (
+            <div className="dashboard-placeholder">
+                <p>{errorHistorico}</p>
+                <button
+                    type="button"
+                   onClick={() => dispatch(
+    ObterHistoricoDashboard(periodoHistorico)
+)}
+                >
+                    Tentar novamente
+                </button>
+            </div>
+        ) : (
+            <GraficoAssinaturas
+                meses={historico?.meses ?? []}
+            />
+        )}
+    </article>
 
-                </div>
+    <article className="dashboard-analise-card">
+        <h3>Evolução financeira</h3>
+
+        {loadingHistorico ? (
+            <div className="dashboard-placeholder">
+                <p>Carregando histórico financeiro...</p>
+            </div>
+        ) : errorHistorico ? (
+            <div className="dashboard-placeholder">
+                <p>{errorHistorico}</p>
+                <button
+                    type="button"
+                  onClick={() => dispatch(
+    ObterHistoricoDashboard(periodoHistorico)
+)}
+                >
+                    Tentar novamente
+                </button>
+            </div>
+        ) : (
+            <GraficoReceita
+                meses={historico?.meses ?? []}
+            />
+        )}
+    </article>
+
+</div>
+
             </section>
 
             <section className="dashboard-section">
@@ -155,7 +483,6 @@ export const Home = () => {
                 </div>
 
                 <div className="dashboard-atalhos">
-
                     {atalhos.map((atalho) => (
                         <button
                             type="button"
@@ -177,10 +504,8 @@ export const Home = () => {
                             </span>
                         </button>
                     ))}
-
                 </div>
             </section>
-
         </div>
     );
 };
