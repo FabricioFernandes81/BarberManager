@@ -402,3 +402,92 @@
         flex: 1;
     }
 }
+
+/* Indicadores financeiros */
+
+.dashboard-valor-positivo {
+    color: #269b62;
+}
+
+.dashboard-valor-negativo {
+    color: #dc5555;
+}
+
+.dashboard-valor-neutro {
+    color: var(--color-text-primary);
+}
+
+.dashboard-valor-inadimplencia {
+    color: #d58a42;
+}
+
+/* Atualização do Dashboard */
+
+.dashboard-header-acoes {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.dashboard-atualizacao {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--color-text-placeholder);
+}
+
+.dashboard-atualizacao > .material-symbols-rounded {
+    font-size: 22px;
+}
+
+.dashboard-atualizacao div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.dashboard-atualizacao small {
+    font-size: 0.7rem;
+}
+
+.dashboard-atualizacao strong {
+    color: var(--color-text-primary);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.dashboard-btn-atualizar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: 1px solid var(--color-border-hr);
+    border-radius: 8px;
+    background: var(--color-bg-sidebar);
+    color: var(--color-text-primary);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.dashboard-btn-atualizar:hover:not(:disabled) {
+    background: var(--color-bg-secondary);
+}
+
+.dashboard-btn-atualizar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.dashboard-btn-atualizar .material-symbols-rounded {
+    font-size: 19px;
+}
+
+@media (max-width: 768px) {
+    .dashboard-header-acoes {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

@@ -13,6 +13,34 @@ const formatarMoeda = (valor) => {
     }).format(valor ?? 0);
 };
 
+
+
+const formatarDataHora = (data) => {
+    if (!data) return "Aguardando atualização";
+
+    const dataConvertida = new Date(data);
+
+    if (Number.isNaN(dataConvertida.getTime())) {
+        return "Data de atualização indisponível";
+    }
+
+    return new Intl.DateTimeFormat("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "medium"
+    }).format(dataConvertida);
+};
+
+
+const formatarPercentual = (valor) => {
+    if (valor === null || valor === undefined) {
+        return "Sem comparação";
+    }
+
+    const sinal = valor > 0 ? "+" : "";
+
+    return `${sinal}${valor.toFixed(2).replace(".", ",")}%`;
+};
+
 export const Home = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -102,7 +130,43 @@ useEffect(() => {
                 ? `${resumo.faturasPagasMes ?? 0} faturas pagas no mês`
                 : "Receita de faturas pagas",
             detalhe: "Valores referentes ao mês corrente"
-        }
+        },
+{
+    titulo: "Variação da receita",
+    icone: "trending_up",
+    valor: resumo
+        ? formatarPercentual(resumo.variacaoReceitaPercentual)
+        : null,
+    descricao: resumo?.variacaoReceitaPercentual == null
+        ? "Sem histórico comparativo"
+        : resumo.variacaoReceitaPercentual > 0
+            ? "Crescimento em relação ao mês anterior"
+            : resumo.variacaoReceitaPercentual < 0
+                ? "Redução em relação ao mês anterior"
+                : "Receita estável em relação ao mês anterior",
+    detalhe: resumo
+        ? `Mês anterior: ${formatarMoeda(resumo.receitaRecebidaMesAnterior)}`
+        : null,
+    classeValor: resumo?.variacaoReceitaPercentual > 0
+        ? "dashboard-valor-positivo"
+        : resumo?.variacaoReceitaPercentual < 0
+            ? "dashboard-valor-negativo"
+            : "dashboard-valor-neutro"
+},
+{
+    titulo: "Taxa de inadimplência",
+    icone: "warning",
+    valor: resumo
+        ? `${(resumo.taxaInadimplenciaPercentual ?? 0)
+            .toFixed(2).replace(".", ",")}%`
+        : null,
+    descricao: "Percentual de assinaturas inadimplentes",
+    detalhe: resumo
+        ? `${resumo.assinaturasInadimplentes ?? 0} inadimplentes de ${resumo.assinaturasBaseInadimplencia ?? 0} assinaturas consideradas`
+        : null,
+    classeValor: "dashboard-valor-inadimplencia"
+}
+
     ];
 
 const GraficoAssinaturas = ({ meses }) => {
@@ -325,9 +389,36 @@ const GraficoReceita = ({ meses }) => {
                     </p>
                 </div>
 
-                <span className="dashboard-header-status">
-                    Painel administrativo SaaS
-                </span>
+             
+<div className="dashboard-header-acoes">
+    <div className="dashboard-atualizacao">
+        <span className="material-symbols-rounded">
+            schedule
+        </span>
+
+        <div>
+            <small>Última atualização</small>
+            <strong>
+                {formatarDataHora(resumo?.dataReferencia)}
+            </strong>
+        </div>
+    </div>
+
+    <button
+        type="button"
+        className="dashboard-btn-atualizar"
+        onClick={() => dispatch(ObterResumoDashboard())}
+        disabled={loading}
+        title="Atualizar indicadores"
+    >
+        <span className="material-symbols-rounded">
+            refresh
+        </span>
+
+        {loading ? "Atualizando..." : "Atualizar"}
+    </button>
+</div>
+
             </header>
 
             <section className="dashboard-section">
@@ -365,11 +456,11 @@ const GraficoReceita = ({ meses }) => {
                                 </span>
                             </div>
 
-                            <strong>
-                                {loading && !resumo
-                                    ? "..."
-                                    : indicador.valor ?? "—"}
-                            </strong>
+                            <strong className={indicador.classeValor ?? ""}>
+    {loading && !resumo
+        ? "..."
+        : indicador.valor ?? "—"}
+</strong>
                             {!loading && indicador.detalhe && (
                                 <span className="dashboard-indicador-detalhe">
                                     {indicador.detalhe}
