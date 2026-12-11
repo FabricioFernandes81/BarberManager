@@ -139,7 +139,7 @@ export const FaturasPage = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="6" className="faturas-vazio">
+                                <td colSpan="7" className="faturas-vazio">
                                     Carregando faturas...
                                 </td>
                             </tr>
