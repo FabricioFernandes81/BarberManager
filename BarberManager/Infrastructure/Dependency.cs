@@ -87,6 +87,10 @@ namespace Infrastructure
             services.AddScoped<IRepositórioPlano, RepositórioPlano>();
             services.AddScoped<IRepositorioAssinatura, RepositorioAssinatura>();
             services.AddScoped<IRepositorioPagamento, RepositorioPagamento>();
+            services.AddScoped<
+    IRepositorioDashboardSaas,
+    RepositorioDashboardSaas>();
+
 
             services.AddScoped<IRepositorioFatura, RepositorioFatura>();
 
