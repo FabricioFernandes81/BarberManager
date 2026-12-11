@@ -1,6 +1,8 @@
 
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
 
 import {
     ListarAssinaturas,
@@ -68,6 +70,8 @@ export const AssinaturasPage = () => {
     const pesquisar = () => {
         dispatch(ListarAssinaturas({ pageNumber: 1 }));
     };
+
+    const navigate = useNavigate();
 
     const alterarPagina = (pagina) => {
         if (
@@ -182,6 +186,7 @@ export const AssinaturasPage = () => {
                             <th>Status</th>
                             <th>Renovação</th>
                             <th>Trial</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
 
@@ -237,6 +242,19 @@ export const AssinaturasPage = () => {
                                     <td>
                                         {assinatura.trial ? "Sim" : "Não"}
                                     </td>
+
+                                <td>
+    <button
+        type="button"
+        className="assinaturas-btn-pesquisar"
+        onClick={() =>
+            navigate(`/assinaturas/${assinatura.id}/faturas`)
+        }
+    >
+        Faturas
+    </button>
+</td>
+
                                 </tr>
                             ))
                         )}

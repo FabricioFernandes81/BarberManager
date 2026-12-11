@@ -1,10 +1,10 @@
 
 import { apiRequest } from "./ApiClient";
-import { API_CONFIG } from "../config/apiConfig";
+import { API_CONFIG } from "./apiConfig";
 
 const BASE_URL = `${API_CONFIG.SAAS_URL}/api`;
 
-const FaturaService = {
+export const FaturaService = {
     async listarPorAssinatura(
         assinaturaId,
         {
@@ -17,15 +17,13 @@ const FaturaService = {
         }
 
         const params = new URLSearchParams({
-            PageNumber: pageNumber,
-            PageSize: pageSize
+            PageNumber: String(pageNumber),
+            PageSize: String(pageSize)
         });
 
         return apiRequest(
-            `${BASE_URL}/Assinatura/${assinaturaId}/faturas?${params}`,
-            {
-                method: "GET"
-            }
+            `${BASE_URL}/Assinatura/${assinaturaId}/faturas?${params.toString()}`,
+            { method: "GET" }
         );
     },
 
@@ -36,11 +34,31 @@ const FaturaService = {
 
         return apiRequest(
             `${BASE_URL}/Pagamento/faturas/${faturaId}/detalhes`,
-            {
-                method: "GET"
-            }
+            { method: "GET" }
         );
-    }
-};
+    },
 
-export default FaturaService;
+
+async obterStatus(faturaId) {
+    if (!faturaId) {
+        throw new Error("O identificador da fatura é obrigatório.");
+    }
+
+    return apiRequest(
+        `${BASE_URL}/Pagamento/faturas/${faturaId}/status`,
+        { method: "GET" }
+    );
+},
+
+async listarTentativas(faturaId) {
+    if (!faturaId) {
+        throw new Error("O identificador da fatura é obrigatório.");
+    }
+
+    return apiRequest(
+        `${BASE_URL}/Pagamento/faturas/${faturaId}/tentativas`,
+        { method: "GET" }
+    );
+}
+
+};

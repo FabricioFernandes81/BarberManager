@@ -11,6 +11,8 @@ import ProtectedPermission from "./components/ProtectedPermission";
 import AccessDenied from "./views/AccessDenied";
 import { PlanosPage } from "./views/Planos/PlanosPage";
 import { AssinaturasPage } from "./views/Assinaturas/AssinaturasPage";
+import { FaturasPage } from "./views/Faturas/FaturasPage";
+
 
 function ProtectedRoute({
     isAuthenticated,
@@ -130,6 +132,18 @@ function AppRoutes({
             sessionInitialized={sessionInitialized}
         >
             <AssinaturasPage />
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/assinaturas/:assinaturaId/faturas"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <FaturasPage />
         </ProtectedRoute>
     }
 />
