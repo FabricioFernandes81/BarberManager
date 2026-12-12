@@ -1,13 +1,24 @@
 
+/* ============================================================
+   BARBEARIA DETALHES PAGE
+   Projeto BarberManager
+   Identidade Premium Dark / Bronze
+   ============================================================ */
+
 .barbearia-detalhes-page {
     width: 100%;
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
+
+/* ============================================================
+   CABEÇALHO
+   ============================================================ */
 
 .detalhes-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 15px;
     margin-bottom: 25px;
 }
 
@@ -17,25 +28,42 @@
 }
 
 .detalhes-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.9rem;
 }
 
+/* Botão voltar */
+
 .btn-voltar-detalhes {
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 7px;
     padding: 9px 14px;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
     cursor: pointer;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
+
+.btn-voltar-detalhes:hover {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
+}
+
+/* ============================================================
+   CARDS DE DETALHES
+   ============================================================ */
 
 .detalhes-card {
     margin-bottom: 20px;
     padding: 22px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+
+    background: var(--bm-bg-card);
 }
 
 .detalhes-card-header {
@@ -51,13 +79,26 @@
     font-size: 1.1rem;
 }
 
+/* ============================================================
+   STATUS
+   ============================================================ */
+
 .detalhes-status {
     padding: 6px 12px;
+
+    border: 1px solid var(--bm-border);
     border-radius: 20px;
-    background: var(--color-bg-secondary);
+
+    background: var(--bm-bg-hover);
+    color: var(--bm-text-secondary);
+
     font-size: 0.8rem;
     font-weight: 600;
 }
+
+/* ============================================================
+   GRADE DE INFORMAÇÕES
+   ============================================================ */
 
 .detalhes-grid {
     display: grid;
@@ -73,29 +114,41 @@
 }
 
 .detalhe-campo span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.8rem;
 }
 
 .detalhe-campo strong {
     overflow-wrap: anywhere;
+    color: var(--bm-text-primary);
     font-size: 0.9rem;
     font-weight: 500;
 }
 
+/* ============================================================
+   MENSAGENS
+   ============================================================ */
+
 .detalhes-vazio,
 .detalhes-mensagem {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.9rem;
 }
 
 .detalhes-erro {
     margin-top: 20px;
     padding: 14px;
+
+    border: 1px solid rgba(239, 68, 68, 0.35);
     border-radius: 8px;
-    background: rgba(239, 68, 68, 0.15);
+
+    background: rgba(239, 68, 68, 0.12);
     color: #f87171;
 }
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
 
 @media (max-width: 600px) {
     .detalhes-grid {
@@ -108,5 +161,12 @@
 
     .detalhes-card-header {
         align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .detalhes-header {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }

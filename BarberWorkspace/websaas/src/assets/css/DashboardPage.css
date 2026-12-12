@@ -1,10 +1,18 @@
 
+/* ============================================================
+   DASHBOARD PAGE
+   Projeto BarberManager
+   Identidade Premium Dark / Bronze
+   ============================================================ */
+
 .dashboard-page {
     width: 100%;
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
 
-/* Cabeçalho */
+/* ============================================================
+   CABEÇALHO
+   ============================================================ */
 
 .dashboard-header {
     display: flex;
@@ -20,19 +28,21 @@
 }
 
 .dashboard-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.9rem;
 }
 
 .dashboard-header-status {
     padding: 8px 13px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.8rem;
 }
 
-/* Seções */
+/* ============================================================
+   SEÇÕES
+   ============================================================ */
 
 .dashboard-section {
     margin-bottom: 30px;
@@ -42,6 +52,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
     margin-bottom: 16px;
 }
 
@@ -51,11 +63,13 @@
 }
 
 .dashboard-section-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.85rem;
 }
 
-/* Indicadores */
+/* ============================================================
+   INDICADORES
+   ============================================================ */
 
 .dashboard-indicadores {
     display: grid;
@@ -65,9 +79,9 @@
 
 .dashboard-indicador {
     padding: 20px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+    background: var(--bm-bg-card);
 }
 
 .dashboard-indicador-topo {
@@ -75,12 +89,14 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    color: var(--color-text-placeholder);
+
+    color: var(--bm-text-secondary);
     font-size: 0.85rem;
 }
 
 .dashboard-indicador-topo .material-symbols-rounded {
     font-size: 23px;
+    color: var(--bm-accent);
 }
 
 .dashboard-indicador strong {
@@ -90,11 +106,25 @@
 }
 
 .dashboard-indicador small {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.75rem;
 }
 
-/* Análises */
+.dashboard-indicador-detalhe {
+    display: block;
+    margin-top: 9px;
+    padding-top: 9px;
+
+    border-top: 1px solid var(--bm-border);
+
+    color: var(--bm-text-secondary);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   ANÁLISES
+   ============================================================ */
 
 .dashboard-analises {
     display: grid;
@@ -105,9 +135,11 @@
 .dashboard-analise-card {
     min-width: 0;
     padding: 20px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+
+    background: var(--bm-bg-card);
 }
 
 .dashboard-analise-card h3 {
@@ -115,31 +147,41 @@
     margin-bottom: 15px;
 }
 
+/* ============================================================
+   PLACEHOLDER
+   ============================================================ */
+
 .dashboard-placeholder {
     min-height: 190px;
+
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 12px;
+
     padding: 20px;
-    border: 1px dashed var(--color-border-hr);
+
+    border: 1px dashed var(--bm-border);
     border-radius: 8px;
+
     text-align: center;
 }
 
 .dashboard-placeholder .material-symbols-rounded {
     font-size: 35px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
 }
 
 .dashboard-placeholder p {
     max-width: 300px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.82rem;
 }
 
-/* Atalhos */
+/* ============================================================
+   ATALHOS
+   ============================================================ */
 
 .dashboard-atalhos {
     display: grid;
@@ -151,24 +193,30 @@
     display: flex;
     align-items: center;
     gap: 14px;
+
     min-width: 0;
     padding: 18px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
     text-align: left;
     cursor: pointer;
-    transition: background 0.2s ease;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .dashboard-atalho:hover {
-    background: var(--color-bg-secondary);
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .dashboard-atalho > .material-symbols-rounded:first-child {
     font-size: 27px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-accent);
 }
 
 .dashboard-atalho div {
@@ -183,49 +231,18 @@
 }
 
 .dashboard-atalho p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.75rem;
 }
 
 .dashboard-atalho-seta {
     font-size: 20px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
 }
 
-/* Responsividade */
-
-@media (max-width: 1100px) {
-    .dashboard-indicadores {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .dashboard-atalhos {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 768px) {
-    .dashboard-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .dashboard-analises {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
-    .dashboard-indicadores {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-indicador {
-        padding: 16px;
-    }
-}
-
-
+/* ============================================================
+   ERROS
+   ============================================================ */
 
 .dashboard-erro {
     display: flex;
@@ -233,38 +250,42 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
+
     margin-bottom: 16px;
     padding: 14px 16px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
+
+    background: var(--bm-bg-card);
 }
 
 .dashboard-erro p {
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
     font-size: 0.85rem;
 }
 
 .dashboard-erro button {
     padding: 8px 14px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 6px;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+
     cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-
-
-.dashboard-indicador-detalhe {
-    display: block;
-    margin-top: 9px;
-    padding-top: 9px;
-    border-top: 1px solid var(--color-border-hr);
-    color: var(--color-text-placeholder);
-    font-size: 0.72rem;
-    line-height: 1.5;
+.dashboard-erro button:hover {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
+/* ============================================================
+   GRÁFICOS
+   ============================================================ */
 
 .dashboard-grafico {
     width: 100%;
@@ -285,7 +306,7 @@
 }
 
 .dashboard-grade {
-    stroke: var(--color-border-hr);
+    stroke: var(--bm-border);
     stroke-width: 1;
     stroke-dasharray: 4 4;
 }
@@ -315,11 +336,11 @@
 }
 
 .dashboard-barra-receita {
-    fill: #3986d7;
+    fill: var(--bm-accent);
 }
 
 .dashboard-eixo-label {
-    fill: var(--color-text-placeholder);
+    fill: var(--bm-text-secondary);
     font-size: 11px;
 }
 
@@ -328,8 +349,9 @@
     flex-wrap: wrap;
     gap: 18px;
     margin-bottom: 12px;
+
     font-size: 0.75rem;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
 }
 
 .dashboard-legenda span {
@@ -356,15 +378,14 @@
 .dashboard-grafico-vazio {
     padding: 35px 10px;
     text-align: center;
-    color: var(--color-text-placeholder);
+
+    color: var(--bm-text-secondary);
     font-size: 0.85rem;
 }
 
-
-.dashboard-section-header {
-    flex-wrap: wrap;
-    gap: 14px;
-}
+/* ============================================================
+   FILTRO DE PERÍODO
+   ============================================================ */
 
 .dashboard-periodo {
     display: flex;
@@ -373,37 +394,32 @@
 }
 
 .dashboard-periodo label {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.82rem;
 }
 
 .dashboard-periodo select {
     min-width: 150px;
     padding: 9px 12px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border-input);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+
     font-size: 0.82rem;
     cursor: pointer;
 }
 
 .dashboard-periodo select:focus {
-    outline: 2px solid var(--color-text-placeholder);
+    outline: 2px solid var(--bm-accent);
     outline-offset: 2px;
 }
 
-@media (max-width: 480px) {
-    .dashboard-periodo {
-        width: 100%;
-    }
-
-    .dashboard-periodo select {
-        flex: 1;
-    }
-}
-
-/* Indicadores financeiros */
+/* ============================================================
+   INDICADORES FINANCEIROS
+   ============================================================ */
 
 .dashboard-valor-positivo {
     color: #269b62;
@@ -414,14 +430,16 @@
 }
 
 .dashboard-valor-neutro {
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
 
 .dashboard-valor-inadimplencia {
     color: #d58a42;
 }
 
-/* Atualização do Dashboard */
+/* ============================================================
+   ATUALIZAÇÃO DO DASHBOARD
+   ============================================================ */
 
 .dashboard-header-acoes {
     display: flex;
@@ -434,7 +452,8 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    color: var(--color-text-placeholder);
+
+    color: var(--bm-text-secondary);
 }
 
 .dashboard-atualizacao > .material-symbols-rounded {
@@ -452,7 +471,7 @@
 }
 
 .dashboard-atualizacao strong {
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
     font-size: 0.78rem;
     font-weight: 500;
 }
@@ -462,18 +481,24 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
+
     padding: 9px 14px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
     font-size: 0.82rem;
     cursor: pointer;
-    transition: background 0.2s ease;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .dashboard-btn-atualizar:hover:not(:disabled) {
-    background: var(--color-bg-secondary);
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .dashboard-btn-atualizar:disabled {
@@ -485,16 +510,9 @@
     font-size: 19px;
 }
 
-@media (max-width: 768px) {
-    .dashboard-header-acoes {
-        width: 100%;
-        justify-content: space-between;
-    }
-}
-/* Alertas financeiros */
-
-
-/* Alertas do Dashboard */
+/* ============================================================
+   ALERTAS DO DASHBOARD
+   ============================================================ */
 
 .dashboard-alertas {
     display: grid;
@@ -506,29 +524,37 @@
     display: flex;
     align-items: center;
     gap: 15px;
+
     min-width: 0;
     padding: 20px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
     text-align: left;
     cursor: pointer;
+
     transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .dashboard-alerta:hover {
-    background: var(--color-bg-secondary);
-    border-color: var(--color-text-placeholder);
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .dashboard-alerta-icone {
     display: flex;
     align-items: center;
     justify-content: center;
+
     flex-shrink: 0;
+
     width: 46px;
     height: 46px;
+
     border-radius: 10px;
 }
 
@@ -552,18 +578,17 @@
     color: #d58a42;
 }
 
-/* Conteúdo dos alertas */
-
 .dashboard-alerta-conteudo {
     display: flex;
     flex: 1;
     flex-direction: column;
+
     min-width: 0;
     gap: 5px;
 }
 
 .dashboard-alerta-conteudo > span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.82rem;
 }
 
@@ -573,100 +598,64 @@
 }
 
 .dashboard-alerta-conteudo small {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.75rem;
 }
 
 .dashboard-alerta-seta {
     flex-shrink: 0;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 21px;
 }
 
-/* Responsividade */
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
 
-@media (max-width: 768px) {
-    .dashboard-alertas {
+@media (max-width: 1100px) {
+    .dashboard-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-atalhos {
         grid-template-columns: 1fr;
     }
 }
 
-
-/* Alertas operacionais */
-
-.dashboard-alertas {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.dashboard-alerta {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    min-width: 0;
-    padding: 20px;
-    border: 1px solid var(--color-border-hr);
-    border-radius: 10px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.dashboard-alerta:hover {
-    background: var(--color-bg-secondary);
-    border-color: var(--color-text-placeholder);
-}
-
-.dashboard-alerta-icone {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 46px;
-    height: 46px;
-    border-radius: 10px;
-    background: rgba(213, 138, 66, 0.12);
-    color: #d58a42;
-}
-
-.dashboard-alerta-icone .material-symbols-rounded {
-    font-size: 25px;
-}
-
-.dashboard-alerta-conteudo {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    gap: 5px;
-}
-
-.dashboard-alerta-conteudo > span {
-    color: var(--color-text-placeholder);
-    font-size: 0.82rem;
-}
-
-.dashboard-alerta-conteudo strong {
-    font-size: 1.7rem;
-    line-height: 1.2;
-}
-
-.dashboard-alerta-conteudo small {
-    color: var(--color-text-placeholder);
-    font-size: 0.75rem;
-}
-
-.dashboard-alerta-seta {
-    flex-shrink: 0;
-    color: var(--color-text-placeholder);
-    font-size: 21px;
-}
-
 @media (max-width: 768px) {
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-analises {
+        grid-template-columns: 1fr;
+    }
+
     .dashboard-alertas {
         grid-template-columns: 1fr;
+    }
+
+    .dashboard-header-acoes {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-indicador {
+        padding: 16px;
+    }
+
+    .dashboard-periodo {
+        width: 100%;
+    }
+
+    .dashboard-periodo select {
+        flex: 1;
     }
 }

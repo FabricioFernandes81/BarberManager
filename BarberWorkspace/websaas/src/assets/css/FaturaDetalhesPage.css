@@ -1,7 +1,6 @@
-
 .fatura-detalhes-page {
     width: 100%;
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
 
 .fatura-detalhes-header {
@@ -19,18 +18,24 @@
 
 .fatura-detalhes-header p,
 .fatura-tentativas-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.9rem;
 }
 
 .fatura-detalhes-btn-voltar {
     padding: 10px 18px;
-    border: 0;
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
     cursor: pointer;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.fatura-detalhes-btn-voltar:hover {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .fatura-resumo {
@@ -45,9 +50,9 @@
 .fatura-periodo-card,
 .fatura-tentativas-card {
     padding: 20px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+    background: var(--bm-bg-card);
 }
 
 .fatura-resumo-item {
@@ -58,7 +63,7 @@
 
 .fatura-resumo-item span,
 .fatura-info-grid span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.82rem;
 }
 
@@ -114,7 +119,7 @@
 }
 
 .fatura-tentativas-header > span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.85rem;
 }
 
@@ -125,7 +130,7 @@
 
 .fatura-tentativas-tabela {
     width: 100%;
-    min-width: 950px;
+    min-width: 1450px;
     border-collapse: collapse;
 }
 
@@ -133,11 +138,11 @@
 .fatura-tentativas-tabela td {
     padding: 13px;
     text-align: left;
-    border-bottom: 1px solid var(--color-border-hr);
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .fatura-tentativas-tabela th {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.8rem;
     white-space: nowrap;
 }
@@ -186,15 +191,15 @@
 }
 
 .fatura-status.default {
-    background: var(--color-bg-secondary);
-    color: var(--color-text-placeholder);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-muted);
 }
 
 .fatura-detalhes-loading,
 .fatura-detalhes-vazio {
     padding: 25px;
     text-align: center;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
 }
 
 .fatura-detalhes-erro {
@@ -217,39 +222,14 @@
     cursor: pointer;
 }
 
-@media (max-width: 1000px) {
-    .fatura-resumo {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+/* Transações da fatura */
 
-    .fatura-info-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .fatura-detalhes-header,
-    .fatura-tentativas-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .fatura-resumo,
-    .fatura-info-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .fatura-detalhes-erro {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
 .fatura-transacoes-card {
     padding: 20px;
     margin-bottom: 20px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+    background: var(--bm-bg-card);
 }
 
 .fatura-transacoes-header {
@@ -267,12 +247,12 @@
 
 .fatura-transacoes-header p {
     margin: 0;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.85rem;
 }
 
 .fatura-transacoes-header > span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.85rem;
     white-space: nowrap;
 }
@@ -287,11 +267,11 @@
 .fatura-transacoes-tabela td {
     padding: 13px;
     text-align: left;
-    border-bottom: 1px solid var(--color-border-hr);
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .fatura-transacoes-tabela th {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.8rem;
     white-space: nowrap;
 }
@@ -305,26 +285,14 @@
     border-bottom: none;
 }
 
-@media (max-width: 600px) {
-    .fatura-transacoes-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-
-.fatura-tentativas-tabela {
-    width: 100%;
-    min-width: 1450px;
-    border-collapse: collapse;
-}
+/* Informações de erros das tentativas */
 
 .fatura-codigo-erro {
     display: inline-block;
     padding: 4px 7px;
     border-radius: 5px;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font-size: 0.78rem;
     overflow-wrap: anywhere;
 }
@@ -335,4 +303,35 @@
     max-width: 350px;
     white-space: normal;
     overflow-wrap: anywhere;
+}
+
+/* Responsividade */
+
+@media (max-width: 1000px) {
+    .fatura-resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fatura-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .fatura-detalhes-header,
+    .fatura-tentativas-header,
+    .fatura-transacoes-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fatura-resumo,
+    .fatura-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fatura-detalhes-erro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }

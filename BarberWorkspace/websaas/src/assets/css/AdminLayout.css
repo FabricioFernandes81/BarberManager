@@ -1,149 +1,39 @@
 
-/* Área principal: Sidebar + conteúdo */
+/* ============================================================
+   ADMIN LAYOUT
+   Projeto BarberManager
+   ------------------------------------------------------------
+   Estrutura: Navbar + Sidebar + Conteúdo
+   ============================================================ */
+
+/* ============================================================
+   1. ÁREA PRINCIPAL
+   ============================================================ */
+
 .admin-body {
     width: 100%;
-    min-height: calc(100vh - 70px);
+    min-height: calc(100vh - var(--navbar-height));
+
     display: flex;
-    position: relative;
     align-items: stretch;
-}
-
-/* Conteúdo ocupa somente o espaço restante */
-.main-content {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-    min-height: calc(100vh - 70px);
-    margin-left: 0;
-    padding: 30px;
-    box-sizing: border-box;
-    overflow-x: hidden;
-    transition: padding 0.3s ease;
-}
-
-/* Responsividade */
-@media (max-width: 768px) {
-    .main-content {
-        width: 100%;
-        margin-left: 0;
-        padding: 20px;
-    }
-}
-
-@media (max-width: 480px) {
-    .main-content {
-        padding: 15px;
-    }
-}
-
-
-/* ============================================================
-   2. ÁREA PRINCIPAL
-   ------------------------------------------------------------
-   Área localizada abaixo do Navbar.
-   Contém Sidebar + conteúdo.
-   ============================================================ */
-
-.admin-body {
-
-    width: 100%;
-
-    min-height: calc(100vh - 70px);
-
-    display: flex;
 
     position: relative;
+    box-sizing: border-box;
 }
 
-
 /* ============================================================
-   3. ÁREA DE CONTEÚDO
-   ------------------------------------------------------------
-   Ocupa todo o espaço restante depois do Sidebar.
+   2. CONTEÚDO PRINCIPAL
    ============================================================ */
 
 .main-content {
-
-    flex: 1;
-
+    width: calc(100% - var(--sidebar-width));
     min-width: 0;
-
-    min-height: calc(100vh - 70px);
-
-    padding: 30px;
-
-    overflow-x: hidden;
-}
-
-
-/* ============================================================
-   4. SIDEBAR RECOLHIDO
-   ------------------------------------------------------------
-   Quando o Sidebar fica recolhido, o conteúdo ocupa
-   automaticamente o espaço liberado.
-   ============================================================ */
-
-.admin-body.sidebar-collapsed .main-content {
-
-    /* O flex: 1 já faz o conteúdo ocupar o espaço restante. */
-
-}
-
-
-/* ============================================================
-   5. RESPONSIVIDADE
-   ============================================================ */
-
-@media (max-width: 768px) {
-
-    .admin-body {
-
-        min-height: calc(100vh - 70px);
-
-    }
-
-
-    .main-content {
-
-        width: 100%;
-
-        padding: 20px;
-
-    }
-}
-
-
-/* ============================================================
-   6. TELAS PEQUENAS
-   ============================================================ */
-
-@media (max-width: 480px) {
-
-    .main-content {
-
-        padding: 15px;
-
-    }
-}
-
-.main-content {
-
-    width: calc(
-        100% - var(--sidebar-width)
-    );
-
-    min-width: 0;
-
-    min-height: calc(
-        100vh - var(--navbar-height)
-    );
+    min-height: calc(100vh - var(--navbar-height));
 
     margin-left: var(--sidebar-width);
-
     padding: var(--content-padding);
 
     box-sizing: border-box;
-
     overflow-x: hidden;
 
     transition:
@@ -151,67 +41,52 @@
         margin-left var(--layout-transition);
 }
 
-
 /* ============================================================
-   5. SIDEBAR RECOLHIDO
+   3. SIDEBAR RECOLHIDA
    ============================================================ */
 
 .admin-layout.sidebar-collapsed .main-content {
-
-    width: calc(
-        100% - var(--sidebar-width-collapsed)
-    );
-
+    width: calc(100% - var(--sidebar-width-collapsed));
     margin-left: var(--sidebar-width-collapsed);
 }
 
-
 /* ============================================================
-   6. CONTEÚDO INTERNO
+   4. CONTEÚDO INTERNO
    ============================================================ */
 
 .main-content > * {
-
     max-width: 100%;
 }
 
-
 /* ============================================================
-   7. RESPONSIVIDADE
+   5. RESPONSIVIDADE - TABLET
    ============================================================ */
 
 @media (max-width: 768px) {
-
-    .main-content {
-
-        width: 100%;
-
-        margin-left: 0;
-
-        padding: 20px;
-
-        transition:
-            margin-left var(--layout-transition);
+    .admin-body {
+        min-height: calc(100vh - var(--navbar-height));
     }
 
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px;
+
+        transition: none;
+    }
 
     .admin-layout.sidebar-collapsed .main-content {
-
         width: 100%;
-
         margin-left: 0;
     }
 }
 
-
 /* ============================================================
-   8. TELAS PEQUENAS
+   6. RESPONSIVIDADE - CELULAR
    ============================================================ */
 
 @media (max-width: 480px) {
-
     .main-content {
-
         padding: 15px;
     }
 }

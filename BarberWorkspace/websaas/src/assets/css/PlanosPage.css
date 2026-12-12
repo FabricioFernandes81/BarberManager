@@ -1,8 +1,18 @@
 
+/* ============================================================
+   PLANOS PAGE
+   Projeto BarberManager
+   Identidade Premium Dark / Bronze
+   ============================================================ */
+
 .planos-page {
     width: 100%;
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
+
+/* ============================================================
+   CABEÇALHO
+   ============================================================ */
 
 .planos-header {
     display: flex;
@@ -18,7 +28,7 @@
 }
 
 .planos-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.9rem;
 }
 
@@ -33,9 +43,18 @@
 }
 
 .planos-total span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.8rem;
 }
+
+.planos-header-acoes {
+    display: flex;
+    gap: 10px;
+}
+
+/* ============================================================
+   FILTROS
+   ============================================================ */
 
 .planos-filtros {
     display: flex;
@@ -47,24 +66,51 @@
 .planos-filtros select {
     min-width: 0;
     padding: 12px 15px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border-input);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
 }
 
 .planos-filtros input {
     flex: 1;
 }
 
+.planos-filtros input::placeholder {
+    color: var(--bm-text-muted);
+}
+
+.planos-filtros input:focus,
+.planos-filtros select:focus {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   BOTÕES
+   ============================================================ */
+
 .planos-filtros button,
 .planos-pagination button {
     padding: 10px 18px;
-    border: 0;
+
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
+
     cursor: pointer;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.planos-filtros button:hover:not(:disabled),
+.planos-pagination button:hover:not(:disabled) {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .planos-filtros button:disabled,
@@ -73,12 +119,39 @@
     cursor: not-allowed;
 }
 
+.btn-novo-plano {
+    padding: 11px 18px;
+
+    border: 1px solid var(--bm-accent);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    background: var(--bm-accent);
+    color: #101216;
+
+    font-weight: 600;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-novo-plano:hover {
+    background: var(--bm-accent-hover);
+    border-color: var(--bm-accent-hover);
+}
+
+/* ============================================================
+   TABELA
+   ============================================================ */
+
 .planos-table-container {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+
+    background: var(--bm-bg-card);
 }
 
 .planos-table {
@@ -91,24 +164,51 @@
 .planos-table td {
     padding: 15px;
     text-align: left;
-    border-bottom: 1px solid var(--color-border-hr);
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .planos-table th {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.8rem;
     font-weight: 600;
 }
 
 .planos-table td {
+    color: var(--bm-text-primary);
     font-size: 0.9rem;
+}
+
+.planos-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.planos-table tbody tr:hover {
+    background: var(--bm-bg-hover);
+}
+
+.planos-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .planos-table-message {
     text-align: center !important;
     padding: 30px !important;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
 }
+
+.planos-table th:last-child,
+.planos-table td.acoes-plano {
+    text-align: center;
+    width: 110px;
+}
+
+.planos-table td.acoes-plano {
+    vertical-align: middle;
+}
+
+/* ============================================================
+   STATUS
+   ============================================================ */
 
 .planos-status {
     display: inline-block;
@@ -134,38 +234,55 @@
 }
 
 .planos-status-default {
-    background: var(--color-bg-secondary);
-    color: var(--color-text-placeholder);
+    background: var(--bm-bg-hover);
+    color: var(--bm-text-secondary);
 }
+
+/* ============================================================
+   ERROS
+   ============================================================ */
 
 .planos-error {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
+
     padding: 12px 15px;
     margin-bottom: 15px;
+
+    border: 1px solid rgba(239, 68, 68, 0.35);
     border-radius: 8px;
-    background: rgba(239, 68, 68, 0.15);
+
+    background: rgba(239, 68, 68, 0.12);
     color: #f87171;
 }
 
 .planos-error button {
     border: 1px solid currentColor;
     border-radius: 6px;
+
     padding: 7px 12px;
+
     background: transparent;
     color: inherit;
+
     cursor: pointer;
 }
+
+/* ============================================================
+   PAGINAÇÃO
+   ============================================================ */
 
 .planos-pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
+
     margin-top: 20px;
-    color: var(--color-text-placeholder);
+
+    color: var(--bm-text-secondary);
     font-size: 0.85rem;
 }
 
@@ -173,6 +290,319 @@
     display: flex;
     gap: 8px;
 }
+
+/* ============================================================
+   MODAL DE PLANO
+   ============================================================ */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.modal-plano {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+    padding: 25px;
+
+    border: 1px solid var(--bm-border);
+    border-radius: 12px;
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+}
+
+.modal-plano h2 {
+    margin-bottom: 20px;
+}
+
+/* ============================================================
+   CAMPOS DO PLANO
+   ============================================================ */
+
+.campo-plano {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.campo-plano input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 11px 12px;
+
+    border: 1px solid var(--bm-border-input);
+    border-radius: 7px;
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+}
+
+.campo-plano input::placeholder {
+    color: var(--bm-text-muted);
+}
+
+.campo-plano input:focus {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 2px;
+}
+
+.campos-plano-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.campo-trial label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+}
+
+/* ============================================================
+   MÓDULOS DO PLANO
+   ============================================================ */
+
+.modulos-plano-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    max-height: 220px;
+    overflow-y: auto;
+
+    padding: 12px;
+
+    border: 1px solid var(--bm-border);
+    border-radius: 8px;
+
+    background: var(--bm-bg-input);
+}
+
+.modulo-plano-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+
+    padding: 9px;
+
+    border: 1px solid var(--bm-border);
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.modulo-plano-item:hover {
+    border-color: var(--bm-accent);
+    background: var(--bm-bg-hover);
+}
+
+.modulo-plano-item span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.modulo-plano-item small {
+    color: var(--bm-text-secondary);
+}
+
+/* ============================================================
+   AÇÕES DO MODAL
+   ============================================================ */
+
+.modal-plano-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.modal-plano-acoes button {
+    padding: 10px 16px;
+
+    border: 1px solid var(--bm-border);
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-plano-acoes button:hover:not(:disabled) {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
+}
+
+.modal-plano-acoes button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ============================================================
+   AÇÕES DA TABELA
+   ============================================================ */
+
+.btn-editar-plano {
+    padding: 7px 13px;
+
+    border: 1px solid var(--bm-border);
+    border-radius: 7px;
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+
+    cursor: pointer;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-editar-plano:hover:not(:disabled) {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
+}
+
+.btn-editar-plano:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.acoes-plano {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.acoes-plano-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 30px;
+}
+
+.btn-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--bm-accent);
+
+    cursor: pointer;
+
+    font-size: 19px;
+
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.btn-acao:hover {
+    color: var(--bm-accent-hover);
+    background: var(--bm-accent-soft);
+}
+
+.btn-acao:focus-visible {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 3px;
+}
+
+/* ============================================================
+   SWITCH DE ATIVAÇÃO
+   ============================================================ */
+
+.form-switch-plano {
+    position: relative;
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 22px;
+    margin: 0;
+}
+
+.form-switch-plano input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider-plano {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+
+    background-color: var(--bm-bg-hover);
+    border: 1px solid var(--bm-border-input);
+    border-radius: 22px;
+
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.slider-plano::before {
+    position: absolute;
+    content: "";
+
+    height: 16px;
+    width: 16px;
+
+    left: 2px;
+    bottom: 2px;
+
+    background-color: var(--bm-text-secondary);
+    border-radius: 50%;
+
+    transition: transform 0.3s, background-color 0.3s;
+}
+
+.form-switch-plano input:checked + .slider-plano {
+    background-color: var(--bm-accent);
+    border-color: var(--bm-accent);
+}
+
+.form-switch-plano input:checked + .slider-plano::before {
+    background-color: #101216;
+    transform: translateX(20px);
+}
+
+.form-switch-plano input:disabled + .slider-plano {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.form-switch-plano input:focus-visible + .slider-plano {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
 
 @media (max-width: 600px) {
     .planos-header {
@@ -197,131 +627,7 @@
         align-items: flex-start;
         flex-direction: column;
     }
-}
-.planos-header-acoes {
-    display: flex;
-    gap: 10px;
-}
 
-.btn-novo-plano {
-    padding: 11px 18px;
-    border: 0;
-    border-radius: 8px;
-    cursor: pointer;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
-    font-weight: 600;
-}
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.65);
-}
-
-.modal-plano {
-    width: 100%;
-    max-width: 650px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 25px;
-    border: 1px solid var(--color-border-hr);
-    border-radius: 12px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
-}
-
-.modal-plano h2 {
-    margin-bottom: 20px;
-}
-
-.campo-plano {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    margin-bottom: 16px;
-}
-
-.campo-plano input:not([type="checkbox"]) {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid var(--color-border-hr);
-    border-radius: 7px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
-}
-
-.campos-plano-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.campo-trial label {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 9px;
-}
-
-.modulos-plano-lista {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    max-height: 220px;
-    overflow-y: auto;
-    padding: 12px;
-    border: 1px solid var(--color-border-hr);
-    border-radius: 8px;
-}
-
-.modulo-plano-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    padding: 9px;
-    border: 1px solid var(--color-border-hr);
-    border-radius: 7px;
-    cursor: pointer;
-}
-
-.modulo-plano-item span {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.modulo-plano-item small {
-    color: var(--color-text-placeholder);
-}
-
-.modal-plano-acoes {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 22px;
-}
-
-.modal-plano-acoes button {
-    padding: 10px 16px;
-    border: 0;
-    border-radius: 7px;
-    cursor: pointer;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
-}
-
-.modal-plano-acoes button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
     .campos-plano-grid,
     .modulos-plano-lista {
         grid-template-columns: 1fr;
@@ -330,144 +636,4 @@
     .modal-plano {
         padding: 18px;
     }
-}
-
-.btn-editar-plano {
-    padding: 7px 13px;
-    border: 1px solid var(--color-border-hr);
-    border-radius: 7px;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
-    cursor: pointer;
-}
-
-.btn-editar-plano:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-
-.acoes-plano {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-}
-
-.btn-acao {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 19px;
-    padding: 5px;
-    transition: color 0.2s ease;
-}
-
-.btn-editar {
-    color: #2563eb;
-}
-
-.btn-editar:hover {
-    color: #1d4ed8;
-}
-
-/* Switch de ativação */
-
-/* Coluna de ações */
-
-.planos-table th:last-child,
-.planos-table td.acoes-plano {
-    text-align: center;
-    width: 110px;
-}
-
-.planos-table td.acoes-plano {
-    vertical-align: middle;
-}
-
-.acoes-plano-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    min-height: 30px;
-}
-
-.btn-acao {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px;
-    border: none;
-    background: transparent;
-    color: #3b82f6;
-    cursor: pointer;
-    transition: color 0.2s ease;
-}
-
-.btn-acao:hover {
-    color: #1d4ed8;
-}
-
-.btn-acao:focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 3px;
-    border-radius: 4px;
-}
-
-/* Switch */
-
-.form-switch-plano {
-    position: relative;
-    display: inline-block;
-    flex-shrink: 0;
-    width: 42px;
-    height: 22px;
-    margin: 0;
-}
-
-.form-switch-plano input {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.slider-plano {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background-color: #9ca3af;
-    border-radius: 22px;
-    transition: 0.3s;
-}
-
-.slider-plano::before {
-    position: absolute;
-    content: "";
-    height: 16px;
-    width: 16px;
-    left: 3px;
-    bottom: 3px;
-    background-color: #fff;
-    border-radius: 50%;
-    transition: 0.3s;
-}
-
-.form-switch-plano input:checked + .slider-plano {
-    background-color: #16a34a;
-}
-
-.form-switch-plano input:checked + .slider-plano::before {
-    transform: translateX(20px);
-}
-
-.form-switch-plano input:disabled + .slider-plano {
-    opacity: 0.5;
-    cursor: wait;
-}
-
-.form-switch-plano input:focus-visible + .slider-plano {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
 }

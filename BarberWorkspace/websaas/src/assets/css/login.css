@@ -1,3 +1,4 @@
+
 /* ============================================================
    LOGIN PAGE
 ============================================================ */
@@ -5,18 +6,13 @@
 .login-page {
     min-height: 100vh;
     width: 100%;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    background: #000;
-
+    background: var(--bm-bg-page);
     padding: 40px 20px;
-
     box-sizing: border-box;
 }
-
 
 /* ============================================================
    CONTAINER
@@ -25,12 +21,10 @@
 .login-container {
     width: 100%;
     max-width: 560px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
 }
-
 
 /* ============================================================
    BRAND
@@ -39,25 +33,19 @@
 .login-brand {
     display: flex;
     align-items: center;
-
     gap: 12px;
-
     margin-bottom: 38px;
 }
 
 .login-brand-icon {
     width: 46px;
     height: 46px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    background: #00b968;
-
+    background: var(--bm-accent);
     border-radius: 11px;
-
-    color: #000;
+    color: #101216;
 }
 
 .login-brand-icon .material-symbols-rounded {
@@ -68,18 +56,16 @@
 .login-brand-name {
     font-size: 26px;
     font-weight: 700;
-
     letter-spacing: -0.5px;
 }
 
 .brand-white {
-    color: #f1f1f1;
+    color: var(--bm-text-primary);
 }
 
 .brand-green {
-    color: #00c56a;
+    color: var(--bm-accent);
 }
-
 
 /* ============================================================
    CARD
@@ -87,21 +73,13 @@
 
 .login-card {
     width: 100%;
-
     box-sizing: border-box;
-
-    background: #141414;
-
-    border: 1px solid #303030;
-
+    background: var(--bm-bg-card);
+    border: 1px solid var(--bm-border);
     border-radius: 17px;
-
     padding: 30px 25px;
-
-    box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
-
 
 /* ============================================================
    HEADER
@@ -109,29 +87,22 @@
 
 .login-header {
     text-align: center;
-
     margin-bottom: 27px;
 }
 
 .login-header h1 {
     margin: 0 0 8px;
-
-    color: #f3f3f3;
-
+    color: var(--bm-text-primary);
     font-size: 30px;
     font-weight: 700;
-
     letter-spacing: -0.7px;
 }
 
 .login-header p {
     margin: 0;
-
-    color: #8f8f8f;
-
+    color: var(--bm-text-muted);
     font-size: 16px;
 }
-
 
 /* ============================================================
    FORM
@@ -147,15 +118,11 @@
 
 .form-group label {
     display: block;
-
     margin-bottom: 8px;
-
-    color: #eeeeee;
-
+    color: var(--bm-text-primary);
     font-size: 16px;
     font-weight: 600;
 }
-
 
 /* ============================================================
    INPUT
@@ -164,23 +131,14 @@
 .form-group input {
     width: 100%;
     height: 45px;
-
     box-sizing: border-box;
-
     padding: 0 15px;
-
-    background: #1a1a1a;
-
-    border: 1px solid #303030;
-
+    background: var(--bm-bg-input);
+    border: 1px solid var(--bm-border-input);
     border-radius: 9px;
-
     outline: none;
-
-    color: #eeeeee;
-
+    color: var(--bm-text-primary);
     font-size: 16px;
-
     transition:
         border-color 0.2s ease,
         box-shadow 0.2s ease,
@@ -188,18 +146,14 @@
 }
 
 .form-group input::placeholder {
-    color: #727b86;
+    color: var(--color-text-placeholder);
 }
 
 .form-group input:focus {
-    border-color: #00bd67;
-
-    background: #1b1b1b;
-
-    box-shadow:
-        0 0 0 3px rgba(0, 189, 103, 0.12);
+    border-color: var(--bm-accent);
+    background: var(--bm-bg-input);
+    box-shadow: 0 0 0 3px var(--bm-accent-soft);
 }
-
 
 /* ============================================================
    PASSWORD
@@ -215,39 +169,29 @@
 
 .password-toggle {
     position: absolute;
-
     right: 10px;
     top: 50%;
-
     transform: translateY(-50%);
-
     width: 34px;
     height: 34px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border: none;
     background: transparent;
-
-    color: #777;
-
+    color: var(--bm-text-muted);
     cursor: pointer;
-
     border-radius: 6px;
 }
 
 .password-toggle:hover {
-    color: #00c56a;
-
-    background: rgba(0, 197, 106, 0.08);
+    color: var(--bm-accent);
+    background: var(--bm-accent-soft);
 }
 
 .password-toggle .material-symbols-rounded {
     font-size: 21px;
 }
-
 
 /* ============================================================
    OPTIONS
@@ -255,13 +199,10 @@
 
 .login-options {
     display: flex;
-
     align-items: center;
     justify-content: space-between;
-
     margin: 2px 0 23px;
 }
-
 
 /* ============================================================
    REMEMBER ME
@@ -269,87 +210,69 @@
 
 .remember-me {
     display: flex;
-
     align-items: center;
-
     gap: 9px;
-
-    color: #eeeeee;
-
+    color: var(--bm-text-primary);
     font-size: 15px;
-
     cursor: pointer;
-
     user-select: none;
 }
 
 .remember-me input {
     position: absolute;
-
     opacity: 0;
-
     pointer-events: none;
 }
 
 .custom-checkbox {
     width: 19px;
     height: 19px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     box-sizing: border-box;
-
-    border: 1px solid #353535;
-
+    border: 1px solid var(--bm-border-input);
     border-radius: 5px;
-
-    background: #1a1a1a;
-
+    background: var(--bm-bg-input);
     transition: all 0.2s ease;
 }
 
 .custom-checkbox .material-symbols-rounded {
     display: none;
-
     font-size: 15px;
-
     font-weight: 700;
-
-    color: #000;
+    color: #101216;
 }
 
 .remember-me input:checked + .custom-checkbox {
-    background: #00bd67;
-
-    border-color: #00bd67;
+    background: var(--bm-accent);
+    border-color: var(--bm-accent);
 }
 
 .remember-me input:checked + .custom-checkbox .material-symbols-rounded {
     display: block;
 }
 
+.remember-me input:focus-visible + .custom-checkbox {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 3px;
+}
 
 /* ============================================================
    FORGOT PASSWORD
 ============================================================ */
 
 .forgot-password {
-    color: #00c56a;
-
+    color: var(--bm-accent);
     font-size: 15px;
-
     text-decoration: none;
-
     transition: color 0.2s ease;
 }
 
 .forgot-password:hover {
-    color: #00e27a;
+    color: var(--bm-accent-hover);
     text-decoration: underline;
 }
-
 
 /* ============================================================
    ERROR
@@ -357,20 +280,13 @@
 
 .login-error {
     margin-bottom: 15px;
-
     padding: 11px 13px;
-
     border: 1px solid rgba(255, 80, 80, 0.35);
-
     border-radius: 7px;
-
     background: rgba(255, 70, 70, 0.08);
-
     color: #ff7777;
-
     font-size: 14px;
 }
-
 
 /* ============================================================
    LOGIN BUTTON
@@ -379,26 +295,17 @@
 .login-button {
     width: 100%;
     height: 45px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     gap: 9px;
-
     border: none;
-
     border-radius: 9px;
-
-    background: #00b968;
-
-    color: #000;
-
+    background: var(--bm-accent);
+    color: #101216;
     font-size: 17px;
-    font-weight: 500;
-
+    font-weight: 600;
     cursor: pointer;
-
     transition:
         background 0.2s ease,
         transform 0.1s ease,
@@ -406,7 +313,7 @@
 }
 
 .login-button:hover {
-    background: #00ce74;
+    background: var(--bm-accent-hover);
 }
 
 .login-button:active {
@@ -418,7 +325,6 @@
     opacity: 0.7;
 }
 
-
 /* ============================================================
    SPINNER
 ============================================================ */
@@ -426,13 +332,9 @@
 .login-spinner {
     width: 16px;
     height: 16px;
-
-    border: 2px solid rgba(0, 0, 0, 0.25);
-
-    border-top-color: #000;
-
+    border: 2px solid rgba(16, 18, 22, 0.25);
+    border-top-color: #101216;
     border-radius: 50%;
-
     animation: login-spin 0.7s linear infinite;
 }
 
@@ -442,39 +344,29 @@
     }
 }
 
-
 /* ============================================================
    DIVIDER
 ============================================================ */
 
 .login-divider {
     display: flex;
-
     align-items: center;
-
     gap: 15px;
-
     margin: 25px 0;
 }
 
 .login-divider span {
     flex: 1;
-
     height: 1px;
-
-    background: #2e2e2e;
+    background: var(--bm-border);
 }
 
 .login-divider p {
     margin: 0;
-
-    color: #858585;
-
+    color: var(--bm-text-muted);
     font-size: 14px;
-
     white-space: nowrap;
 }
-
 
 /* ============================================================
    SOCIAL LOGIN
@@ -482,46 +374,32 @@
 
 .social-login {
     display: grid;
-
     grid-template-columns: 1fr 1fr;
-
     gap: 14px;
 }
 
 .social-button {
     height: 45px;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
     gap: 10px;
-
-    border: 1px solid #303030;
-
+    border: 1px solid var(--bm-border);
     border-radius: 9px;
-
-    background: #191919;
-
-    color: #eeeeee;
-
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font-size: 16px;
     font-weight: 600;
-
     cursor: pointer;
-
     transition:
         background 0.2s ease,
         border-color 0.2s ease;
 }
 
 .social-button:hover {
-    background: #202020;
-
-    border-color: #414141;
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
-
 
 /* ============================================================
    GOOGLE
@@ -529,13 +407,10 @@
 
 .google-icon {
     font-family: Arial, sans-serif;
-
     font-size: 19px;
     font-weight: 700;
-
     color: #4285f4;
 }
-
 
 /* ============================================================
    GITHUB
@@ -544,12 +419,10 @@
 .github-icon {
     width: 21px;
     height: 21px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    color: #eeeeee;
+    color: var(--bm-text-primary);
 }
 
 .github-icon svg {
@@ -557,47 +430,38 @@
     height: 19px;
 }
 
-
 /* ============================================================
    REGISTER
 ============================================================ */
 
 .login-register {
     display: flex;
-
     justify-content: center;
     align-items: center;
-
     gap: 5px;
-
     margin-top: 30px;
-
     font-size: 15px;
 }
 
 .login-register span {
-    color: #858585;
+    color: var(--bm-text-muted);
 }
 
 .login-register a {
-    color: #00c56a;
-
+    color: var(--bm-accent);
     text-decoration: none;
 }
 
 .login-register a:hover {
-    color: #00e27a;
-
+    color: var(--bm-accent-hover);
     text-decoration: underline;
 }
-
 
 /* ============================================================
    RESPONSIVE
 ============================================================ */
 
 @media (max-width: 600px) {
-
     .login-page {
         padding: 25px 15px;
     }
@@ -616,7 +480,6 @@
 
     .login-options {
         align-items: flex-start;
-
         gap: 15px;
     }
 
@@ -625,9 +488,7 @@
     }
 }
 
-
 @media (max-width: 400px) {
-
     .login-card {
         padding: 23px 16px;
     }

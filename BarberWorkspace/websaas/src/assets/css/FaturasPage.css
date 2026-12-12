@@ -1,7 +1,6 @@
-
 .faturas-page {
     width: 100%;
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
 
 .faturas-header {
@@ -18,27 +17,34 @@
 }
 
 .faturas-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.9rem;
 }
 
 .faturas-btn-voltar,
 .faturas-paginacao button {
     padding: 10px 18px;
-    border: 0;
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
     cursor: pointer;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.faturas-btn-voltar:hover,
+.faturas-paginacao button:not(:disabled):hover {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .faturas-tabela-container {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+    background: var(--bm-bg-card);
 }
 
 .faturas-tabela {
@@ -51,18 +57,18 @@
 .faturas-tabela td {
     padding: 15px;
     text-align: left;
-    border-bottom: 1px solid var(--color-border-hr);
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .faturas-tabela th {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.8rem;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .faturas-tabela td {
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
     font-size: 0.9rem;
     white-space: nowrap;
 }
@@ -72,13 +78,13 @@
 }
 
 .faturas-tabela tbody tr:hover {
-    background: var(--color-bg-secondary);
+    background: var(--bm-bg-hover);
 }
 
 .faturas-vazio {
     text-align: center !important;
     padding: 30px !important;
-    color: var(--color-text-placeholder) !important;
+    color: var(--bm-text-muted) !important;
 }
 
 .faturas-status {
@@ -87,6 +93,7 @@
     border-radius: 20px;
     font-size: 0.75rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .faturas-status.paga {
@@ -116,8 +123,8 @@
 }
 
 .faturas-status.default {
-    background: var(--color-bg-secondary);
-    color: var(--color-text-placeholder);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-muted);
 }
 
 .faturas-erro {
@@ -146,7 +153,7 @@
     align-items: center;
     gap: 15px;
     margin-top: 20px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.85rem;
 }
 
@@ -160,30 +167,10 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 768px) {
-    .faturas-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .faturas-paginacao {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-@media (max-width: 480px) {
-    .faturas-erro {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-
 .faturas-total-registros {
     display: inline-block;
     margin-top: 8px;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.82rem;
 }
 
@@ -201,23 +188,23 @@
 }
 
 .faturas-campo label {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.82rem;
     font-weight: 600;
 }
 
 .faturas-campo select {
     padding: 10px 12px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border-input);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font: inherit;
 }
 
 .faturas-campo select:focus {
     outline: none;
-    border-color: var(--color-text-placeholder);
+    border-color: var(--bm-accent);
 }
 
 .faturas-campo select:disabled {
@@ -225,14 +212,13 @@
     cursor: not-allowed;
 }
 
-
 .faturas-filtros-globais {
     display: flex;
     align-items: flex-end;
     flex-wrap: wrap;
     gap: 15px;
     padding: 15px;
-    border-bottom: 1px solid var(--color-border-hr);
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .faturas-filtros-globais .faturas-campo {
@@ -245,17 +231,17 @@
     width: 100%;
     box-sizing: border-box;
     padding: 10px 12px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border-input);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font: inherit;
 }
 
 .faturas-filtros-globais input:focus,
 .faturas-filtros-globais select:focus {
     outline: none;
-    border-color: var(--color-text-placeholder);
+    border-color: var(--bm-accent);
 }
 
 .faturas-filtros-acoes {
@@ -265,17 +251,35 @@
 
 .faturas-filtros-acoes button {
     padding: 10px 16px;
-    border: 1px solid var(--color-border-hr);
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.faturas-filtros-acoes button:hover:not(:disabled) {
+    border-color: var(--bm-accent);
+    background: var(--bm-bg-hover);
 }
 
 .faturas-filtros-acoes button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .faturas-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .faturas-paginacao {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 600px) {
@@ -290,5 +294,12 @@
 
     .faturas-filtros-acoes button {
         flex: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .faturas-erro {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }

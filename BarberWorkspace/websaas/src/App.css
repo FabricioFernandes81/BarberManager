@@ -7,17 +7,62 @@
   box-sizing: border-box;
   font-family: "Poppins", sans-serif;
 }
-:root {
 
-   --color-text-primary: #F1F5F9;
-  --color-text-placeholder: #A6B7D2;
-  --color-bg-primary: #111827;
-  --color-bg-secondary: #3D4859;
-  --color-bg-sidebar: #1f2937;
-  --color-border-hr: #3B475C;
-  --color-hover-secondary: #48566a;
-  --color-shadow: rgba(0, 0, 0, 0.3);
-  --content-padding-y: 1.5rem; /* Topo e Baixo */
-  --content-padding-x: 2rem;   /* Esquerda e Direita */
-  --content-padding: var(--content-padding-y) var(--content-padding-x); 
+/* ==========================================
+   BARBERMANAGER - DESIGN SYSTEM
+   Identidade Premium Dark / Bronze
+========================================== */
+
+:root {
+    /* Cores principais */
+    --bm-accent: #c5a46d;
+    --bm-accent-hover: #ad8b55;
+    --bm-accent-soft: rgba(197, 164, 109, 0.12);
+
+    /* Superfícies */
+    --bm-bg-page: #101216;
+    --bm-bg-sidebar: #17191e;
+    --bm-bg-card: #191b20;
+    --bm-bg-input: #22252b;
+    --bm-bg-hover: #252830;
+
+    /* Bordas */
+    --bm-border: #30343b;
+    --bm-border-input: #383d46;
+
+    /* Tipografia */
+    --bm-text-primary: #f1f1f1;
+    --bm-text-secondary: #a0a3aa;
+    --bm-text-muted: #858991;
+
+    /* Compatibilidade com estilos existentes */
+    --color-text-primary: var(--bm-text-primary);
+    --color-text-placeholder: #929292;
+
+    --color-bg-primary: var(--bm-bg-page);
+    --color-bg-secondary: var(--bm-bg-input);
+    --color-bg-sidebar: var(--bm-bg-sidebar);
+
+    --color-border-hr: var(--bm-border);
+    --color-hover-primary: var(--bm-accent);
+    --color-hover-secondary: var(--bm-bg-hover);
+
+    --color-shadow: rgba(0, 0, 0, 0.30);
+
+    /* Espaçamentos */
+    --content-padding-y: 1.5rem;
+    --content-padding-x: 2rem;
+    --content-padding: var(--content-padding-y) var(--content-padding-x);
+}
+
+/* Configuração global */
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background: var(--bm-bg-page);
+    color: var(--bm-text-primary);
 }

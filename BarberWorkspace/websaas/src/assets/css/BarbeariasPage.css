@@ -1,8 +1,16 @@
 
+/* ============================================================
+   BARBEARIAS PAGE
+   Projeto BarberManager
+   Identidade Premium Dark / Bronze
+   ============================================================ */
+
 .barbearias-page {
     width: 100%;
-    color: var(--color-text-primary);
+    color: var(--bm-text-primary);
 }
+
+/* Cabeçalho */
 
 .barbearias-header {
     display: flex;
@@ -18,7 +26,7 @@
 }
 
 .barbearias-header p {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.9rem;
 }
 
@@ -33,9 +41,11 @@
 }
 
 .barbearias-total span {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.8rem;
 }
+
+/* Pesquisa */
 
 .barbearias-search {
     display: flex;
@@ -47,20 +57,42 @@
     flex: 1;
     min-width: 0;
     padding: 12px 15px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border-input);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+}
+
+.barbearias-search input::placeholder {
+    color: var(--bm-text-muted);
+}
+
+.barbearias-search input:focus {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 1px;
 }
 
 .barbearias-search button,
 .barbearias-pagination button {
     padding: 10px 18px;
-    border: 0;
+
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
+
     cursor: pointer;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.barbearias-search button:hover:not(:disabled),
+.barbearias-pagination button:hover:not(:disabled) {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .barbearias-search button:disabled,
@@ -69,12 +101,16 @@
     cursor: not-allowed;
 }
 
+/* Tabela */
+
 .barbearias-table-container {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 10px;
-    background: var(--color-bg-sidebar);
+
+    background: var(--bm-bg-card);
 }
 
 .barbearias-table {
@@ -87,24 +123,39 @@
 .barbearias-table td {
     padding: 15px;
     text-align: left;
-    border-bottom: 1px solid var(--color-border-hr);
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .barbearias-table th {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
     font-size: 0.8rem;
     font-weight: 600;
 }
 
 .barbearias-table td {
+    color: var(--bm-text-primary);
     font-size: 0.9rem;
+}
+
+.barbearias-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.barbearias-table tbody tr:hover {
+    background: var(--bm-bg-hover);
+}
+
+.barbearias-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .table-message {
     text-align: center !important;
     padding: 30px !important;
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-secondary);
 }
+
+/* Status */
 
 .status-badge {
     display: inline-block;
@@ -130,25 +181,45 @@
 }
 
 .status-default {
-    background: var(--color-bg-secondary);
-    color: var(--color-text-placeholder);
+    background: var(--bm-bg-hover);
+    color: var(--bm-text-secondary);
 }
+
+/* Mensagens */
 
 .barbearias-error {
     padding: 12px 15px;
     margin-bottom: 15px;
+
+    border: 1px solid rgba(239, 68, 68, 0.35);
     border-radius: 8px;
-    background: rgba(239, 68, 68, 0.15);
+
+    background: rgba(239, 68, 68, 0.12);
     color: #f87171;
 }
+
+.barbearias-success {
+    padding: 12px 15px;
+    margin-bottom: 15px;
+
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 8px;
+
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+}
+
+/* Paginação */
 
 .barbearias-pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
+
     margin-top: 20px;
-    color: var(--color-text-placeholder);
+
+    color: var(--bm-text-secondary);
     font-size: 0.85rem;
 }
 
@@ -157,20 +228,7 @@
     gap: 8px;
 }
 
-@media (max-width: 600px) {
-    .barbearias-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .barbearias-total {
-        text-align: left;
-    }
-
-    .barbearias-search {
-        flex-direction: column;
-    }
-}
+/* Ações de acesso */
 
 .btn-suspender,
 .btn-habilitar {
@@ -180,6 +238,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 .btn-suspender {
@@ -187,9 +246,17 @@
     color: #f87171;
 }
 
+.btn-suspender:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.25);
+}
+
 .btn-habilitar {
     background: rgba(34, 197, 94, 0.15);
     color: #4ade80;
+}
+
+.btn-habilitar:hover:not(:disabled) {
+    background: rgba(34, 197, 94, 0.25);
 }
 
 .btn-suspender:disabled,
@@ -199,38 +266,39 @@
 }
 
 .acao-indisponivel {
-    color: var(--color-text-placeholder);
+    color: var(--bm-text-muted);
     font-size: 0.8rem;
 }
 
-.barbearias-success {
-    padding: 12px 15px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-    background: rgba(34, 197, 94, 0.15);
-    color: #4ade80;
-}
+/* Modal de acesso */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 1000;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     padding: 20px;
-    background: rgba(0, 0, 0, 0.65);
+
+    background: rgba(0, 0, 0, 0.75);
 }
 
 .modal-acesso {
     width: 100%;
     max-width: 480px;
+
     padding: 25px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border);
     border-radius: 12px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
 }
 
 .modal-acesso h2 {
@@ -241,7 +309,10 @@
 .modal-acesso p {
     margin-bottom: 15px;
     line-height: 1.5;
+    color: var(--bm-text-secondary);
 }
+
+/* Campo de motivo */
 
 .campo-motivo {
     display: flex;
@@ -259,12 +330,22 @@
     width: 100%;
     resize: vertical;
     padding: 12px;
-    border: 1px solid var(--color-border-hr);
+
+    border: 1px solid var(--bm-border-input);
     border-radius: 8px;
-    background: var(--color-bg-sidebar);
-    color: var(--color-text-primary);
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+
     font: inherit;
 }
+
+.campo-motivo textarea:focus {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 1px;
+}
+
+/* Ações do modal */
 
 .modal-acesso-acoes {
     display: flex;
@@ -276,20 +357,74 @@
 
 .modal-acesso-acoes button {
     padding: 10px 14px;
-    border: none;
+
+    border: 1px solid var(--bm-border);
     border-radius: 7px;
+
     cursor: pointer;
     font-weight: 600;
+
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.modal-acesso-acoes button:first-child {
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+.modal-acesso-acoes button:first-child:hover:not(:disabled) {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
 }
 
 .modal-acesso-acoes button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Ações da barbearia */
+
+.acoes-barbearia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-detalhes {
+    border: 1px solid var(--bm-accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+
+    background: var(--bm-accent-soft);
+    color: var(--bm-accent);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.btn-detalhes:hover {
+    background: rgba(197, 164, 109, 0.22);
+}
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
+
+@media (max-width: 600px) {
+    .barbearias-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .barbearias-total {
+        text-align: left;
+    }
+
+    .barbearias-search {
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 480px) {
@@ -300,21 +435,4 @@
     .modal-acesso-acoes button {
         width: 100%;
     }
-}
-.acoes-barbearia {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.btn-detalhes {
-    border: 1px solid var(--color-border-hr);
-    border-radius: 6px;
-    padding: 8px 12px;
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
 }
