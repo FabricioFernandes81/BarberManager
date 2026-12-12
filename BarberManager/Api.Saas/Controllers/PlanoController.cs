@@ -129,6 +129,47 @@ namespace Api.Saas.Controllers
             return Ok(resultado);
         }
 
+        [Authorize(Roles = "Administrador")]
+        [HttpPatch("{planoId:guid}/desativar")]
+        [ProducesResponseType(
+            typeof(DesativarPlanoDto),
+            StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<DesativarPlanoDto>> Desativar(
+            [FromRoute] Guid planoId,
+            CancellationToken cancellationToken)
+        {
+            var command = new DesativarPlanoCommand(planoId);
+
+            var resultado = await _dispacher.Command<
+                DesativarPlanoCommand,
+                DesativarPlanoDto>(
+                    command,
+                    cancellationToken);
+
+            return Ok(resultado);
+        }
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPatch("{planoId:guid}/reativar")]
+        [ProducesResponseType(typeof(ReativarPlanoDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<ReativarPlanoDto>> ReativarPlano(
+            Guid planoId,
+            CancellationToken cancellationToken)
+        {
+            var resultado = await _dispacher.Command<
+                ReativarPlanoCommand,
+                ReativarPlanoDto>(
+                    new ReativarPlanoCommand(planoId),
+                    cancellationToken);
+
+            return Ok(resultado);
+        }
 
     }
 }
