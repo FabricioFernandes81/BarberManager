@@ -373,15 +373,61 @@
 
 /* Switch de ativação */
 
+/* Coluna de ações */
+
+.planos-table th:last-child,
+.planos-table td.acoes-plano {
+    text-align: center;
+    width: 110px;
+}
+
+.planos-table td.acoes-plano {
+    vertical-align: middle;
+}
+
+.acoes-plano-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 30px;
+}
+
+.btn-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #3b82f6;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.btn-acao:hover {
+    color: #1d4ed8;
+}
+
+.btn-acao:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* Switch */
+
 .form-switch-plano {
     position: relative;
     display: inline-block;
+    flex-shrink: 0;
     width: 42px;
     height: 22px;
     margin: 0;
 }
 
 .form-switch-plano input {
+    position: absolute;
     opacity: 0;
     width: 0;
     height: 0;
@@ -391,7 +437,7 @@
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: #ccc;
+    background-color: #9ca3af;
     border-radius: 22px;
     transition: 0.3s;
 }
@@ -403,7 +449,7 @@
     width: 16px;
     left: 3px;
     bottom: 3px;
-    background-color: white;
+    background-color: #fff;
     border-radius: 50%;
     transition: 0.3s;
 }
@@ -414,6 +460,11 @@
 
 .form-switch-plano input:checked + .slider-plano::before {
     transform: translateX(20px);
+}
+
+.form-switch-plano input:disabled + .slider-plano {
+    opacity: 0.5;
+    cursor: wait;
 }
 
 .form-switch-plano input:focus-visible + .slider-plano {

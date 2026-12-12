@@ -66,10 +66,10 @@ export function PlanosPage() {
 const [alterandoStatus, setAlterandoStatus] = useState(null);
 
 const alternarStatusPlano = async (plano) => {
-    const planoId = plano.id;
+    if (alterandoStatus !== null) return;
 
-    const estaAtivo =
-        plano.ativo === true || plano.ativo === "Ativo";
+    const planoId = plano.id;
+    const estaAtivo = plano.ativo === "Ativo";
 
     try {
         setAlterandoStatus(planoId);
@@ -80,12 +80,15 @@ const alternarStatusPlano = async (plano) => {
             await PlanoService.reativar(planoId);
         }
 
-        // Atualiza a listagem após confirmação da API.
-        dispatch(ListarPlanos(/* manter os filtros atuais */));
+        dispatch(ListarPlanos());
 
     } catch (error) {
         console.error("Erro ao alterar status do plano:", error);
-        alert(error.message || "Não foi possível alterar o status do plano.");
+
+        alert(
+            error.message ||
+            "Não foi possível alterar o status do plano."
+        );
     } finally {
         setAlterandoStatus(null);
     }
@@ -420,13 +423,13 @@ const alternarStatusPlano = async (plano) => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="6" className="planos-table-message">
+                                <td colSpan="7" className="planos-table-message">
                                     Carregando planos...
                                 </td>
                             </tr>
                         ) : error ? (
                             <tr>
-                                <td colSpan="6" className="planos-table-message">
+                                <td colSpan="7" className="planos-table-message">
                                     Não foi possível carregar os planos.
                                 </td>
                             </tr>
@@ -468,28 +471,54 @@ const alternarStatusPlano = async (plano) => {
                                     </td>
 
                                     <td className="acoes-plano">
-    <button
-        type="button"
-        className="btn-acao btn-editar"
-        title="Editar plano"
-        aria-label={`Editar plano ${plano.nome}`}
-        onClick={() => abrirEdicao(plano.id)}
-    >
-        <i className="bi bi-pencil-square"></i>
-    </button>
+    <div className="acoes-plano-container">
+        <button
+            type="button"
+            className="btn-acao btn-editar"
+            title="Editar plano"
+            aria-label={`Editar plano ${plano.nome}`}
+            onClick={() => abrirEdicao(plano.id)}
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+        </button>
 
-    <label
-        className="form-switch-plano"
-        title={plano.ativo ? "Desativar plano" : "Ativar plano"}
-    >
-        <input
-            type="checkbox"
-            checked={plano.ativo === true || plano.ativo === "Ativo"}
-            onChange={() => alternarStatusPlano(plano)}
-        />
+        <label
+            className="form-switch-plano"
+            title={
+                plano.ativo === "Ativo"
+                    ? "Desativar plano"
+                    : "Ativar plano"
+            }
+        >
+            <input
+                type="checkbox"
+                checked={plano.ativo === "Ativo"}
+                disabled={alterandoStatus === plano.id}
+                onChange={() => alternarStatusPlano(plano)}
+                aria-label={
+                    plano.ativo === "Ativo"
+                        ? `Desativar plano ${plano.nome}`
+                        : `Ativar plano ${plano.nome}`
+                }
+            />
 
-        <span className="slider-plano"></span>
-    </label>
+            <span className="slider-plano"></span>
+        </label>
+    </div>
 </td>
                                 </tr>
                             ))
