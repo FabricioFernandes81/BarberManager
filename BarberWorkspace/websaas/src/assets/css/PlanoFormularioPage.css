@@ -328,3 +328,409 @@
         min-height: 46px;
     }
 }
+
+
+
+/* =========================================
+   TEMA DARK - FORMULÁRIO DE PLANOS
+========================================= */
+
+.plano-form-page {
+    color: #eeeeee;
+}
+
+/* Cards */
+
+.plano-form-card {
+    background: #141414;
+    border: 1px solid #303030;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.plano-form-section-header h2 {
+    color: #f3f3f3;
+}
+
+.plano-form-section-header p {
+    color: #929292;
+}
+
+/* Labels */
+
+.campo-plano label,
+.campo-trial label {
+    color: #eeeeee;
+}
+
+/* Campos */
+
+.campo-plano input {
+    background: #1a1a1a;
+    border: 1px solid #303030;
+    color: #eeeeee;
+    border-radius: 9px;
+}
+
+.campo-plano input::placeholder {
+    color: #858585;
+}
+
+.campo-plano input:focus {
+    background: #1b1b1b;
+    border-color: #eab308;
+    box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.12);
+}
+
+.campo-plano input:disabled {
+    background: #202020;
+    color: #777777;
+    border-color: #303030;
+}
+
+/* Trial */
+
+.campo-trial input {
+    accent-color: #eab308;
+}
+
+/* Módulos */
+
+.modulo-plano-item {
+    background: #1a1a1a;
+    border: 1px solid #303030;
+    border-radius: 9px;
+}
+
+.modulo-plano-item:hover {
+    background: #222222;
+    border-color: #555555;
+}
+
+.modulo-plano-item strong {
+    color: #eeeeee;
+}
+
+.modulo-plano-item small {
+    color: #929292;
+}
+
+.modulo-plano-item input {
+    accent-color: #eab308;
+}
+
+.plano-form-empty {
+    background: #1a1a1a;
+    color: #929292;
+}
+
+/* Botão voltar */
+
+.btn-voltar-planos {
+    color: #bdbdbd;
+}
+
+.btn-voltar-planos:hover {
+    color: #facc15;
+}
+
+/* Ações */
+
+.btn-cancelar-plano {
+    background: #1a1a1a;
+    border: 1px solid #383838;
+    color: #eeeeee;
+    border-radius: 9px;
+}
+
+.btn-cancelar-plano:hover {
+    background: #252525;
+}
+
+.btn-salvar-plano {
+    background: #facc15;
+    border: 1px solid #facc15;
+    color: #111111;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.btn-salvar-plano:hover {
+    background: #eab308;
+    border-color: #eab308;
+}
+
+/* Erros */
+
+.plano-form-error {
+    background: #241515;
+    border: 1px solid #713333;
+    color: #ff8585;
+    border-radius: 9px;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .plano-form-card {
+        background: #141414;
+    }
+}
+
+
+
+/* ==========================================
+   REFINAMENTO VISUAL - FORMULÁRIO DE PLANOS
+========================================== */
+
+.plano-form-page {
+    max-width: 1200px;
+    color: #f1f1f1;
+}
+
+/* Cards com separação visual mais evidente */
+
+.plano-form-page .plano-form-card {
+    background: #191b20;
+    border: 1px solid #30343b;
+    border-radius: 13px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Cabeçalhos */
+
+.plano-form-page .plano-form-section-header {
+    margin-bottom: 26px;
+}
+
+.plano-form-page .plano-form-section-header h2 {
+    color: #f5f5f5;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.3px;
+}
+
+.plano-form-page .plano-form-section-header p {
+    color: #a0a3aa;
+    font-size: 13px;
+}
+
+/* Labels */
+
+.plano-form-page .campo-plano label,
+.plano-form-page .campo-trial label {
+    color: #dedfe2;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Campos de entrada */
+
+.plano-form-page .campo-plano input {
+    min-height: 46px;
+    background: #22252b;
+    border: 1px solid #383d46;
+    border-radius: 8px;
+    color: #f5f5f5;
+    padding: 10px 14px;
+    color-scheme: dark;
+}
+
+.plano-form-page .campo-plano input:hover {
+    border-color: #505661;
+}
+
+.plano-form-page .campo-plano input:focus {
+    background: #252830;
+    border-color: #eab308;
+    box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.10);
+}
+
+.plano-form-page .campo-plano input:disabled {
+    background: #191b20;
+    color: #858991;
+    border-color: #30343b;
+}
+
+/* Checkbox Trial e módulos */
+
+.plano-form-page .campo-trial input,
+.plano-form-page .modulo-plano-item input {
+    accent-color: #eab308;
+}
+
+/* Cartões dos módulos */
+
+.plano-form-page .modulo-plano-item {
+    background: #22252b;
+    border: 1px solid #383d46;
+    border-radius: 9px;
+    padding: 16px;
+}
+
+.plano-form-page .modulo-plano-item:hover {
+    background: #292d35;
+    border-color: #77705a;
+}
+
+.plano-form-page .modulo-plano-item strong {
+    color: #f1f1f1;
+}
+
+.plano-form-page .modulo-plano-item small {
+    color: #a0a3aa;
+}
+
+/* Mensagens */
+
+.plano-form-page .plano-form-empty {
+    background: #22252b;
+    color: #a0a3aa;
+    border: 1px solid #383d46;
+}
+
+.plano-form-page .plano-form-error {
+    background: #291c1c;
+    border: 1px solid #713b3b;
+    color: #ffaaaa;
+}
+
+/* Botões */
+
+.plano-form-page .btn-voltar-planos {
+    color: #b5b7bd;
+}
+
+.plano-form-page .btn-voltar-planos:hover {
+    color: #facc15;
+}
+
+.plano-form-page .btn-cancelar-plano {
+    background: #252830;
+    border: 1px solid #424751;
+    color: #eeeeee;
+}
+
+.plano-form-page .btn-cancelar-plano:hover {
+    background: #30343d;
+}
+
+.plano-form-page .btn-salvar-plano {
+    background: #facc15;
+    border: 1px solid #facc15;
+    color: #171717;
+    font-weight: 700;
+}
+
+.plano-form-page .btn-salvar-plano:hover {
+    background: #eab308;
+}
+
+/* Carregamento */
+
+.plano-form-page .plano-form-loading {
+    color: #b5b7bd;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+    .plano-form-page .plano-form-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 576px) {
+    .plano-form-page .plano-form-card {
+        padding: 17px;
+    }
+}
+
+
+
+/* ==========================================
+   IDENTIDADE PREMIUM - BRONZE
+========================================== */
+
+:root {
+    --bm-accent: #c5a46d;
+    --bm-accent-hover: #ad8b55;
+    --bm-accent-soft: rgba(197, 164, 109, 0.12);
+}
+
+/* Formulário */
+
+.plano-form-page .campo-plano input:focus {
+    border-color: var(--bm-accent);
+    box-shadow: 0 0 0 3px rgba(197, 164, 109, 0.12);
+}
+
+.plano-form-page .campo-trial input,
+.plano-form-page .modulo-plano-item input {
+    accent-color: var(--bm-accent);
+}
+
+.plano-form-page .btn-voltar-planos:hover {
+    color: var(--bm-accent);
+}
+
+.plano-form-page .btn-salvar-plano {
+    background: var(--bm-accent);
+    border-color: var(--bm-accent);
+    color: #171717;
+}
+
+.plano-form-page .btn-salvar-plano:hover {
+    background: var(--bm-accent-hover);
+    border-color: var(--bm-accent-hover);
+}
+
+/* Menu lateral */
+
+.menu-list .menu-link:hover {
+    color: var(--bm-accent);
+}
+
+.menu-list .menu-link.active {
+    color: var(--bm-accent) !important;
+    background: var(--bm-accent-soft);
+    border-left: 3px solid var(--bm-accent);
+}
+
+.sub-menu-link:hover,
+.sub-menu-link.active-sub {
+    color: var(--bm-accent) !important;
+}
+
+.sub-menu-link.active-sub {
+    background: var(--bm-accent-soft);
+}
+
+/* Ícones do menu */
+
+.menu-link.active .material-symbols-rounded {
+    color: var(--bm-accent);
+}
+
+/* Scrollbar dos módulos */
+
+.modulos-plano-lista {
+    scrollbar-color: #555b65 #22252b;
+    scrollbar-width: thin;
+}
+
+.modulos-plano-lista::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modulos-plano-lista::-webkit-scrollbar-track {
+    background: #22252b;
+    border-radius: 8px;
+}
+
+.modulos-plano-lista::-webkit-scrollbar-thumb {
+    background: #555b65;
+    border-radius: 8px;
+}

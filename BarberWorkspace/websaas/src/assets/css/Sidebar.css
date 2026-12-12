@@ -7,26 +7,22 @@
   box-sizing: border-box;
   font-family: "Poppins", sans-serif;
 }
+
 :root {
-  /* Light theme colors */
-/*  --color-text-primary: #1F2936;
-  --color-text-placeholder: #798EAE;
-  --color-bg-primary: #f9fafb;
-  --color-bg-secondary: #ECECFD;
-  --color-bg-sidebar: #FFFFFF;
-  --color-border-hr: #E2E8F0;
-  --color-hover-primary: #695CFE;
-  --color-hover-secondary: #e2e2fb;
-  --color-shadow: rgba(0, 0, 0, 0.05);*/
-   --color-text-primary: #F1F5F9;
-  --color-text-placeholder: #A6B7D2;
-  --color-bg-primary: #111827;
-  --color-bg-secondary: #3D4859;
-  --color-bg-sidebar: #1f2937;
-  --color-border-hr: #3B475C;
-  --color-hover-secondary: #48566a;
-  --color-shadow: rgba(0, 0, 0, 0.3);
+    --color-text-primary: #eeeeee;
+    --color-text-placeholder: #929292;
+
+    --color-bg-primary: #0b0b0b;
+    --color-bg-secondary: #1a1a1a;
+    --color-bg-sidebar: #141414;
+
+    --color-border-hr: #303030;
+    --color-hover-primary: #eab308;
+    --color-hover-secondary: #252525;
+
+    --color-shadow: rgba(0, 0, 0, 0.35);
 }
+
 
 
 /**/
@@ -488,4 +484,286 @@ body:has(.pagelogin) .navbar {
     color: var(--color-hover-primary) !important;
     font-weight: 600;
     background: transparent;
+}
+
+
+
+/* =========================================
+   SIDEBAR - IDENTIDADE VISUAL DARK
+========================================= */
+
+.sidebar {
+    background: #141414;
+    border-right: 1px solid #303030;
+}
+
+.sidebar-content .search-form {
+    background: #1a1a1a;
+    border: 1px solid #303030;
+}
+
+.sidebar-content .search-form:focus-within {
+    background: #202020;
+    border-color: #eab308;
+}
+
+.search-form input {
+    color: #eeeeee;
+}
+
+.search-form input::placeholder {
+    color: #858585;
+}
+
+/* Links do menu */
+
+.menu-list .menu-link {
+    color: #d0d0d0;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.menu-list button.menu-link {
+    width: 100%;
+    text-align: left;
+}
+
+.menu-list .menu-link:hover {
+    color: #facc15;
+    background: #252525;
+}
+
+.menu-list .menu-link.active {
+    color: #facc15 !important;
+    background: rgba(234, 179, 8, 0.10);
+    border-left: 3px solid #eab308;
+}
+
+/* Submenu */
+
+.menu-list .sub-menu {
+    margin-top: 4px;
+}
+
+.sub-menu-link {
+    color: #a0a0a0;
+    border-radius: 7px;
+}
+
+.sub-menu-link:hover {
+    color: #facc15;
+    background: #202020;
+}
+
+.sub-menu-link.active-sub {
+    color: #facc15 !important;
+    background: rgba(234, 179, 8, 0.08);
+    font-weight: 600;
+}
+
+.active-sub::before {
+    background-color: #eab308;
+}
+
+/* Ícones */
+
+.menu-link .material-symbols-rounded {
+    color: inherit;
+}
+
+/* Rodapé */
+
+.sidebar .sidebar-footer {
+    border-top: 1px solid #303030;
+}
+
+.sidebar-footer .theme-toggle {
+    background: #1a1a1a;
+    border: 1px solid #303030;
+    color: #eeeeee;
+}
+
+.sidebar-footer .theme-toggle:hover {
+    background: #252525;
+}
+
+
+/* ==========================================
+   REFINAMENTO VISUAL - LAYOUT E SIDEBAR
+========================================== */
+
+/* Fundo principal */
+
+body {
+    background: #101216;
+}
+
+/* Menu lateral */
+
+.sidebar {
+    background: #17191e;
+    border-right: 1px solid #30343b;
+}
+
+/* Busca */
+
+.sidebar-content .search-form {
+    background: #22252b;
+    border: 1px solid #353a43;
+    border-radius: 9px;
+}
+
+.sidebar-content .search-form:focus-within {
+    border-color: #b58d17;
+    background: #252830;
+}
+
+/* Itens do menu */
+
+.menu-list .menu-link {
+    color: #d2d3d6;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.menu-list button.menu-link {
+    width: 100%;
+    text-align: left;
+}
+
+.menu-list .menu-link:hover {
+    color: #facc15;
+    background: #252830;
+}
+
+/* Menu ativo */
+
+.menu-list .menu-link.active {
+    color: #facc15 !important;
+    background: rgba(250, 204, 21, 0.09);
+    border-left: 3px solid #eab308;
+}
+
+/* Submenus */
+
+.sub-menu-link {
+    color: #a9abb1;
+}
+
+.sub-menu-link:hover {
+    color: #facc15;
+    background: #252830;
+}
+
+.sub-menu-link.active-sub {
+    color: #facc15 !important;
+    background: rgba(250, 204, 21, 0.07);
+}
+
+/* Barra superior */
+
+.navbar {
+    background: #17191e;
+    border-bottom: 1px solid #30343b;
+}
+
+/* Área de conteúdo */
+
+.admin-body {
+    background: #101216;
+}
+
+.main-content {
+    background: #101216;
+}
+
+/* ==========================================
+   IDENTIDADE PREMIUM - BRONZE
+========================================== */
+
+:root {
+    --bm-accent: #c5a46d;
+    --bm-accent-hover: #ad8b55;
+    --bm-accent-soft: rgba(197, 164, 109, 0.12);
+}
+
+/* Formulário */
+
+.plano-form-page .campo-plano input:focus {
+    border-color: var(--bm-accent);
+    box-shadow: 0 0 0 3px rgba(197, 164, 109, 0.12);
+}
+
+.plano-form-page .campo-trial input,
+.plano-form-page .modulo-plano-item input {
+    accent-color: var(--bm-accent);
+}
+
+.plano-form-page .btn-voltar-planos:hover {
+    color: var(--bm-accent);
+}
+
+.plano-form-page .btn-salvar-plano {
+    background: var(--bm-accent);
+    border-color: var(--bm-accent);
+    color: #171717;
+}
+
+.plano-form-page .btn-salvar-plano:hover {
+    background: var(--bm-accent-hover);
+    border-color: var(--bm-accent-hover);
+}
+
+/* Menu lateral */
+
+.menu-list .menu-link:hover {
+    color: var(--bm-accent);
+}
+
+.menu-list .menu-link.active {
+    color: var(--bm-accent) !important;
+    background: var(--bm-accent-soft);
+    border-left: 3px solid var(--bm-accent);
+}
+
+.sub-menu-link:hover,
+.sub-menu-link.active-sub {
+    color: var(--bm-accent) !important;
+}
+
+.sub-menu-link.active-sub {
+    background: var(--bm-accent-soft);
+}
+
+/* Ícones do menu */
+
+.menu-link.active .material-symbols-rounded {
+    color: var(--bm-accent);
+}
+
+/* Scrollbar dos módulos */
+
+.modulos-plano-lista {
+    scrollbar-color: #555b65 #22252b;
+    scrollbar-width: thin;
+}
+
+.modulos-plano-lista::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modulos-plano-lista::-webkit-scrollbar-track {
+    background: #22252b;
+    border-radius: 8px;
+}
+
+.modulos-plano-lista::-webkit-scrollbar-thumb {
+    background: #555b65;
+    border-radius: 8px;
 }

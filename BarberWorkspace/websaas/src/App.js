@@ -14,6 +14,9 @@ import { AssinaturasPage } from "./views/Assinaturas/AssinaturasPage";
 import { FaturasPage } from "./views/Faturas/FaturasPage";
 import { FaturaDetalhesPage } from "./views/Faturas/FaturaDetalhesPage";
 import { FaturasGlobaisPage } from "./views/Faturas/FaturasGlobaisPage";
+import { PlanoFormularioPage } from "./views/Planos/PlanoFormularioPage";
+
+
 
 function ProtectedRoute({
     isAuthenticated,
@@ -114,16 +117,40 @@ function AppRoutes({
                     }
                 />
                 <Route
-                    path="/planos"
-                    element={
-                        <ProtectedRoute
-                            isAuthenticated={isAuthenticated}
-                            sessionInitialized={sessionInitialized}
-                        >
-                            <PlanosPage />
-                        </ProtectedRoute>
-                    }
-                />
+    path="/planos"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <PlanosPage />
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/planos/novo"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <PlanoFormularioPage />
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/planos/:planoId/editar"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <PlanoFormularioPage />
+        </ProtectedRoute>
+    }
+/>
 
                 <Route
                     path="/assinaturas"
