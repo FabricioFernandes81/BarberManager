@@ -100,5 +100,35 @@ namespace Api.Saas.Controllers
             return Ok(resultado);
         }
 
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPut("{planoId:guid}")]
+        [ProducesResponseType(
+            typeof(AtualizarPlanoDto),
+            StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<AtualizarPlanoDto>> Atualizar(
+            [FromRoute] Guid planoId,
+            [FromBody] AtualizarPlanoCommand command,
+            CancellationToken cancellationToken)
+        {
+            var comando = command with
+            {
+                PlanoId = planoId
+            };
+
+            var resultado = await _dispacher.Command<
+                AtualizarPlanoCommand,
+                AtualizarPlanoDto>(
+                    comando,
+                    cancellationToken);
+
+            return Ok(resultado);
+        }
+
+
     }
 }

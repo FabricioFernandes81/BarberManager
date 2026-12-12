@@ -30,5 +30,18 @@ namespace Application.Interfaces.Empresas
         Task<PlanoDetalhesDto?> ObterDetalhesAsync(
     Guid planoId,
     CancellationToken cancellationToken = default);
+
+
+        Task<Plano?> ObterParaAtualizacaoAsync(
+    Guid planoId,
+    CancellationToken cancellationToken = default);
+
+        Task<bool> PossuiAssinaturasAsync(
+            Guid planoId,
+            CancellationToken cancellationToken = default);
+
+        Task<List<Modulo>> ObterModulosAtivosAsync(
+            List<Guid> moduloIds,
+            CancellationToken cancellationToken = default);
     }
 }

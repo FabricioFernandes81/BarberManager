@@ -137,5 +137,40 @@ namespace Infrastructure.Repositories
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
+
+        public async Task<Plano?> ObterParaAtualizacaoAsync(
+    Guid planoId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Planos
+                .Include(p => p.Modulos)
+                .FirstOrDefaultAsync(
+                    p => p.Id == planoId,
+                    cancellationToken);
+        }
+
+        public async Task<bool> PossuiAssinaturasAsync(
+            Guid planoId,
+            CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Assinaturas
+                .AnyAsync(
+                    a => a.PlanoId == planoId,
+                    cancellationToken);
+        }
+
+        public async Task<List<Modulo>> ObterModulosAtivosAsync(
+            List<Guid> moduloIds,
+            CancellationToken cancellationToken = default)
+        {
+            var ids = moduloIds.Distinct().ToList();
+
+            return await _dbContext.Set<Modulo>()
+                .Where(m =>
+                    ids.Contains(m.Id) &&
+                    m.Ativo == StatusGeral.Ativo)
+                .ToListAsync(cancellationToken);
+        }
+
     }
 }
