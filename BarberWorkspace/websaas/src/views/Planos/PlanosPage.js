@@ -1,5 +1,4 @@
-
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -7,6 +6,9 @@ import {
     AtualizarFiltroPlanos,
     LimparErroPlanos
 } from "../../action/action.Planos";
+
+import { PlanoService } from "../../services/PlanoService";
+import { ModuloService } from "../../services/ModuloService";
 
 import "../../assets/css/PlanosPage.css";
 
@@ -41,7 +43,8 @@ function classeStatus(status) {
 
 export function PlanosPage() {
     const dispatch = useDispatch();
-
+    const [modoEdicao, setModoEdicao] = useState(false);
+    const [planoEditandoId, setPlanoEditandoId] = useState(null);
     const {
         planos,
         loading,
@@ -54,6 +57,91 @@ export function PlanosPage() {
         dispatch(ListarPlanos());
     }, [dispatch]);
 
+    const [modalAberto, setModalAberto] = useState(false);
+    const [salvando, setSalvando] = useState(false);
+    const [carregandoModulos, setCarregandoModulos] = useState(false);
+    const [erroFormulario, setErroFormulario] = useState("");
+    const [modulos, setModulos] = useState([]);
+
+const [alterandoStatus, setAlterandoStatus] = useState(null);
+
+const alternarStatusPlano = async (plano) => {
+    const planoId = plano.id;
+
+    const estaAtivo =
+        plano.ativo === true || plano.ativo === "Ativo";
+
+    try {
+        setAlterandoStatus(planoId);
+
+        if (estaAtivo) {
+            await PlanoService.desativar(planoId);
+        } else {
+            await PlanoService.reativar(planoId);
+        }
+
+        // Atualiza a listagem após confirmação da API.
+        dispatch(ListarPlanos(/* manter os filtros atuais */));
+
+    } catch (error) {
+        console.error("Erro ao alterar status do plano:", error);
+        alert(error.message || "Não foi possível alterar o status do plano.");
+    } finally {
+        setAlterandoStatus(null);
+    }
+};
+
+    const formularioInicial = {
+        nome: "",
+        valorMensal: "",
+        valorAnual: "",
+        limiteProfissionais: 1,
+        limiteEmpresas: 1,
+        ehTrial: false,
+        duracaoTrialDias: 0,
+        modulosIds: []
+    };
+
+    const [formulario, setFormulario] = useState(formularioInicial);
+    async function abrirEdicao(planoId) {
+        setErroFormulario("");
+        setSalvando(false);
+        setCarregandoModulos(true);
+        setModoEdicao(true);
+        setPlanoEditandoId(planoId);
+
+        try {
+            const [detalhes, listaModulos] = await Promise.all([
+                PlanoService.obterDetalhes(planoId),
+                ModuloService.listarAtivos()
+            ]);
+
+            const modulosDisponiveis = Array.isArray(listaModulos)
+                ? listaModulos
+                : [];
+
+            setModulos(modulosDisponiveis);
+
+            setFormulario({
+                nome: detalhes.nome || "",
+                valorMensal: String(detalhes.valorMensal ?? 0),
+                valorAnual: String(detalhes.valorAnual ?? 0),
+                limiteProfissionais: detalhes.limiteProfissionais,
+                limiteEmpresas: detalhes.limiteEmpresas,
+                ehTrial: detalhes.ehTrial,
+                duracaoTrialDias: detalhes.duracaoTrialDias,
+                modulosIds: (detalhes.modulos || []).map(modulo => modulo.id)
+            });
+
+            setModalAberto(true);
+        } catch (error) {
+            setErroFormulario(
+                error.message || "Não foi possível carregar os dados do plano."
+            );
+        } finally {
+            setCarregandoModulos(false);
+        }
+    }
     function pesquisar(event) {
         event.preventDefault();
 
@@ -82,10 +170,175 @@ export function PlanosPage() {
         dispatch(LimparErroPlanos());
         dispatch(ListarPlanos());
     }
+    async function abrirFormulario() {
+        setErroFormulario("");
+        setFormulario(formularioInicial);
+        setModalAberto(true);
+        setCarregandoModulos(true);
 
+        try {
+            const resposta = await ModuloService.listarAtivos();
+
+            setModulos(Array.isArray(resposta) ? resposta : []);
+        } catch (error) {
+            setErroFormulario(
+                error.message || "Não foi possível carregar os módulos."
+            );
+        } finally {
+            setCarregandoModulos(false);
+        }
+    }
+
+    function fecharFormulario() {
+        if (salvando) return;
+
+        setModalAberto(false);
+        setErroFormulario("");
+        setFormulario(formularioInicial);
+        setModoEdicao(false);
+        setPlanoEditandoId(null);
+    }
+
+    function alterarCampo(event) {
+        const { name, value, type, checked } = event.target;
+
+        setFormulario(atual => ({
+            ...atual,
+            [name]: type === "checkbox" ? checked : value
+        }));
+    }
+
+    function alterarModulo(moduloId) {
+        setFormulario(atual => {
+            const selecionados = atual.modulosIds.includes(moduloId)
+                ? atual.modulosIds.filter(id => id !== moduloId)
+                : [...atual.modulosIds, moduloId];
+
+            return {
+                ...atual,
+                modulosIds: selecionados
+            };
+        });
+    }
+
+
+    
+    async function salvarPlano(event) {
+        event.preventDefault();
+
+        if (salvando) return;
+
+        const nome = formulario.nome.trim();
+        const valorMensal = Number(formulario.valorMensal || 0);
+        const valorAnual = Number(formulario.valorAnual || 0);
+        const limiteProfissionais = Number(formulario.limiteProfissionais);
+        const limiteEmpresas = Number(formulario.limiteEmpresas);
+        const duracaoTrialDias = formulario.ehTrial
+            ? Number(formulario.duracaoTrialDias)
+            : 0;
+
+        if (!nome) {
+            setErroFormulario("Informe o nome do plano.");
+            return;
+        }
+
+        if (
+            valorMensal < 0 ||
+            valorAnual < 0 ||
+            !Number.isFinite(valorMensal) ||
+            !Number.isFinite(valorAnual)
+        ) {
+            setErroFormulario("Os valores não podem ser negativos ou inválidos.");
+            return;
+        }
+
+        if (
+            !Number.isInteger(limiteProfissionais) ||
+            limiteProfissionais <= 0 ||
+            !Number.isInteger(limiteEmpresas) ||
+            limiteEmpresas <= 0
+        ) {
+            setErroFormulario("Os limites devem ser números inteiros maiores que zero.");
+            return;
+        }
+
+        if (formulario.ehTrial) {
+            if (valorMensal !== 0 || valorAnual !== 0) {
+                setErroFormulario("Planos Trial devem possuir valores iguais a zero.");
+                return;
+            }
+
+            if (!Number.isInteger(duracaoTrialDias) || duracaoTrialDias <= 0) {
+                setErroFormulario("Informe uma duração válida para o Trial.");
+                return;
+            }
+        } else {
+            if (valorMensal <= 0) {
+                setErroFormulario("O valor mensal deve ser maior que zero.");
+                return;
+            }
+
+            if (modoEdicao && valorAnual <= 0) {
+                setErroFormulario(
+                    "Na edição, planos comerciais devem possuir valor anual maior que zero."
+                );
+                return;
+            }
+        }
+
+        if (formulario.modulosIds.length === 0) {
+            setErroFormulario("Selecione pelo menos um módulo.");
+            return;
+        }
+
+        const dados = {
+            nome,
+            valorMensal,
+            valorAnual,
+            limiteProfissionais,
+            limiteEmpresas,
+            ehTrial: formulario.ehTrial,
+            duracaoTrialDias,
+            modulosIds: formulario.modulosIds
+        };
+
+        setSalvando(true);
+        setErroFormulario("");
+
+        try {
+            if (modoEdicao) {
+                await PlanoService.atualizar(planoEditandoId, {
+                    ...dados,
+                    moduloIds: dados.modulosIds
+                });
+            } else {
+                await PlanoService.criar(dados);
+            }
+
+            fecharFormulario();
+
+            dispatch(ListarPlanos({
+                pageNumber: 1
+            }));
+        } catch (error) {
+            setErroFormulario(
+                error.message || "Não foi possível cadastrar o plano."
+            );
+        } finally {
+            setSalvando(false);
+        }
+    }
     return (
         <section className="planos-page">
-
+            <div className="planos-header-acoes">
+                <button
+                    type="button"
+                    className="btn-novo-plano"
+                    onClick={abrirFormulario}
+                >
+                    + Novo plano
+                </button>
+            </div>
             <header className="planos-header">
                 <div>
                     <h1>Planos</h1>
@@ -160,6 +413,7 @@ export function PlanosPage() {
                             <th>Limite profissionais</th>
                             <th>Limite empresas</th>
                             <th>Status</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
 
@@ -212,6 +466,31 @@ export function PlanosPage() {
                                             {plano.ativo || "-"}
                                         </span>
                                     </td>
+
+                                    <td className="acoes-plano">
+    <button
+        type="button"
+        className="btn-acao btn-editar"
+        title="Editar plano"
+        aria-label={`Editar plano ${plano.nome}`}
+        onClick={() => abrirEdicao(plano.id)}
+    >
+        <i className="bi bi-pencil-square"></i>
+    </button>
+
+    <label
+        className="form-switch-plano"
+        title={plano.ativo ? "Desativar plano" : "Ativar plano"}
+    >
+        <input
+            type="checkbox"
+            checked={plano.ativo === true || plano.ativo === "Ativo"}
+            onChange={() => alternarStatusPlano(plano)}
+        />
+
+        <span className="slider-plano"></span>
+    </label>
+</td>
                                 </tr>
                             ))
                         )}
@@ -254,7 +533,199 @@ export function PlanosPage() {
                     </button>
                 </div>
             </footer>
+            {modalAberto && (
+                <div className="modal-overlay">
+                    <div
+                        className="modal-plano"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="modal-plano-titulo"
+                    >
+                        <h2 id="modal-plano-titulo">
+                            {modoEdicao ? "Editar plano" : "Novo plano"}
+                        </h2>
 
+                        <form onSubmit={salvarPlano}>
+                            <div className="campo-plano">
+                                <label htmlFor="nome">Nome do plano</label>
+                                <input
+                                    id="nome"
+                                    name="nome"
+                                    value={formulario.nome}
+                                    onChange={alterarCampo}
+                                    maxLength={150}
+                                    required
+                                />
+                            </div>
+
+                            <div className="campos-plano-grid">
+                                <div className="campo-plano">
+                                    <label htmlFor="valorMensal">Valor mensal</label>
+                                    <input
+                                        id="valorMensal"
+                                        name="valorMensal"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={formulario.valorMensal}
+                                        onChange={alterarCampo}
+                                        disabled={formulario.ehTrial}
+                                    />
+                                </div>
+
+                                <div className="campo-plano">
+                                    <label htmlFor="valorAnual">Valor anual</label>
+                                    <input
+                                        id="valorAnual"
+                                        name="valorAnual"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={formulario.valorAnual}
+                                        onChange={alterarCampo}
+                                        disabled={formulario.ehTrial}
+                                    />
+                                </div>
+
+                                <div className="campo-plano">
+                                    <label htmlFor="limiteProfissionais">
+                                        Limite de profissionais
+                                    </label>
+                                    <input
+                                        id="limiteProfissionais"
+                                        name="limiteProfissionais"
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={formulario.limiteProfissionais}
+                                        onChange={alterarCampo}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="campo-plano">
+                                    <label htmlFor="limiteEmpresas">
+                                        Limite de empresas
+                                    </label>
+                                    <input
+                                        id="limiteEmpresas"
+                                        name="limiteEmpresas"
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={formulario.limiteEmpresas}
+                                        onChange={alterarCampo}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="campo-plano campo-trial">
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        name="ehTrial"
+                                        checked={formulario.ehTrial}
+                                        onChange={event => {
+                                            const marcado = event.target.checked;
+
+                                            setFormulario(atual => ({
+                                                ...atual,
+                                                ehTrial: marcado,
+                                                valorMensal: marcado ? "0" : "",
+                                                valorAnual: marcado ? "0" : "",
+                                                duracaoTrialDias: marcado ? 7 : 0
+                                            }));
+                                        }}
+                                    />
+                                    Plano Trial
+                                </label>
+                            </div>
+
+                            {formulario.ehTrial && (
+                                <div className="campo-plano">
+                                    <label htmlFor="duracaoTrialDias">
+                                        Duração do Trial (dias)
+                                    </label>
+                                    <input
+                                        id="duracaoTrialDias"
+                                        name="duracaoTrialDias"
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={formulario.duracaoTrialDias}
+                                        onChange={alterarCampo}
+                                        required
+                                    />
+                                </div>
+                            )}
+
+                            <div className="campo-plano">
+                                <label>Módulos disponíveis</label>
+
+                                {carregandoModulos ? (
+                                    <p>Carregando módulos...</p>
+                                ) : modulos.length === 0 ? (
+                                    <p>Nenhum módulo ativo encontrado.</p>
+                                ) : (
+                                    <div className="modulos-plano-lista">
+                                        {modulos.map(modulo => (
+                                            <label
+                                                key={modulo.id}
+                                                className="modulo-plano-item"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formulario.modulosIds.includes(modulo.id)}
+                                                    onChange={() => alterarModulo(modulo.id)}
+                                                />
+
+                                                <span>
+                                                    <strong>{modulo.nome}</strong>
+                                                    {modulo.descricao && (
+                                                        <small>{modulo.descricao}</small>
+                                                    )}
+                                                </span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {erroFormulario && (
+                                <div className="planos-error">
+                                    {erroFormulario}
+                                </div>
+                            )}
+
+                            <div className="modal-plano-acoes">
+                                <button
+                                    type="button"
+                                    onClick={fecharFormulario}
+                                    disabled={salvando}
+                                >
+                                    Cancelar
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    disabled={
+                                        salvando ||
+                                        carregandoModulos ||
+                                        modulos.length === 0
+                                    }
+                                >
+                                    {salvando
+                                        ? "Salvando..."
+                                        : modoEdicao
+                                            ? "Salvar alterações"
+                                            : "Cadastrar plano"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </section>
     );
 }
