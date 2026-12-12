@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { PlanoService } from "../../services/PlanoService";
 import { ModuloService } from "../../services/ModuloService";
 
-import "./PlanoFormularioPage.css";
+import "../../assets/css/PlanoFormularioPage.css";
 
 const formularioInicial = {
     nome: "",
