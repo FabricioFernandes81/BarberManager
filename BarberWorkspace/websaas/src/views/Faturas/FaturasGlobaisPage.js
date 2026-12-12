@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { ListarFaturasGlobais } from "../../action/action.Faturas";
 
@@ -47,7 +47,22 @@ export const FaturasGlobaisPage = () => {
 
     const [searchTerm, setSearchTerm] = useState("");
     const [status, setStatus] = useState("");
+const [searchParams, setSearchParams] = useSearchParams();
 
+const statusUrl = searchParams.get("status") || "";
+
+const statusPermitidos = [
+    "Pendente",
+    "Paga",
+    "Vencida",
+    "Cancelada",
+    "EmProcessamento",
+    "FalhaPagamento"
+];
+
+const statusInicial = statusPermitidos.includes(statusUrl)
+    ? statusUrl
+    : "";
     const {
         faturasGlobais,
         loadingGlobais,
@@ -56,13 +71,15 @@ export const FaturasGlobaisPage = () => {
     } = useSelector((state) => state.Faturas);
 
     useEffect(() => {
-        dispatch(ListarFaturasGlobais({
-            pageNumber: 1,
-            pageSize: 10,
-            searchTerm: "",
-            status: ""
-        }));
-    }, [dispatch]);
+    setStatus(statusInicial);
+
+    dispatch(ListarFaturasGlobais({
+        pageNumber: 1,
+        pageSize: 10,
+        searchTerm: "",
+        status: statusInicial
+    }));
+}, [dispatch, statusInicial]);
 
     const pesquisar = (e) => {
         e.preventDefault();
@@ -74,16 +91,17 @@ export const FaturasGlobaisPage = () => {
         }));
     };
 
-    const limparFiltros = () => {
-        setSearchTerm("");
-        setStatus("");
+   const limparFiltros = () => {
+    setSearchTerm("");
+    setStatus("");
+    setSearchParams({});
 
-        dispatch(ListarFaturasGlobais({
-            pageNumber: 1,
-            searchTerm: "",
-            status: ""
-        }));
-    };
+    dispatch(ListarFaturasGlobais({
+        pageNumber: 1,
+        searchTerm: "",
+        status: ""
+    }));
+};
 
     const alterarPagina = (pagina) => {
         if (

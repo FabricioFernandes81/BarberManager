@@ -1,7 +1,7 @@
 
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 
 import {
@@ -51,6 +51,23 @@ const obterClasseStatus = (status) => {
 export const AssinaturasPage = () => {
     const dispatch = useDispatch();
 
+    const [searchParams, setSearchParams] = useSearchParams();
+
+const statusUrl = searchParams.get("status") || "";
+
+const statusPermitidos = [
+    "Pendente",
+    "Ativa",
+    "Suspensa",
+    "Cancelada",
+    "Expirada",
+    "Inadimplente"
+];
+
+const statusInicial = statusPermitidos.includes(statusUrl)
+    ? statusUrl
+    : "";
+
     const {
         assinaturas,
         loading,
@@ -59,9 +76,17 @@ export const AssinaturasPage = () => {
         paginacao
     } = useSelector((state) => state.Assinaturas);
 
-    useEffect(() => {
-        dispatch(ListarAssinaturas({ pageNumber: 1 }));
-    }, [dispatch]);
+
+   useEffect(() => {
+    dispatch(
+        AtualizarFiltroAssinaturas("status", statusInicial)
+    );
+
+    dispatch(ListarAssinaturas({
+        pageNumber: 1,
+        status: statusInicial
+    }));
+}, [dispatch, statusInicial]);
 
     const atualizarFiltro = (campo, valor) => {
         dispatch(AtualizarFiltroAssinaturas(campo, valor));
@@ -71,10 +96,17 @@ export const AssinaturasPage = () => {
         dispatch(ListarAssinaturas({ pageNumber: 1 }));
     };
 
-    const limparFiltros = () => {
+   const limparFiltros = () => {
     dispatch(AtualizarFiltroAssinaturas("searchTerm", ""));
     dispatch(AtualizarFiltroAssinaturas("status", ""));
-    dispatch(ListarAssinaturas({ pageNumber: 1 }));
+
+    setSearchParams({});
+
+    dispatch(ListarAssinaturas({
+        pageNumber: 1,
+        searchTerm: "",
+        status: ""
+    }));
 };
 
 const alterarQuantidadePorPagina = (quantidade) => {

@@ -44,7 +44,13 @@ export const menuConfig = [
                 label: "Assinaturas",
                 path: "/assinaturas",
                 enabled: true
-            }
+            },
+            {
+    id: "faturas",
+    label: "Faturas",
+    path: "/faturas",
+    enabled: true
+        }
         ]
     },
     {

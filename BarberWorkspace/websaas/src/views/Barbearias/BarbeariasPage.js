@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
     ListarBarbearias,
     AtualizarFiltroBarbearias,
@@ -13,6 +13,20 @@ import "../../assets/css/BarbeariasPage.css";
 
 export function BarbeariasPage() {
     const dispatch = useDispatch();
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const statusUrl = searchParams.get("status") || "";
+
+    const statusPermitidos = [
+        "Ativo",
+        "Suspenso",
+        "Inativo"
+    ];
+
+    const statusInicial = statusPermitidos.includes(statusUrl)
+        ? statusUrl
+        : "";
+
 
     const {
         barbearias,
@@ -25,10 +39,18 @@ export function BarbeariasPage() {
 
     const [empresaSelecionada, setEmpresaSelecionada] = useState(null);
     const [motivo, setMotivo] = useState("");
-const navigate = useNavigate();
+    const navigate = useNavigate();
+
     useEffect(() => {
-        dispatch(ListarBarbearias());
-    }, [dispatch]);
+        dispatch(
+            AtualizarFiltroBarbearias("status", statusInicial)
+        );
+
+        dispatch(ListarBarbearias({
+            pageNumber: 1,
+            status: statusInicial
+        }));
+    }, [dispatch, statusInicial]);
 
     function pesquisar(event) {
         event.preventDefault();
@@ -197,7 +219,25 @@ const navigate = useNavigate();
                     }
                     placeholder="Pesquisar por nome ou CNPJ..."
                 />
+                <select
+                    value={filtros.status}
+                    onChange={event => {
+                        const status = event.target.value;
 
+                        dispatch(
+                            AtualizarFiltroBarbearias("status", status)
+                        );
+
+                        setSearchParams(
+                            status ? { status } : {}
+                        );
+                    }}
+                >
+                    <option value="">Todos os status</option>
+                    <option value="Ativo">Ativo</option>
+                    <option value="Suspenso">Suspenso</option>
+                    <option value="Inativo">Inativo</option>
+                </select>
                 <button type="submit" disabled={loading}>
                     Pesquisar
                 </button>
@@ -258,20 +298,20 @@ const navigate = useNavigate();
                                         </span>
                                     </td>
                                     <td>
-    <div className="acoes-barbearia">
-        <button
-            type="button"
-            className="btn-detalhes"
-            onClick={() =>
-                navigate(`/barbearias/${empresa.id}`)
-            }
-        >
-            Detalhes
-        </button>
+                                        <div className="acoes-barbearia">
+                                            <button
+                                                type="button"
+                                                className="btn-detalhes"
+                                                onClick={() =>
+                                                    navigate(`/barbearias/${empresa.id}`)
+                                                }
+                                            >
+                                                Detalhes
+                                            </button>
 
-        {renderizarAcao(empresa)}
-    </div>
-</td>
+                                            {renderizarAcao(empresa)}
+                                        </div>
+                                    </td>
                                 </tr>
                             ))
                         )}
