@@ -171,6 +171,18 @@ namespace Infrastructure.Repositories
                     m.Ativo == StatusGeral.Ativo)
                 .ToListAsync(cancellationToken);
         }
-
+        public async Task<Plano?> ObterParaAtualizacaoComBloqueioAsync(
+    Guid planoId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Planos
+                .FromSqlInterpolated($@"
+            SELECT *
+            FROM [Saas].[Planos] WITH (UPDLOCK, HOLDLOCK)
+            WHERE [Id] = {planoId}")
+                .AsTracking()
+                .Include(p => p.Modulos)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
     }
 }

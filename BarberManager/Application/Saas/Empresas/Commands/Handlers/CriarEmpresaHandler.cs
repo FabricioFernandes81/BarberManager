@@ -25,13 +25,14 @@ namespace Application.Saas.Empresas.Commands.Handlers
         private readonly IRepositorioUsuarioEmpresa _repositorioUsuarioEmpresa;
         private readonly ILogger<CriarEmpresaHandler> _logger;
 
-
-        public CriarEmpresaHandler(UserManager<Usuario> userManager, IRepositorioEmpresa repositorioEmpresa, IRepositorioUsuarioEmpresa repositorioUsuarioEmpresa, ILogger<CriarEmpresaHandler> logger)
+        private readonly IRepositórioPlano _repositorioPlano;
+        public CriarEmpresaHandler(UserManager<Usuario> userManager, IRepositorioEmpresa repositorioEmpresa, IRepositorioUsuarioEmpresa repositorioUsuarioEmpresa, ILogger<CriarEmpresaHandler> logger, IRepositórioPlano repositorioPlano)
         {
             _userManager = userManager;
             _repositorioEmpresa = repositorioEmpresa;
             _repositorioUsuarioEmpresa = repositorioUsuarioEmpresa;
             _logger = logger;
+            _repositorioPlano = repositorioPlano;
         }
 
         public async Task<CriarEmpresaResultadoDto> Handle(
@@ -144,6 +145,78 @@ namespace Application.Saas.Empresas.Commands.Handlers
                 {
                     await ExcluirUsuarioComSegurancaAsync(usuario);
                     usuarioCriado = false;
+
+                    // Segunda verificação: adquirir o bloqueio e validar
+                    // definitivamente a disponibilidade do plano.
+                    var planoBloqueado =
+                        await _repositorioPlano.ObterParaAtualizacaoComBloqueioAsync(
+                            command.PlanoId,
+                            cancellationToken);
+
+                    if (planoBloqueado is null ||
+                        planoBloqueado.Ativo != StatusGeral.Ativo)
+                    {
+                        await ExcluirUsuarioComSegurancaAsync(usuario);
+                        usuarioCriado = false;
+
+                        return Falha(
+                            "PlanoIndisponivel",
+                            "O plano selecionado não está mais disponível.");
+                    }
+
+                    // Revalidar as regras comerciais com os dados atuais
+                    // protegidos pelo bloqueio SQL.
+                    var ehTriala = planoBloqueado.EhTrial;
+
+                    if (ehTriala)
+                    {
+                        if (planoBloqueado.ValorMensal != 0m ||
+                            planoBloqueado.ValorAnual != 0m ||
+                            planoBloqueado.DuracaoTrialDias <= 0)
+                        {
+                            await ExcluirUsuarioComSegurancaAsync(usuario);
+                            usuarioCriado = false;
+
+                            return Falha(
+                                "ConfiguracaoPlanoInvalida",
+                                "O plano Trial está com uma configuração inválida.");
+                        }
+                    }
+                    else
+                    {
+                        if (planoBloqueado.DuracaoTrialDias != 0)
+                        {
+                            await ExcluirUsuarioComSegurancaAsync(usuario);
+                            usuarioCriado = false;
+
+                            return Falha(
+                                "ConfiguracaoPlanoInvalida",
+                                "Planos comerciais não devem possuir duração de Trial.");
+                        }
+
+                        var valorPeriodicidade =
+                            command.PeriodicidadeCobranca switch
+                            {
+                                PeriodicidadeCobranca.Mensal =>
+                                    planoBloqueado.ValorMensal,
+
+                                PeriodicidadeCobranca.Anual =>
+                                    planoBloqueado.ValorAnual,
+
+                                _ => 0m
+                            };
+
+                        if (valorPeriodicidade <= 0m)
+                        {
+                            await ExcluirUsuarioComSegurancaAsync(usuario);
+                            usuarioCriado = false;
+
+                            return Falha(
+                                "PlanoIndisponivel",
+                                "O plano não possui um valor válido para a periodicidade selecionada.");
+                        }
+                    }
+
 
                     _logger.LogError(
                         "Não foi possível atribuir a role {Role} ao usuário {UsuarioId}.",

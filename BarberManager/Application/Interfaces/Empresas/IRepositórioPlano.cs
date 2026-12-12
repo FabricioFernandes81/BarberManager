@@ -43,5 +43,9 @@ namespace Application.Interfaces.Empresas
         Task<List<Modulo>> ObterModulosAtivosAsync(
             List<Guid> moduloIds,
             CancellationToken cancellationToken = default);
+
+        Task<Plano?> ObterParaAtualizacaoComBloqueioAsync(
+    Guid planoId,
+    CancellationToken cancellationToken = default);
     }
 }

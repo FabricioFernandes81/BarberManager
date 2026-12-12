@@ -28,9 +28,9 @@ namespace Application.Saas.Planos.Commands.Handlers
                     new[] { "O identificador do plano é inválido." });
             }
 
-            var plano = await _repositorioPlano.ObterParaAtualizacaoAsync(
-                command.PlanoId,
-                cancellationToken);
+            var plano = await _repositorioPlano.ObterParaAtualizacaoComBloqueioAsync(
+    command.PlanoId,
+    cancellationToken);
 
             if (plano is null)
             {

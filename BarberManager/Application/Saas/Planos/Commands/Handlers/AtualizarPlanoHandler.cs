@@ -25,9 +25,9 @@ namespace Application.Saas.Planos.Commands.Handlers
             ValidarDados(command);
 
             // 1. Buscar plano rastreado pelo EF Core.
-            var plano = await _repositorioPlano.ObterParaAtualizacaoAsync(
-                command.PlanoId,
-                cancellationToken);
+            var plano = await _repositorioPlano.ObterParaAtualizacaoComBloqueioAsync(
+     command.PlanoId,
+     cancellationToken);
 
             if (plano is null)
             {
