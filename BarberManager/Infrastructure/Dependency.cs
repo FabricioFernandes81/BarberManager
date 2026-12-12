@@ -206,6 +206,8 @@ namespace Infrastructure
             services.AddScoped<
     IDisponibilidadeAgendaService,
     DisponibilidadeAgendaService>();
+            services.AddScoped<IRepositorioModulo, RepositorioModulo>();
+
 
             services.Configure<EvolutionOptions>(
     configuration.GetSection(EvolutionOptions.SectionName));
