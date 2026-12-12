@@ -1,4 +1,5 @@
 ﻿using Application.Saas.Planos.DTOs;
+using Domain.Entities.Saas;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,21 @@ namespace Application.Interfaces.Empresas
             int pageNumber, int pageSize, string? searchTerm, string? sortBy, string? Status,
                                             CancellationToken cancellationToken = default);
 
+        Task<bool> ExisteNomeAsync(
+    string nome,
+    CancellationToken cancellationToken = default);
 
+        Task<List<Modulo>> ObterModulosAtivosAsync(
+            IReadOnlyCollection<Guid> modulosIds,
+            CancellationToken cancellationToken = default);
+
+        Task AdicionarAsync(
+            Plano plano,
+            CancellationToken cancellationToken = default);
+
+
+        Task<PlanoDetalhesDto?> ObterDetalhesAsync(
+    Guid planoId,
+    CancellationToken cancellationToken = default);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Application.Interfaces.Empresas;
 using Application.Saas.Planos.DTOs;
 using Domain.Entities.Common.Enuns;
+using Domain.Entities.Saas;
 using Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -66,5 +67,75 @@ namespace Infrastructure.Repositories
 
             return (items, total);
         }
+
+
+        public async Task<bool> ExisteNomeAsync(
+            string nome,
+            CancellationToken cancellationToken = default)
+        {
+            var nomeNormalizado = nome.Trim().ToUpper();
+
+            return await _dbContext.Planos
+                .AsNoTracking()
+                .AnyAsync(
+                    p => p.Nome.ToUpper() == nomeNormalizado,
+                    cancellationToken);
+        }
+
+        public async Task<List<Modulo>> ObterModulosAtivosAsync(
+            IReadOnlyCollection<Guid> modulosIds,
+            CancellationToken cancellationToken = default)
+        {
+            var ids = modulosIds.Distinct().ToList();
+
+            return await _dbContext.Set<Modulo>()
+                .Where(m =>
+                    ids.Contains(m.Id) &&
+                    m.Ativo == StatusGeral.Ativo)
+                .ToListAsync(cancellationToken);
+        }
+
+        public Task AdicionarAsync(
+            Plano plano,
+            CancellationToken cancellationToken = default)
+        {
+            _dbContext.Planos.Add(plano);
+
+            return Task.CompletedTask;
+        }
+
+        public async Task<PlanoDetalhesDto?> ObterDetalhesAsync(
+            Guid planoId,
+            CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Planos
+                .AsNoTracking()
+                .Where(p => p.Id == planoId)
+                .Select(p => new PlanoDetalhesDto
+                {
+                    Id = p.Id,
+                    Nome = p.Nome,
+                    ValorMensal = p.ValorMensal,
+                    ValorAnual = p.ValorAnual,
+                    LimiteProfissionais = p.LimiteProfissionais,
+                    LimiteEmpresas = p.LimiteEmpresas,
+                    Ativo = p.Ativo.ToString(),
+                    EhTrial = p.EhTrial,
+                    DuracaoTrialDias = p.DuracaoTrialDias,
+
+                    Modulos = p.Modulos
+                        .OrderBy(pm => pm.Modulo.Nome)
+                        .Select(pm => new ModuloPlanoDto
+                        {
+                            Id = pm.Modulo.Id,
+                            Nome = pm.Modulo.Nome,
+                            Codigo = pm.Modulo.Codigo,
+                            Descricao = pm.Modulo.Descricao
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
     }
 }

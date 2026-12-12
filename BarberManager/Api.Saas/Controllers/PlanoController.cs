@@ -1,6 +1,7 @@
 ﻿
 using Application.Common.Pagination;
 using Application.Dispatcher;
+using Application.Saas.Planos.Commands;
 using Application.Saas.Planos.DTOs;
 using Application.Saas.Planos.Queries;
 using Microsoft.AspNetCore.Authorization;
@@ -56,6 +57,47 @@ namespace Api.Saas.Controllers
            
 
             return Ok(planos);
+        }
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPost]
+        [ProducesResponseType(typeof(CriarPlanoDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult> CriarPlano(
+            [FromBody] CriarPlanoCommand command,
+            CancellationToken cancellationToken)
+        {
+            var resultado = await _dispacher.Command<CriarPlanoCommand, CriarPlanoDto>(
+                command,
+                cancellationToken);
+
+            return CreatedAtAction(
+                nameof(ListarPlanos),
+                new { },
+                resultado);
+        }
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet("{planoId:guid}")]
+        [ProducesResponseType(
+            typeof(PlanoDetalhesDto),
+            StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<PlanoDetalhesDto>> ObterDetalhes(
+            Guid planoId,
+            CancellationToken cancellationToken)
+        {
+            var resultado = await _dispacher.Query<
+                ObterPlanoDetalhesQuery,
+                PlanoDetalhesDto?>(
+                    new ObterPlanoDetalhesQuery(planoId),
+                    cancellationToken);
+
+            if (resultado is null)
+                return NotFound("Plano não encontrado.");
+
+            return Ok(resultado);
         }
 
     }

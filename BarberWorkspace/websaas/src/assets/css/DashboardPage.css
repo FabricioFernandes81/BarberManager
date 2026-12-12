@@ -493,6 +493,9 @@
 }
 /* Alertas financeiros */
 
+
+/* Alertas do Dashboard */
+
 .dashboard-alertas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -527,13 +530,29 @@
     width: 46px;
     height: 46px;
     border-radius: 10px;
-    background: rgba(239, 68, 68, 0.12);
-    color: #f87171;
 }
 
 .dashboard-alerta-icone .material-symbols-rounded {
     font-size: 25px;
 }
+
+/* Alertas financeiros */
+
+.dashboard-alerta-vencidas .dashboard-alerta-icone,
+.dashboard-alerta-falhas .dashboard-alerta-icone {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+/* Alertas operacionais */
+
+.dashboard-alerta-inadimplentes .dashboard-alerta-icone,
+.dashboard-alerta-suspensas .dashboard-alerta-icone {
+    background: rgba(213, 138, 66, 0.12);
+    color: #d58a42;
+}
+
+/* Conteúdo dos alertas */
 
 .dashboard-alerta-conteudo {
     display: flex;
@@ -563,6 +582,8 @@
     color: var(--color-text-placeholder);
     font-size: 21px;
 }
+
+/* Responsividade */
 
 @media (max-width: 768px) {
     .dashboard-alertas {

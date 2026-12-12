@@ -88,6 +88,17 @@ namespace Infrastructure.Repositories
                     x => x.Ativa == StatusAssinaturaCliente.Cancelada,
                     cancellationToken);
 
+            resultado.AssinaturasSuspensas =
+    await assinaturas.CountAsync(
+        x => x.Ativa == StatusAssinaturaCliente.Suspensa,
+        cancellationToken);
+
+            resultado.AssinaturasExpiradas =
+                await assinaturas.CountAsync(
+                    x => x.Ativa == StatusAssinaturaCliente.Expirada,
+                    cancellationToken);
+
+
             // Faturas
             resultado.FaturasPendentes =
                 await faturas.CountAsync(

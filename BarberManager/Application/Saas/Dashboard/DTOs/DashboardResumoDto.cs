@@ -13,8 +13,10 @@ namespace Application.Saas.Dashboard.DTOs
         public int TotalAssinaturas { get; set; }
         public int AssinaturasAtivas { get; set; }
         public int AssinaturasPendentes { get; set; }
+        public int AssinaturasSuspensas { get; set; }
         public int AssinaturasInadimplentes { get; set; }
         public int AssinaturasCanceladas { get; set; }
+        public int AssinaturasExpiradas { get; set; }
 
         // Faturas
         public int FaturasPendentes { get; set; }

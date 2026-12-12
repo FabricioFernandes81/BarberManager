@@ -105,9 +105,9 @@ export const Home = () => {
             descricao: resumo
                 ? `${resumo.totalAssinaturas ?? 0} assinaturas no total`
                 : "Assinaturas da plataforma",
-            detalhe: resumo
-                ? `${resumo.assinaturasPendentes ?? 0} pendentes • ${resumo.assinaturasInadimplentes ?? 0} inadimplentes • ${resumo.assinaturasCanceladas ?? 0} canceladas`
-                : null
+           detalhe: resumo
+    ? `${resumo.assinaturasPendentes ?? 0} pendentes • ${resumo.assinaturasSuspensas ?? 0} suspensas • ${resumo.assinaturasInadimplentes ?? 0} inadimplentes • ${resumo.assinaturasCanceladas ?? 0} canceladas • ${resumo.assinaturasExpiradas ?? 0} expiradas`
+    : null
         },
         {
             titulo: "Faturas pendentes",
@@ -404,19 +404,26 @@ export const Home = () => {
                         </div>
                     </div>
 
+
                     <button
                         type="button"
                         className="dashboard-btn-atualizar"
-                        onClick={() => dispatch(ObterResumoDashboard())}
-                        disabled={loading}
-                        title="Atualizar indicadores"
+                        onClick={() => {
+                            dispatch(ObterResumoDashboard());
+                            dispatch(ObterHistoricoDashboard(periodoHistorico));
+                        }}
+                        disabled={loading || loadingHistorico}
+                        title="Atualizar indicadores e histórico"
                     >
                         <span className="material-symbols-rounded">
                             refresh
                         </span>
 
-                        {loading ? "Atualizando..." : "Atualizar"}
+                        {loading || loadingHistorico
+                            ? "Atualizando..."
+                            : "Atualizar"}
                     </button>
+
                 </div>
 
             </header>
@@ -476,154 +483,188 @@ export const Home = () => {
                     ))}
                 </div>
             </section>
-                    <section className="dashboard-section">
-    <div className="dashboard-section-header">
-        <div>
-            <h2>Alertas financeiros</h2>
-            <p>
-                Cobranças que precisam de acompanhamento.
-            </p>
-        </div>
-    </div>
+            <section className="dashboard-section">
+                <div className="dashboard-section-header">
+                    <div>
+                        <h2>Alertas financeiros</h2>
+                        <p>
+                            Cobranças que precisam de acompanhamento.
+                        </p>
+                    </div>
+                </div>
 
-    <div className="dashboard-alertas">
-        <button
-            type="button"
-            className="dashboard-alerta dashboard-alerta-vencidas"
-            onClick={() => navigate("/faturas?status=Vencida")}
-        >
-            <div className="dashboard-alerta-icone">
-                <span className="material-symbols-rounded">
-                    event_busy
+                <div className="dashboard-alertas">
+                    <button
+                        type="button"
+                        className="dashboard-alerta dashboard-alerta-vencidas"
+                        onClick={() => navigate("/faturas?status=Vencida")}
+                    >
+                        <div className="dashboard-alerta-icone">
+                            <span className="material-symbols-rounded">
+                                event_busy
+                            </span>
+                        </div>
+
+                        <div className="dashboard-alerta-conteudo">
+                            <span>Faturas vencidas</span>
+
+                            <strong>
+                                {loading && !resumo
+                                    ? "..."
+                                    : resumo?.faturasVencidas ?? 0}
+                            </strong>
+
+                            <small>
+                                Consultar cobranças vencidas
+                            </small>
+                        </div>
+
+                        <span className="material-symbols-rounded dashboard-alerta-seta">
+                            arrow_forward
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="dashboard-alerta dashboard-alerta-falhas"
+                        onClick={() => navigate("/faturas?status=FalhaPagamento")}
+                    >
+                        <div className="dashboard-alerta-icone">
+                            <span className="material-symbols-rounded">
+                                error
+                            </span>
+                        </div>
+
+                        <div className="dashboard-alerta-conteudo">
+                            <span>Falhas de pagamento</span>
+
+                            <strong>
+                                {loading && !resumo
+                                    ? "..."
+                                    : resumo?.faturasComFalha ?? 0}
+                            </strong>
+
+                            <small>
+                                Consultar cobranças com falha
+                            </small>
+                        </div>
+
+                        <span className="material-symbols-rounded dashboard-alerta-seta">
+                            arrow_forward
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+
+            <section className="dashboard-section">
+                <div className="dashboard-section-header">
+                    <div>
+                        <h2>Alertas operacionais</h2>
+                        <p>
+                            Acompanhe situações que exigem atenção administrativa.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="dashboard-alertas">
+                    <button
+                        type="button"
+                        className="dashboard-alerta dashboard-alerta-inadimplentes"
+                        onClick={() =>
+                            navigate("/assinaturas?status=Inadimplente")
+                        }
+                    >
+                        <span className="dashboard-alerta-icone">
+                            <span className="material-symbols-rounded">
+                                warning
+                            </span>
+                        </span>
+
+                        <span className="dashboard-alerta-conteudo">
+                            <span>Assinaturas inadimplentes</span>
+
+                            <strong>
+                                {loading && !resumo
+                                    ? "..."
+                                    : resumo?.assinaturasInadimplentes ?? 0}
+                            </strong>
+
+                            <small>
+                                Consultar assinaturas inadimplentes
+                            </small>
+                        </span>
+
+                        <span className="material-symbols-rounded dashboard-alerta-seta">
+                            arrow_forward
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="dashboard-alerta dashboard-alerta-suspensas"
+                        onClick={() =>
+                            navigate("/barbearias?status=Suspenso")
+                        }
+                    >
+                        <span className="dashboard-alerta-icone">
+                            <span className="material-symbols-rounded">
+                                store
+                            </span>
+                        </span>
+
+                        <span className="dashboard-alerta-conteudo">
+                            <span>Barbearias suspensas</span>
+
+                            <strong>
+                                {loading && !resumo
+                                    ? "..."
+                                    : resumo?.empresasSuspensas ?? 0}
+                            </strong>
+
+                            <small>
+                                Consultar barbearias com acesso suspenso
+                            </small>
+                        </span>
+
+                        <span className="material-symbols-rounded dashboard-alerta-seta">
+                            arrow_forward
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <button
+                type="button"
+                className="dashboard-alerta dashboard-alerta-suspensas"
+                onClick={() =>
+                    navigate("/barbearias?status=Suspenso")
+                }
+            >
+                <span className="dashboard-alerta-icone">
+                    <span className="material-symbols-rounded">
+                        store
+                    </span>
                 </span>
-            </div>
 
-            <div className="dashboard-alerta-conteudo">
-                <span>Faturas vencidas</span>
+                <span className="dashboard-alerta-conteudo">
+                    <span>Barbearias suspensas</span>
 
-                <strong>
-                    {loading && !resumo
-                        ? "..."
-                        : resumo?.faturasVencidas ?? 0}
-                </strong>
+                    <strong>
+                        {loading && !resumo
+                            ? "..."
+                            : resumo?.empresasSuspensas ?? 0}
+                    </strong>
 
-                <small>
-                    Consultar cobranças vencidas
-                </small>
-            </div>
-
-            <span className="material-symbols-rounded dashboard-alerta-seta">
-                arrow_forward
-            </span>
-        </button>
-
-        <button
-            type="button"
-            className="dashboard-alerta dashboard-alerta-falhas"
-            onClick={() => navigate("/faturas?status=FalhaPagamento")}
-        >
-            <div className="dashboard-alerta-icone">
-                <span className="material-symbols-rounded">
-                    error
+                    <small>
+                        Consultar barbearias com acesso suspenso
+                    </small>
                 </span>
-            </div>
 
-            <div className="dashboard-alerta-conteudo">
-                <span>Falhas de pagamento</span>
-
-                <strong>
-                    {loading && !resumo
-                        ? "..."
-                        : resumo?.faturasComFalha ?? 0}
-                </strong>
-
-                <small>
-                    Consultar cobranças com falha
-                </small>
-            </div>
-
-            <span className="material-symbols-rounded dashboard-alerta-seta">
-                arrow_forward
-            </span>
-        </button>
-    </div>
-</section>
-
-<section className="dashboard-section">
-    <div className="dashboard-section-header">
-        <div>
-            <h2>Alertas operacionais</h2>
-            <p>
-                Acompanhe situações que exigem atenção administrativa.
-            </p>
-        </div>
-    </div>
-
-    <div className="dashboard-alertas">
-        <button
-            type="button"
-            className="dashboard-alerta dashboard-alerta-inadimplentes"
-            onClick={() =>
-                navigate("/assinaturas?status=Inadimplente")
-            }
-        >
-            <span className="dashboard-alerta-icone">
-                <span className="material-symbols-rounded">
-                    warning
+                <span className="material-symbols-rounded dashboard-alerta-seta">
+                    arrow_forward
                 </span>
-            </span>
-
-            <span className="dashboard-alerta-conteudo">
-                <span>Assinaturas inadimplentes</span>
-
-                <strong>
-                    {loading && !resumo
-                        ? "..."
-                        : resumo?.assinaturasInadimplentes ?? 0}
-                </strong>
-
-                <small>
-                    Consultar assinaturas inadimplentes
-                </small>
-            </span>
-
-            <span className="material-symbols-rounded dashboard-alerta-seta">
-                arrow_forward
-            </span>
-        </button>
-    </div>
-</section>
-<button
-    type="button"
-    className="dashboard-alerta dashboard-alerta-suspensas"
-    onClick={() =>
-        navigate("/barbearias?status=Suspenso")
-    }
->
-    <span className="dashboard-alerta-icone">
-        <span className="material-symbols-rounded">
-            store
-        </span>
-    </span>
-
-    <span className="dashboard-alerta-conteudo">
-        <span>Barbearias suspensas</span>
-
-        <strong>
-            {loading && !resumo
-                ? "..."
-                : resumo?.empresasSuspensas ?? 0}
-        </strong>
-
-        <small>
-            Consultar barbearias com acesso suspenso
-        </small>
-    </span>
-
-    <span className="material-symbols-rounded dashboard-alerta-seta">
-        arrow_forward
-    </span>
-</button>
+            </button>
 
 
             <section className="dashboard-section">
