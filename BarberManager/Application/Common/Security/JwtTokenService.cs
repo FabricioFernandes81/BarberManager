@@ -1,11 +1,12 @@
-﻿using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-using Application.Common.Security;
+﻿using Application.Common.Security;
 using Domain.Entities.AuthUsers;
+using Domain.Enums.AuthUsers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace Application.Common.Security
 {
@@ -13,13 +14,16 @@ namespace Application.Common.Security
     {
         private readonly IConfiguration _configuration;
         private readonly UserManager<Usuario> _userManager;
+        private readonly RoleManager<Roles> _roleManager;
 
         public JwtTokenService(
             IConfiguration configuration,
-            UserManager<Usuario> userManager)
+            UserManager<Usuario> userManager,
+            RoleManager<Roles> roleManager)
         {
             _configuration = configuration;
             _userManager = userManager;
+            _roleManager = roleManager;
         }
 
         public async Task<(string AccessToken, DateTime ExpiraEm)> GerarAsync(
@@ -46,7 +50,37 @@ namespace Application.Common.Security
                 ?? throw new InvalidOperationException(
                     "JWT:Secret não configurado.");
 
-            var roles = await _userManager.GetRolesAsync(usuario);
+            var nomesRoles = await _userManager.GetRolesAsync(usuario);
+
+            var rolesContexto = new List<string>();
+
+            ContextoRole? contextoRole = contexto.TipoUsuario switch
+            {
+                "Saas" => ContextoRole.Saas,
+                "Operacional" => ContextoRole.Operacional,
+                "Cliente" => null,
+                _ => throw new InvalidOperationException(
+                    "Contexto de autenticação inválido.")
+            };
+
+            if (contextoRole.HasValue)
+            {
+                foreach (var nomeRole in nomesRoles)
+                {
+                    var role = await _roleManager.FindByNameAsync(nomeRole);
+
+                    if (role is null)
+                        continue;
+
+                    if (!role.Ativo)
+                        continue;
+
+                    if (role.Contexto != contextoRole.Value)
+                        continue;
+
+                    rolesContexto.Add(role.Name!);
+                }
+            }
 
             var claims = new List<Claim>
     {
@@ -69,8 +103,10 @@ namespace Application.Common.Security
                     "ProfissionalId", contexto.ProfissionalId.Value.ToString()));
             }
 
-              claims.AddRange(
-                  roles.Select(role => new Claim(ClaimTypes.Role, role)));
+            claims.AddRange(
+   rolesContexto
+       .Distinct(StringComparer.OrdinalIgnoreCase)
+       .Select(role => new Claim(ClaimTypes.Role, role)));
             claims.AddRange(
                  contexto.Permissoes
                         .Distinct(StringComparer.Ordinal)
