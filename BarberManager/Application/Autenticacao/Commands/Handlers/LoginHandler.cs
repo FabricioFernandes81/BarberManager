@@ -2,6 +2,7 @@
 using Application.Common.Security;
 using Application.Interfaces;
 using Domain.Entities.AuthUsers;
+using Domain.Enums.AuthUsers;
 using Infrastructure.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using System;
@@ -23,7 +24,8 @@ namespace Application.Autenticacao.Commands.Handlers
         private readonly SignInManager<Usuario> _signInManager;
         private readonly RoleManager<Roles> _roleManager;
         private readonly IRepositorioUsuarioEmpresa _repositorioUsuarioEmpresa;
-      //  private readonly IRepositorioPermissoesUsuario _repositorioPermissoes;
+        private readonly IResolvedorPermissoes _resolvedorPermissoes;
+        //  private readonly IRepositorioPermissoesUsuario _repositorioPermissoes;
         private readonly IValidadorEmpresaAutenticacao _validadorEmpresa;
         private readonly IJwtTokenService _jwtTokenService;
 
@@ -39,7 +41,8 @@ namespace Application.Autenticacao.Commands.Handlers
             IRepositorioProfissionalAutenticacao repositorioProfissionalAutenticacao,
             // IRepositorioPermissoesUsuario repositorioPermissoes,
             IValidadorEmpresaAutenticacao validadorEmpresa,
-            IJwtTokenService jwtTokenService, IRepositorioClienteAutenticacao repositorioClienteAutenticacao)
+            IJwtTokenService jwtTokenService, IRepositorioClienteAutenticacao repositorioClienteAutenticacao,
+            IResolvedorPermissoes resolvedorPermissoes)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -49,6 +52,7 @@ namespace Application.Autenticacao.Commands.Handlers
             _validadorEmpresa = validadorEmpresa;
             _jwtTokenService = jwtTokenService;
             _repositorioClienteAutenticacao = repositorioClienteAutenticacao;
+            _resolvedorPermissoes = resolvedorPermissoes;
         }
 
         public async Task<LoginResult> Handle(
@@ -77,10 +81,23 @@ namespace Application.Autenticacao.Commands.Handlers
             if (!resultadoSenha.Succeeded)
                 return FalhaLogin();
 
-            var nomesRoles =
-                await _userManager.GetRolesAsync(usuario);
+            var nomesRoles = await _userManager.GetRolesAsync(usuario);
 
             var rolesAtivas = new List<string>();
+            var rolesUsuario = new List<Roles>();
+
+            foreach (var nomeRole in nomesRoles)
+            {
+                var role = await _roleManager.FindByNameAsync(nomeRole);
+
+                if (role is null)
+                    continue;
+
+                rolesUsuario.Add(role);
+
+                if (role.Ativo && role.Name is not null)
+                    rolesAtivas.Add(role.Name);
+            }
 
             foreach (var nomeRole in nomesRoles)
             {
@@ -99,12 +116,13 @@ namespace Application.Autenticacao.Commands.Handlers
             {
                 case TipoAcesso.Saas:
                     {
-                        if (!rolesAtivas.Contains(
-                                RoleSaas,
-                                StringComparer.OrdinalIgnoreCase))
-                        {
+                        var rolesSaas = rolesUsuario
+                            .Where(role => role.Contexto == ContextoRole.Saas)
+                            .ToList();
+
+                        // Exatamente um perfil SaaS vinculado e ativo.
+                        if (rolesSaas.Count != 1 || !rolesSaas[0].Ativo)
                             return FalhaLogin();
-                        }
 
                         tipoUsuario = "Saas";
                         break;
@@ -238,11 +256,31 @@ namespace Application.Autenticacao.Commands.Handlers
                     return FalhaLogin();
             }
 
-            var permissoes =
-                await _repositorioUsuarioEmpresa
-                    .ObterCodigosAsync(
+            IReadOnlyList<string> permissoes;
+
+            switch (tipoUsuario)
+            {
+                case "Saas":
+                    permissoes = await _resolvedorPermissoes.ObterCodigosAsync(
                         usuario.Id,
+                        ContextoRole.Saas,
                         cancellationToken);
+                    break;
+
+                case "Operacional":
+                    permissoes = await _resolvedorPermissoes.ObterCodigosAsync(
+                        usuario.Id,
+                        ContextoRole.Operacional,
+                        cancellationToken);
+                    break;
+
+                case "Cliente":
+                    permissoes = Array.Empty<string>();
+                    break;
+
+                default:
+                    return FalhaLogin();
+            }
 
             var contexto = new ContextoAutenticacao(
                 TipoUsuario: tipoUsuario,
