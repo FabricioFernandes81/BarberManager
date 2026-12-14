@@ -65,8 +65,8 @@ namespace Infrastructure.Context
             builder.ApplyConfiguration(new PermissaoConfiguration());
 
             builder.ApplyConfiguration(new RolePermissaoConfiguration());
-            builder.ApplyConfiguration(new RolePermissaoDiretaConfiguration());
-            // ggggggggggggggggggggggggggggggggg
+          //  builder.ApplyConfiguration(new RolePermissaoDiretaConfiguration());
+           
             builder.ApplyConfiguration(new UsuarioPermissaoConfiguration());
             builder.ApplyConfiguration(new GrupoPermissaoPermissaoConfigurations());
             builder.ApplyConfiguration(new UsuarioEmpresaConfiguration());

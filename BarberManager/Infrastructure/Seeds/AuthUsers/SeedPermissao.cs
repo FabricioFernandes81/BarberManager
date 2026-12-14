@@ -1,4 +1,5 @@
 ﻿using Domain.Entities.AuthUsers;
+using Domain.Enums.AuthUsers;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -78,12 +79,14 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo = "empresa.visualizar",
                     Nome = "Visualizar Empresas",
                     Descricao = "Permite listar empresas.",
+                    Contexto = ContextoPermissao.Saas
                 },new Permissao
                 {
                     Id = EmpresaDetalhes,
                    Codigo = "empresa.detalhes",
                    Nome = "Detalhes Empresa",
                    Descricao = "Permite visualizar detalhes.",
+                    Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -91,6 +94,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo ="empresa.criar",
                     Nome = "Cadastrar Empresa",
                     Descricao ="Permite cadastrar empresas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -98,6 +102,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo = "empresa.editar",
                     Nome = "Editar Empresa",
                     Descricao = "Permite editar empresas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -105,6 +110,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo = "empresa.excluir",
                     Nome = "Excluir Empresa",
                     Descricao ="Permite excluir empresas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -112,6 +118,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo ="empresa.ativar",
                     Nome ="Ativar Empresa",
                     Descricao ="Permite ativar empresas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -119,6 +126,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo ="empresa.bloquear",
                     Nome ="Bloquear Empresa",
                     Descricao ="Permite bloquear empresas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -126,6 +134,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo = "empresa.desbloquear",
                     Nome= "Desbloquear Empresa",
                     Descricao ="Permite desbloquear empresas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -133,6 +142,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo ="empresa.renovar",
                     Nome ="Renovar Assinatura",
                     Descricao ="Permite renovar assinatura.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -140,6 +150,7 @@ namespace Infrastructure.Seeds.AuthUsers
                     Codigo = "empresa.estatisticas",
                     Nome ="Estatísticas",
                     Descricao = "Permite visualizar estatísticas.",
+                     Contexto = ContextoPermissao.Saas
 
                 },new Permissao
                 {
@@ -147,6 +158,7 @@ namespace Infrastructure.Seeds.AuthUsers
                   Codigo = "empresa.usuarios",
                   Nome="Usuários",
                   Descricao= "Permite visualizar usuários da empresa.",
+                   Contexto = ContextoPermissao.Saas
 
                 },
                 #region Clientes
@@ -156,6 +168,7 @@ namespace Infrastructure.Seeds.AuthUsers
                 Codigo = "cliente.visualizar",
                 Nome = "Visualizar Clientes",
                 Descricao = "Permite visualizar os clientes cadastrados.",
+                 Contexto = ContextoPermissao.Operacional
                 },
                 new Permissao
                 {
@@ -163,18 +176,21 @@ namespace Infrastructure.Seeds.AuthUsers
                 Codigo = "cliente.criar",
                 Nome = "Cadastrar Clientes",
                 Descricao = "Permite cadastrar novos clientes.",
+                 Contexto = ContextoPermissao.Operacional
                 },new Permissao
                 {
                  Id = ClienteEditar,
                 Codigo = "cliente.editar",
                 Nome = "Editar Clientes",
                 Descricao = "Permite editar clientes cadastrados.",
+                 Contexto = ContextoPermissao.Operacional
                 },new Permissao
                 {
                  Id = ClienteExcluir,
                 Codigo = "cliente.excluir",
                 Nome = "Excluir Clientes",
                 Descricao = "Permite excluir clientes cadastrados.",
+                 Contexto = ContextoPermissao.Operacional
                 }
                 #endregion
               

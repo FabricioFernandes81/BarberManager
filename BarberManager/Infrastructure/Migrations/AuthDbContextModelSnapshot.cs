@@ -80,6 +80,11 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Contexto")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<DateTime?>("DataAtualizacao")
                         .HasColumnType("datetime2");
 
@@ -103,7 +108,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000013"),
                             Codigo = "empresa.visualizar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 921, DateTimeKind.Utc).AddTicks(9900),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(2376),
                             Descricao = "Permite listar empresas.",
                             Nome = "Visualizar Empresas"
                         },
@@ -111,7 +117,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000014"),
                             Codigo = "empresa.detalhes",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1342),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4297),
                             Descricao = "Permite visualizar detalhes.",
                             Nome = "Detalhes Empresa"
                         },
@@ -119,7 +126,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000015"),
                             Codigo = "empresa.criar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1345),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4299),
                             Descricao = "Permite cadastrar empresas.",
                             Nome = "Cadastrar Empresa"
                         },
@@ -127,7 +135,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000016"),
                             Codigo = "empresa.editar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1347),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4301),
                             Descricao = "Permite editar empresas.",
                             Nome = "Editar Empresa"
                         },
@@ -135,7 +144,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000017"),
                             Codigo = "empresa.excluir",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1348),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4303),
                             Descricao = "Permite excluir empresas.",
                             Nome = "Excluir Empresa"
                         },
@@ -143,7 +153,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000018"),
                             Codigo = "empresa.ativar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1358),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4483),
                             Descricao = "Permite ativar empresas.",
                             Nome = "Ativar Empresa"
                         },
@@ -151,7 +162,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000019"),
                             Codigo = "empresa.bloquear",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1371),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4509),
                             Descricao = "Permite bloquear empresas.",
                             Nome = "Bloquear Empresa"
                         },
@@ -159,7 +171,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000020"),
                             Codigo = "empresa.desbloquear",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1373),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4511),
                             Descricao = "Permite desbloquear empresas.",
                             Nome = "Desbloquear Empresa"
                         },
@@ -167,7 +180,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000021"),
                             Codigo = "empresa.renovar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1375),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4513),
                             Descricao = "Permite renovar assinatura.",
                             Nome = "Renovar Assinatura"
                         },
@@ -175,7 +189,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000022"),
                             Codigo = "empresa.estatisticas",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1377),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4516),
                             Descricao = "Permite visualizar estatísticas.",
                             Nome = "Estatísticas"
                         },
@@ -183,7 +198,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000023"),
                             Codigo = "empresa.usuarios",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1378),
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4518),
                             Descricao = "Permite visualizar usuários da empresa.",
                             Nome = "Usuários"
                         },
@@ -191,7 +207,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("80000000-0000-0000-0000-000000000002"),
                             Codigo = "cliente.visualizar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1380),
+                            Contexto = "Operacional",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4593),
                             Descricao = "Permite visualizar os clientes cadastrados.",
                             Nome = "Visualizar Clientes"
                         },
@@ -199,7 +216,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("80000000-0000-0000-0000-000000000003"),
                             Codigo = "cliente.criar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1381),
+                            Contexto = "Operacional",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4595),
                             Descricao = "Permite cadastrar novos clientes.",
                             Nome = "Cadastrar Clientes"
                         },
@@ -207,7 +225,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("80000000-0000-0000-0000-000000000004"),
                             Codigo = "cliente.editar",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1383),
+                            Contexto = "Operacional",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4596),
                             Descricao = "Permite editar clientes cadastrados.",
                             Nome = "Editar Clientes"
                         },
@@ -215,7 +234,8 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("80000000-0000-0000-0000-000000000005"),
                             Codigo = "cliente.excluir",
-                            DataCadastro = new DateTime(2026, 11, 27, 19, 26, 42, 922, DateTimeKind.Utc).AddTicks(1437),
+                            Contexto = "Operacional",
+                            DataCadastro = new DateTime(2026, 12, 14, 18, 43, 18, 852, DateTimeKind.Utc).AddTicks(4601),
                             Descricao = "Permite excluir clientes cadastrados.",
                             Nome = "Excluir Clientes"
                         });
@@ -296,6 +316,21 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.AuthUsers.RolePermissaoDireta", b =>
+                {
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PermissaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("RoleId", "PermissaoId");
+
+                    b.HasIndex("PermissaoId");
+
+                    b.ToTable("RolePermissaoDiretas", "Auth");
+                });
+
             modelBuilder.Entity("Domain.Entities.AuthUsers.Roles", b =>
                 {
                     b.Property<Guid>("Id")
@@ -309,8 +344,18 @@ namespace Infrastructure.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Contexto")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("Descricao")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("EhSistema")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Name")
                         .HasMaxLength(256)
@@ -335,7 +380,9 @@ namespace Infrastructure.Migrations
                             Id = new Guid("c0000000-0000-0000-0000-000000000001"),
                             Ativo = true,
                             ConcurrencyStamp = "C0000000-0000-0000-0000-000000000001",
+                            Contexto = "Saas",
                             Descricao = "Administrador da plataforma SaaS.",
+                            EhSistema = true,
                             Name = "Administrador",
                             NormalizedName = "ADMINISTRADOR"
                         },
@@ -343,7 +390,9 @@ namespace Infrastructure.Migrations
                         {
                             Id = new Guid("70000000-0000-0000-0000-000000000001"),
                             Ativo = true,
+                            Contexto = "Operacional",
                             Descricao = "Administrador da Barbearia",
+                            EhSistema = false,
                             Name = "AdministradorBarber",
                             NormalizedName = "ADMINISTRADORBARBER"
                         },
@@ -352,7 +401,9 @@ namespace Infrastructure.Migrations
                             Id = new Guid("70000000-0000-0000-0000-000000000002"),
                             Ativo = true,
                             ConcurrencyStamp = "70000000-0000-0000-0000-000000000002",
+                            Contexto = "Operacional",
                             Descricao = "Profissional com acesso à própria agenda.",
+                            EhSistema = false,
                             Name = "Barbeiro",
                             NormalizedName = "BARBEIRO"
                         });
@@ -617,6 +668,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Domain.Entities.AuthUsers.RolePermissaoDireta", b =>
+                {
+                    b.HasOne("Domain.Entities.AuthUsers.Permissao", "Permissao")
+                        .WithMany()
+                        .HasForeignKey("PermissaoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.AuthUsers.Roles", "Role")
+                        .WithMany("PermissoesDiretas")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permissao");
+
+                    b.Navigation("Role");
+                });
+
             modelBuilder.Entity("Domain.Entities.AuthUsers.UsuarioEmpresa", b =>
                 {
                     b.HasOne("Domain.Entities.AuthUsers.Usuario", "Usuario")
@@ -711,6 +781,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.AuthUsers.Roles", b =>
                 {
                     b.Navigation("Permissoes");
+
+                    b.Navigation("PermissoesDiretas");
                 });
 
             modelBuilder.Entity("Domain.Entities.AuthUsers.Usuario", b =>
