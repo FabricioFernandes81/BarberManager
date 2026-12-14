@@ -1,0 +1,15 @@
+﻿using Application.Saas.Usuarios.DTOs;
+
+namespace Application.Interfaces
+{
+    public interface IRepositorioUsuarioSaas
+    {
+        Task<(
+            List<UsuarioSaasListaDto> Usuarios,
+            int TotalRecords)> ListarAsync(
+                int pageNumber,
+                int pageSize,
+                string? searchTerm,
+                CancellationToken cancellationToken = default);
+    }
+}

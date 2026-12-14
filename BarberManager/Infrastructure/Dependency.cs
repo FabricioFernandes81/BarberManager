@@ -210,7 +210,13 @@ namespace Infrastructure
     DisponibilidadeAgendaService>();
             services.AddScoped<IRepositorioModulo, RepositorioModulo>();
 
+            services.AddScoped<
+    IRepositorioUsuarioSaas,
+    RepositorioUsuarioSaas>();
 
+            services.AddScoped<
+    IRepositorioUsuarioOperacional,
+    RepositorioUsuarioOperacional>();
             services.Configure<EvolutionOptions>(
     configuration.GetSection(EvolutionOptions.SectionName));
 

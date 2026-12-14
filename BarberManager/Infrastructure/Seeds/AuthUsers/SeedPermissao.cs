@@ -125,6 +125,10 @@ namespace Infrastructure.Seeds.AuthUsers
             Guid.Parse("B0000000-0000-0000-0000-000000000036");
 
         #endregion
+
+        public static readonly Guid UsuarioVisualizar =
+    Guid.Parse("B0000000-0000-0000-0000-000000000037");
+
         public static void SeedInicializarPermissoes(ModelBuilder builder)
         {
             builder.Entity<Permissao>().HasData(SetPermissoes());
@@ -385,7 +389,14 @@ namespace Infrastructure.Seeds.AuthUsers
                     Nome = "Visualizar Dashboard",
                     Descricao = "Permite consultar indicadores e histórico do SaaS.",
                     Contexto = ContextoPermissao.Saas
-                },
+                },new Permissao
+{
+    Id = UsuarioVisualizar,
+    Codigo = "usuario.visualizar",
+    Nome = "Visualizar Usuários SaaS",
+    Descricao = "Permite listar e consultar usuários da plataforma SaaS.",
+    Contexto = ContextoPermissao.Saas
+},
 
                 #endregion
               

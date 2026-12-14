@@ -1,8 +1,10 @@
-﻿using Application.Dispatcher;
+﻿using Application.Common.Pagination;
+using Application.Dispatcher;
 using Application.Saas.Usuarios.Commands;
 using Application.Saas.Usuarios.DTOs;
 using Application.Saas.Usuarios.Enums;
 using Application.Saas.Usuarios.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -65,6 +67,38 @@ namespace Api.Saas.Controllers
 
                     _=> BadRequest(new { mensagem = "Dados do vínculo são inválidos." })
             };
+
+        }
+        [HttpGet("saas")]
+        [Authorize(Policy = "usuario.visualizar")]
+        [ProducesResponseType(
+    typeof(PagedResponse<List<UsuarioSaasListaDto>>),
+    StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<PagedResponse<List<UsuarioSaasListaDto>>>>
+    ListarUsuariosSaas(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null,
+        CancellationToken cancellationToken = default)
+        {
+            var query = new ListarUsuariosSaasQuery
+            {
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                SearchTerm = searchTerm,
+                Route = Url.Action(nameof(ListarUsuariosSaas))
+            };
+
+            var resultado = await _dispatcher.Query<
+                ListarUsuariosSaasQuery,
+                PagedResponse<List<UsuarioSaasListaDto>>>(
+                    query,
+                    cancellationToken);
+
+            return Ok(resultado);
         }
     }
 }
