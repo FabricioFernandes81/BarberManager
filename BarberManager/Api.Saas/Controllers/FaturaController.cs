@@ -10,7 +10,7 @@ namespace Api.Saas.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Policy = "fatura.visualizar")]
     public class FaturaController : ControllerBase
     {
         private readonly IDispatcher _dispatcher;

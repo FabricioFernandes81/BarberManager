@@ -21,7 +21,7 @@ namespace Api.Saas.Controllers
         }
 
         [Authorize(Roles = "Administrador")]
-        [HttpGet]
+        [Authorize(Policy = "assinatura.visualizar")]
         public async Task<ActionResult> ListarAssinaturas([FromQuery] PaginationFilter filter)
         {
             var result = await _dispatcher.Query<GetAssinaturaQuery, PagedResponse<List<GetAssinaturaDto>>> (
@@ -39,7 +39,7 @@ namespace Api.Saas.Controllers
         }
 
 
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "assinatura.visualizar")]
         [HttpGet("{assinaturaId:guid}/faturas")]
         public async Task<ActionResult> ListarFaturas(
     Guid assinaturaId,
@@ -77,7 +77,7 @@ namespace Api.Saas.Controllers
             return Ok(resultado);
         }
 
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "assinatura.alterar_plano")]
         [HttpPost("{assinaturaId:guid}/alterar-plano")]
         [ProducesResponseType(
     typeof(AlterarPlanoAssinaturaDto),

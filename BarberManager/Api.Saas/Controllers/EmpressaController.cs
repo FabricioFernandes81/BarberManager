@@ -16,12 +16,14 @@ namespace Api.Saas.Controllers
     public class EmpressaController : ControllerBase
     {
         private readonly IDispatcher _dispatcher;
+        private readonly IAuthorizationService _authorizationService;
 
-        public EmpressaController(IDispatcher dispatcher)
+        public EmpressaController(IDispatcher dispatcher,
+    IAuthorizationService authorizationService)
         {
             _dispatcher = dispatcher;
         }
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "empresa.visualizar")]
         [HttpGet]
         public async Task<ActionResult> ListarEmpresas([FromQuery] PaginationFilter filter)
         {
@@ -39,13 +41,26 @@ namespace Api.Saas.Controllers
 
             return Ok(empresas);
         }
-        [Authorize(Roles = "Administrador")]
+      
         [HttpPatch("{empresaId:guid}/acesso")]
         public async Task<IActionResult> AlterarAcesso(
      Guid empresaId,
      [FromBody] AlterarAcessoEmpresaDto dto,
      CancellationToken cancellationToken)
         {
+
+            var permissao = dto.HabilitarAcesso
+    ? "empresa.desbloquear"
+    : "empresa.bloquear";
+
+            var autorizacao = await _authorizationService.AuthorizeAsync(
+                User,
+                permissao);
+
+            if (!autorizacao.Succeeded)
+            {
+                return Forbid();
+            }
             var resultado = await _dispatcher.Command<
                 AlterarAcessoEmpresaCommand,
                 ResultadoAlteracaoAcessoEmpresa>(
@@ -136,7 +151,7 @@ namespace Api.Saas.Controllers
             });
         }
 
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "empresa.detalhes")]
         [HttpGet("{empresaId:guid}/detalhes")]
         public async Task<ActionResult<GetEmpresaDetalhesDto>> ObterDetalhes(
     Guid empresaId,

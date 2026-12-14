@@ -23,7 +23,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpGet("faturas/{faturaId:guid}/tentativas")]
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "pagamento.visualizar")]
         public async Task<ActionResult> ObterTentativas(Guid faturaId, CancellationToken cancellationToken)
         {
             var resultado = await this.dispatcher.Query<ObterTentativasPagamentoQuery, List<PagamentoTentativaDto>>(

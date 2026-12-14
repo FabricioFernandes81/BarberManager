@@ -23,7 +23,7 @@ namespace Api.Saas.Controllers
         [HttpGet]
         public async Task<ActionResult> ListarPlanos([FromQuery] PaginationFilter filter)
         {
-            var result = await _dispacher.Query <GetPlanosQuery,PagedResponse<List<GetPlanoDto>>>
+            var result = await _dispacher.Query<GetPlanosQuery, PagedResponse<List<GetPlanoDto>>>
             (new GetPlanosQuery
             {
                 pageNumber = filter.PageNumber,
@@ -34,32 +34,25 @@ namespace Api.Saas.Controllers
                 Route = Request.Path.Value
             });
 
-
             return Ok(result);
-
-            
-
         }
 
         [AllowAnonymous]
         [HttpGet("listaPlanos")]
         [ProducesResponseType(
-        typeof(List<PlanoPublicoDto>),
-        StatusCodes.Status200OK)]
+            typeof(List<PlanoPublicoDto>),
+            StatusCodes.Status200OK)]
         public async Task<ActionResult> ListarPlanos(CancellationToken cancellationToken)
         {
-
             var planos = await _dispacher.Query<ListarPlanosPublicosQuery, List<PlanoPublicoDto>>
-                (
-                new ListarPlanosPublicosQuery()
-                ,cancellationToken);
-                
-           
+            (
+                new ListarPlanosPublicosQuery(),
+                cancellationToken);
 
             return Ok(planos);
         }
 
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "plano.criar")]
         [HttpPost]
         [ProducesResponseType(typeof(CriarPlanoDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -77,8 +70,7 @@ namespace Api.Saas.Controllers
                 resultado);
         }
 
-
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "plano.visualizar")]
         [HttpGet("{planoId:guid}")]
         [ProducesResponseType(
             typeof(PlanoDetalhesDto),
@@ -100,9 +92,7 @@ namespace Api.Saas.Controllers
             return Ok(resultado);
         }
 
-
-
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "plano.editar")]
         [HttpPut("{planoId:guid}")]
         [ProducesResponseType(
             typeof(AtualizarPlanoDto),
@@ -129,7 +119,7 @@ namespace Api.Saas.Controllers
             return Ok(resultado);
         }
 
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "plano.desativar")]
         [HttpPatch("{planoId:guid}/desativar")]
         [ProducesResponseType(
             typeof(DesativarPlanoDto),
@@ -152,8 +142,7 @@ namespace Api.Saas.Controllers
             return Ok(resultado);
         }
 
-
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Policy = "plano.reativar")]
         [HttpPatch("{planoId:guid}/reativar")]
         [ProducesResponseType(typeof(ReativarPlanoDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -170,6 +159,5 @@ namespace Api.Saas.Controllers
 
             return Ok(resultado);
         }
-
     }
 }

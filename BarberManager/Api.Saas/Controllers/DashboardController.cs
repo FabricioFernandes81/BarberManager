@@ -9,7 +9,7 @@ namespace Api.Saas.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Policy = "dashboard.visualizar")]
     public class DashboardController : ControllerBase
     {
         private readonly IDispatcher _dispatcher;

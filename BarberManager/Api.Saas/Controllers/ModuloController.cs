@@ -8,7 +8,7 @@ namespace Api.Saas.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Policy = "modulo.visualizar")]
     public class ModuloController : ControllerBase
     {
         private readonly IDispatcher _dispatcher;
