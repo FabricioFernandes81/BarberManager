@@ -90,7 +90,9 @@ namespace Infrastructure
             services.AddScoped<
     IRepositorioDashboardSaas,
     RepositorioDashboardSaas>();
-
+            services.AddScoped<
+    IResolvedorPermissoes,
+    ResolvedorPermissoes>();
 
             services.AddScoped<IRepositorioFatura, RepositorioFatura>();
 
