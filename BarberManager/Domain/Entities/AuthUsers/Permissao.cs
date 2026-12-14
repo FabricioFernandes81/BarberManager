@@ -1,4 +1,5 @@
 ﻿using Domain.Entities.Common;
+using Domain.Enums.AuthUsers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,8 @@ namespace Domain.Entities.AuthUsers
 
         public ICollection<GrupoPermissaoPermissao> GrupoPermissao { get; set; }
 
-
+        public ContextoPermissao Contexto { get; set; }
+    = ContextoPermissao.Operacional;
     }
 }
 

@@ -1,4 +1,5 @@
 ﻿using Domain.Entities.AuthUsers;
+using Domain.Enums.AuthUsers;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -35,15 +36,19 @@ namespace Infrastructure.Seeds.AuthUsers
                 NormalizedName = "ADMINISTRADOR",
                 ConcurrencyStamp = "C0000000-0000-0000-0000-000000000001",
                 Descricao = "Administrador da plataforma SaaS.",
-                Ativo = true
+                Ativo = true,
+                Contexto = ContextoRole.Saas,
+                EhSistema = true,
+                
                 },new Roles
                 {
                 Id = RoleBarberAdministrador,
                 Name = "AdministradorBarber",
                 NormalizedName = "ADMINISTRADORBARBER",
                 Descricao = "Administrador da Barbearia",
-                Ativo = true
-            
+                Ativo = true,
+            Contexto = ContextoRole.Operacional,
+            EhSistema = false,
                 },new Roles
                 {
                      Id = RoleBarbeiro,
@@ -52,7 +57,9 @@ namespace Infrastructure.Seeds.AuthUsers
                         ConcurrencyStamp =
                             "70000000-0000-0000-0000-000000000002",
                         Descricao = "Profissional com acesso à própria agenda.",
-                        Ativo = true
+                        Ativo = true,
+                        Contexto = ContextoRole.Operacional,
+                        EhSistema = false,
                 }
             };
         }

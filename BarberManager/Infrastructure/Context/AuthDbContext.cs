@@ -32,7 +32,8 @@ namespace Infrastructure.Context
 
         public DbSet<GrupoPermissaoPermissao> GrupoPermissaoPermissaos { get; set; }
         public DbSet<UsuarioEmpresa> UsuarioEmpresa { get; set; }
-
+        public DbSet<RolePermissaoDireta> RolePermissaoDiretas
+        { get; set; }
 
 
 
@@ -42,17 +43,36 @@ namespace Infrastructure.Context
 
             builder.HasDefaultSchema("Auth");
 
+            builder.Entity<Roles>(entity =>
+            {
+                entity.Property(x => x.Contexto)
+                    .HasConversion<string>()
+                    .HasMaxLength(30);
+
+                entity.Property(x => x.EhSistema)
+                    .HasDefaultValue(false);
+            });
+
+            builder.Entity<Permissao>(entity =>
+            {
+                entity.Property(x => x.Contexto)
+                    .HasConversion<string>()
+                    .HasMaxLength(30);
+            });
+
             builder.ApplyConfiguration(new PermissaoGrupoConfiguration());
 
             builder.ApplyConfiguration(new PermissaoConfiguration());
 
             builder.ApplyConfiguration(new RolePermissaoConfiguration());
+            builder.ApplyConfiguration(new RolePermissaoDiretaConfiguration());
             // ggggggggggggggggggggggggggggggggg
             builder.ApplyConfiguration(new UsuarioPermissaoConfiguration());
             builder.ApplyConfiguration(new GrupoPermissaoPermissaoConfigurations());
             builder.ApplyConfiguration(new UsuarioEmpresaConfiguration());
-
-          //  SeedUser.IniciarSeed(builder);
+            builder.ApplyConfiguration(
+    new RolePermissaoDiretaConfiguration());
+            //  SeedUser.IniciarSeed(builder);
             SeedRole.SeedInicializerRoles(builder);
             SeedPermissao.SeedInicializarPermissoes(builder);
             SeedRolePermissao.SeedInicializer(builder);
