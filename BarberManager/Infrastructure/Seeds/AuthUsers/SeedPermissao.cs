@@ -63,7 +63,68 @@ namespace Infrastructure.Seeds.AuthUsers
             Guid.Parse("80000000-0000-0000-0000-000000000005");
         #endregion
 
+        #region PLANOS
 
+        public static readonly Guid PlanoVisualizar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000024");
+
+        public static readonly Guid PlanoCriar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000025");
+
+        public static readonly Guid PlanoEditar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000026");
+
+        public static readonly Guid PlanoDesativar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000027");
+
+        public static readonly Guid PlanoReativar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000028");
+
+        #endregion
+
+        #region MODULOS
+
+        public static readonly Guid ModuloVisualizar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000029");
+
+        #endregion
+
+        #region FATURAS
+
+        public static readonly Guid FaturaVisualizar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000030");
+
+        #endregion
+
+        #region ASSINATURAS
+
+        public static readonly Guid AssinaturaVisualizar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000031");
+
+        public static readonly Guid AssinaturaAlterarPlano =
+            Guid.Parse("B0000000-0000-0000-0000-000000000032");
+
+        #endregion
+
+        #region PAGAMENTOS
+
+        public static readonly Guid PagamentoVisualizar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000033");
+
+        public static readonly Guid PagamentoRegistrar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000034");
+
+        public static readonly Guid PagamentoIniciar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000035");
+
+        #endregion
+
+        #region DASHBOARD
+
+        public static readonly Guid DashboardVisualizar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000036");
+
+        #endregion
         public static void SeedInicializarPermissoes(ModelBuilder builder)
         {
             builder.Entity<Permissao>().HasData(SetPermissoes());
@@ -191,7 +252,141 @@ namespace Infrastructure.Seeds.AuthUsers
                 Nome = "Excluir Clientes",
                 Descricao = "Permite excluir clientes cadastrados.",
                  Contexto = ContextoPermissao.Operacional
-                }
+                },
+                #endregion
+
+                                #region Planos
+
+                new Permissao
+                {
+                    Id = PlanoVisualizar,
+                    Codigo = "plano.visualizar",
+                    Nome = "Visualizar Planos",
+                    Descricao = "Permite consultar e listar planos.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = PlanoCriar,
+                    Codigo = "plano.criar",
+                    Nome = "Criar Planos",
+                    Descricao = "Permite cadastrar novos planos.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = PlanoEditar,
+                    Codigo = "plano.editar",
+                    Nome = "Editar Planos",
+                    Descricao = "Permite alterar planos cadastrados.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = PlanoDesativar,
+                    Codigo = "plano.desativar",
+                    Nome = "Desativar Planos",
+                    Descricao = "Permite desativar planos.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = PlanoReativar,
+                    Codigo = "plano.reativar",
+                    Nome = "Reativar Planos",
+                    Descricao = "Permite reativar planos.",
+                    Contexto = ContextoPermissao.Saas
+                },
+
+                #endregion
+
+                #region Modulos
+
+                new Permissao
+                {
+                    Id = ModuloVisualizar,
+                    Codigo = "modulo.visualizar",
+                    Nome = "Visualizar Módulos",
+                    Descricao = "Permite consultar módulos disponíveis.",
+                    Contexto = ContextoPermissao.Saas
+                },
+
+                #endregion
+
+                #region Faturas
+
+                new Permissao
+                {
+                    Id = FaturaVisualizar,
+                    Codigo = "fatura.visualizar",
+                    Nome = "Visualizar Faturas",
+                    Descricao = "Permite consultar faturas.",
+                    Contexto = ContextoPermissao.Saas
+                },
+
+                #endregion
+
+                #region Assinaturas
+
+                new Permissao
+                {
+                    Id = AssinaturaVisualizar,
+                    Codigo = "assinatura.visualizar",
+                    Nome = "Visualizar Assinaturas",
+                    Descricao = "Permite consultar assinaturas.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = AssinaturaAlterarPlano,
+                    Codigo = "assinatura.alterar_plano",
+                    Nome = "Alterar Plano da Assinatura",
+                    Descricao = "Permite alterar o plano de uma assinatura.",
+                    Contexto = ContextoPermissao.Saas
+                },
+
+                #endregion
+
+                #region Pagamentos
+
+                new Permissao
+                {
+                    Id = PagamentoVisualizar,
+                    Codigo = "pagamento.visualizar",
+                    Nome = "Visualizar Pagamentos",
+                    Descricao = "Permite consultar pagamentos e tentativas.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = PagamentoRegistrar,
+                    Codigo = "pagamento.registrar",
+                    Nome = "Registrar Pagamentos",
+                    Descricao = "Permite registrar tentativas de pagamento.",
+                    Contexto = ContextoPermissao.Saas
+                },
+                new Permissao
+                {
+                    Id = PagamentoIniciar,
+                    Codigo = "pagamento.iniciar",
+                    Nome = "Iniciar Pagamentos",
+                    Descricao = "Permite iniciar pagamentos de faturas.",
+                    Contexto = ContextoPermissao.Saas
+                },
+
+                #endregion
+
+                #region Dashboard
+
+                new Permissao
+                {
+                    Id = DashboardVisualizar,
+                    Codigo = "dashboard.visualizar",
+                    Nome = "Visualizar Dashboard",
+                    Descricao = "Permite consultar indicadores e histórico do SaaS.",
+                    Contexto = ContextoPermissao.Saas
+                },
+
                 #endregion
               
             };
