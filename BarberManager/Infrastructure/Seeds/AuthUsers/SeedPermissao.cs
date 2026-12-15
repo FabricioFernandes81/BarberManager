@@ -131,7 +131,8 @@ namespace Infrastructure.Seeds.AuthUsers
 
         public static readonly Guid UsuarioCriar =
     Guid.Parse("B0000000-0000-0000-0000-000000000038");
-
+        public static readonly Guid UsuarioEditar =
+    Guid.Parse("B0000000-0000-0000-0000-000000000039");
         public static void SeedInicializarPermissoes(ModelBuilder builder)
         {
             builder.Entity<Permissao>().HasData(SetPermissoes());
@@ -405,6 +406,13 @@ namespace Infrastructure.Seeds.AuthUsers
     Codigo = "usuario.criar",
     Nome = "Criar Usuários SaaS",
     Descricao = "Permite cadastrar usuários internos da plataforma SaaS.",
+    Contexto = ContextoPermissao.Saas
+},new Permissao
+{
+    Id = UsuarioEditar,
+    Codigo = "usuario.editar",
+    Nome = "Editar Usuários SaaS",
+    Descricao = "Permite editar os dados e a Role dos usuários internos da plataforma SaaS.",
     Contexto = ContextoPermissao.Saas
 },
 

@@ -109,7 +109,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000013"),
                             Codigo = "empresa.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(1124),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(3305),
                             Descricao = "Permite listar empresas.",
                             Nome = "Visualizar Empresas"
                         },
@@ -118,7 +118,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000014"),
                             Codigo = "empresa.detalhes",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3471),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6507),
                             Descricao = "Permite visualizar detalhes.",
                             Nome = "Detalhes Empresa"
                         },
@@ -127,7 +127,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000015"),
                             Codigo = "empresa.criar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3473),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6512),
                             Descricao = "Permite cadastrar empresas.",
                             Nome = "Cadastrar Empresa"
                         },
@@ -136,7 +136,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000016"),
                             Codigo = "empresa.editar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3476),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6526),
                             Descricao = "Permite editar empresas.",
                             Nome = "Editar Empresa"
                         },
@@ -145,7 +145,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000017"),
                             Codigo = "empresa.excluir",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3478),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6527),
                             Descricao = "Permite excluir empresas.",
                             Nome = "Excluir Empresa"
                         },
@@ -154,7 +154,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000018"),
                             Codigo = "empresa.ativar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3492),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6542),
                             Descricao = "Permite ativar empresas.",
                             Nome = "Ativar Empresa"
                         },
@@ -163,7 +163,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000019"),
                             Codigo = "empresa.bloquear",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3493),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6543),
                             Descricao = "Permite bloquear empresas.",
                             Nome = "Bloquear Empresa"
                         },
@@ -172,7 +172,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000020"),
                             Codigo = "empresa.desbloquear",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3515),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6545),
                             Descricao = "Permite desbloquear empresas.",
                             Nome = "Desbloquear Empresa"
                         },
@@ -181,7 +181,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000021"),
                             Codigo = "empresa.renovar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3517),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6546),
                             Descricao = "Permite renovar assinatura.",
                             Nome = "Renovar Assinatura"
                         },
@@ -190,7 +190,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000022"),
                             Codigo = "empresa.estatisticas",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3519),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6548),
                             Descricao = "Permite visualizar estatísticas.",
                             Nome = "Estatísticas"
                         },
@@ -199,7 +199,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000023"),
                             Codigo = "empresa.usuarios",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3547),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6550),
                             Descricao = "Permite visualizar usuários da empresa.",
                             Nome = "Usuários"
                         },
@@ -208,7 +208,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("80000000-0000-0000-0000-000000000002"),
                             Codigo = "cliente.visualizar",
                             Contexto = "Operacional",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3548),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6554),
                             Descricao = "Permite visualizar os clientes cadastrados.",
                             Nome = "Visualizar Clientes"
                         },
@@ -217,7 +217,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("80000000-0000-0000-0000-000000000003"),
                             Codigo = "cliente.criar",
                             Contexto = "Operacional",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3550),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6555),
                             Descricao = "Permite cadastrar novos clientes.",
                             Nome = "Cadastrar Clientes"
                         },
@@ -226,7 +226,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("80000000-0000-0000-0000-000000000004"),
                             Codigo = "cliente.editar",
                             Contexto = "Operacional",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3551),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6557),
                             Descricao = "Permite editar clientes cadastrados.",
                             Nome = "Editar Clientes"
                         },
@@ -235,7 +235,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("80000000-0000-0000-0000-000000000005"),
                             Codigo = "cliente.excluir",
                             Contexto = "Operacional",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3553),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6558),
                             Descricao = "Permite excluir clientes cadastrados.",
                             Nome = "Excluir Clientes"
                         },
@@ -244,7 +244,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000024"),
                             Codigo = "plano.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3557),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6560),
                             Descricao = "Permite consultar e listar planos.",
                             Nome = "Visualizar Planos"
                         },
@@ -253,7 +253,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000025"),
                             Codigo = "plano.criar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3559),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6561),
                             Descricao = "Permite cadastrar novos planos.",
                             Nome = "Criar Planos"
                         },
@@ -262,7 +262,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000026"),
                             Codigo = "plano.editar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3562),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6563),
                             Descricao = "Permite alterar planos cadastrados.",
                             Nome = "Editar Planos"
                         },
@@ -271,7 +271,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000027"),
                             Codigo = "plano.desativar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3564),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6565),
                             Descricao = "Permite desativar planos.",
                             Nome = "Desativar Planos"
                         },
@@ -280,7 +280,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000028"),
                             Codigo = "plano.reativar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3565),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6568),
                             Descricao = "Permite reativar planos.",
                             Nome = "Reativar Planos"
                         },
@@ -289,7 +289,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000029"),
                             Codigo = "modulo.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3567),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6570),
                             Descricao = "Permite consultar módulos disponíveis.",
                             Nome = "Visualizar Módulos"
                         },
@@ -298,7 +298,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000030"),
                             Codigo = "fatura.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3568),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6571),
                             Descricao = "Permite consultar faturas.",
                             Nome = "Visualizar Faturas"
                         },
@@ -307,7 +307,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000031"),
                             Codigo = "assinatura.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3570),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6647),
                             Descricao = "Permite consultar assinaturas.",
                             Nome = "Visualizar Assinaturas"
                         },
@@ -316,7 +316,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000032"),
                             Codigo = "assinatura.alterar_plano",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3573),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6648),
                             Descricao = "Permite alterar o plano de uma assinatura.",
                             Nome = "Alterar Plano da Assinatura"
                         },
@@ -325,7 +325,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000033"),
                             Codigo = "pagamento.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3574),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6650),
                             Descricao = "Permite consultar pagamentos e tentativas.",
                             Nome = "Visualizar Pagamentos"
                         },
@@ -334,7 +334,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000034"),
                             Codigo = "pagamento.registrar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3576),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6651),
                             Descricao = "Permite registrar tentativas de pagamento.",
                             Nome = "Registrar Pagamentos"
                         },
@@ -343,7 +343,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000035"),
                             Codigo = "pagamento.iniciar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3577),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6653),
                             Descricao = "Permite iniciar pagamentos de faturas.",
                             Nome = "Iniciar Pagamentos"
                         },
@@ -352,7 +352,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000036"),
                             Codigo = "dashboard.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3579),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6656),
                             Descricao = "Permite consultar indicadores e histórico do SaaS.",
                             Nome = "Visualizar Dashboard"
                         },
@@ -361,7 +361,7 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000037"),
                             Codigo = "usuario.visualizar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3580),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6658),
                             Descricao = "Permite listar e consultar usuários da plataforma SaaS.",
                             Nome = "Visualizar Usuários SaaS"
                         },
@@ -370,9 +370,18 @@ namespace Infrastructure.Migrations
                             Id = new Guid("b0000000-0000-0000-0000-000000000038"),
                             Codigo = "usuario.criar",
                             Contexto = "Saas",
-                            DataCadastro = new DateTime(2026, 12, 15, 5, 1, 12, 676, DateTimeKind.Utc).AddTicks(3582),
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6659),
                             Descricao = "Permite cadastrar usuários internos da plataforma SaaS.",
                             Nome = "Criar Usuários SaaS"
+                        },
+                        new
+                        {
+                            Id = new Guid("b0000000-0000-0000-0000-000000000039"),
+                            Codigo = "usuario.editar",
+                            Contexto = "Saas",
+                            DataCadastro = new DateTime(2026, 12, 15, 5, 9, 11, 556, DateTimeKind.Utc).AddTicks(6660),
+                            Descricao = "Permite editar os dados e a Role dos usuários internos da plataforma SaaS.",
+                            Nome = "Editar Usuários SaaS"
                         });
                 });
 
