@@ -22,6 +22,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpGet("{usuarioId:guid}")]
+        [Authorize(Policy = "usuario.editar")]
         public async Task<ActionResult> ObterPorId(Guid usuarioId, CancellationToken cancellationToken)
         {
             if(usuarioId == Guid.Empty)

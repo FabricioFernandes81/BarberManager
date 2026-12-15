@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import {
     ListarUsuariosSaas,
@@ -23,7 +24,7 @@ const FORM_INICIAL = {
 
 export function UsuariosSaasPage() {
     const dispatch = useDispatch();
-
+const navigate = useNavigate();
     const {
         usuarios,
         loading,
@@ -248,7 +249,7 @@ export function UsuariosSaasPage() {
                         <button
                             type="button"
                             className="usuarios-saas-btn-primary"
-                            onClick={() => abrirModal()}
+                           onClick={() => navigate("/operadores/novo")}
                         >
                             Novo usuário
                         </button>
@@ -389,7 +390,11 @@ export function UsuariosSaasPage() {
                                                     <button
                                                         type="button"
                                                         className="usuarios-saas-btn-secondary"
-                                                        onClick={() => abrirModal(usuario)}
+                                                        onClick={() =>
+    navigate(`/operadores/${usuario.id}/editar`, {
+        state: { usuario }
+    })
+}
                                                     >
                                                         Editar
                                                     </button>

@@ -19,7 +19,7 @@ import { UsuariosSaasPage } from "./views/Usuarios/UsuariosSaasPage";
 import { AdministradoresBarbeariasPage } from "./views/AdministradoresBarbearias/AdministradoresBarbeariasPage";
 import { RolesSaasPage } from "./views/Roles/RolesSaasPage";
 import { RoleSaasFormularioPage } from "./views/Roles/RoleSaasFormularioPage";
-
+import { UsuarioSaasFormularioPage } from "./views/Usuarios/UsuarioSaasFormularioPage.js";
 
 function ProtectedRoute({
     isAuthenticated,
@@ -216,6 +216,34 @@ function AppRoutes({
                         </ProtectedRoute>
                     }
                 />
+
+                <Route
+    path="/operadores/novo"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <ProtectedPermission permission="usuario.criar">
+                <UsuarioSaasFormularioPage />
+            </ProtectedPermission>
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/operadores/:usuarioId/editar"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <ProtectedPermission permission="usuario.editar">
+                <UsuarioSaasFormularioPage />
+            </ProtectedPermission>
+        </ProtectedRoute>
+    }
+/>
 
                 <Route
                     path="/administradores-barbearias"
