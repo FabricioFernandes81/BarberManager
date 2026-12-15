@@ -17,6 +17,9 @@ import { FaturasGlobaisPage } from "./views/Faturas/FaturasGlobaisPage";
 import { PlanoFormularioPage } from "./views/Planos/PlanoFormularioPage";
 import { UsuariosSaasPage } from "./views/Usuarios/UsuariosSaasPage";
 import { AdministradoresBarbeariasPage } from "./views/AdministradoresBarbearias/AdministradoresBarbeariasPage";
+import { RolesSaasPage } from "./views/Roles/RolesSaasPage";
+import { RoleSaasFormularioPage } from "./views/Roles/RoleSaasFormularioPage";
+
 
 function ProtectedRoute({
     isAuthenticated,
@@ -117,40 +120,40 @@ function AppRoutes({
                     }
                 />
                 <Route
-    path="/planos"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <PlanosPage />
-        </ProtectedRoute>
-    }
-/>
+                    path="/planos"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <PlanosPage />
+                        </ProtectedRoute>
+                    }
+                />
 
-<Route
-    path="/planos/novo"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <PlanoFormularioPage />
-        </ProtectedRoute>
-    }
-/>
+                <Route
+                    path="/planos/novo"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <PlanoFormularioPage />
+                        </ProtectedRoute>
+                    }
+                />
 
-<Route
-    path="/planos/:planoId/editar"
-    element={
-        <ProtectedRoute
-            isAuthenticated={isAuthenticated}
-            sessionInitialized={sessionInitialized}
-        >
-            <PlanoFormularioPage />
-        </ProtectedRoute>
-    }
-/>
+                <Route
+                    path="/planos/:planoId/editar"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <PlanoFormularioPage />
+                        </ProtectedRoute>
+                    }
+                />
 
                 <Route
                     path="/assinaturas"
@@ -201,28 +204,70 @@ function AppRoutes({
                 />
 
                 <Route
-    path="/operadores"
+                    path="/operadores"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <ProtectedPermission permission="usuario.visualizar">
+                                <UsuariosSaasPage />
+                            </ProtectedPermission>
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/administradores-barbearias"
+                    element={
+                        <ProtectedRoute
+                            isAuthenticated={isAuthenticated}
+                            sessionInitialized={sessionInitialized}
+                        >
+                            <ProtectedPermission permission="usuario.visualizar">
+                                <AdministradoresBarbeariasPage />
+                            </ProtectedPermission>
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+    path="/roles"
     element={
         <ProtectedRoute
             isAuthenticated={isAuthenticated}
             sessionInitialized={sessionInitialized}
         >
             <ProtectedPermission permission="usuario.visualizar">
-                <UsuariosSaasPage />
+                <RolesSaasPage />
             </ProtectedPermission>
         </ProtectedRoute>
     }
 />
 
 <Route
-    path="/administradores-barbearias"
+    path="/roles/novo"
     element={
         <ProtectedRoute
             isAuthenticated={isAuthenticated}
             sessionInitialized={sessionInitialized}
         >
             <ProtectedPermission permission="usuario.visualizar">
-                <AdministradoresBarbeariasPage />
+                <RoleSaasFormularioPage />
+            </ProtectedPermission>
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/roles/:roleId/editar"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <ProtectedPermission permission="usuario.visualizar">
+                <RoleSaasFormularioPage />
             </ProtectedPermission>
         </ProtectedRoute>
     }

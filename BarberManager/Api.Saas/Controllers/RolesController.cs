@@ -10,7 +10,7 @@ namespace Api.Saas.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Policy = "usuario.visualizar")]
+    [Authorize]
     public class RolesController : ControllerBase
     {
         private readonly IDispatcher _dispatcher;
@@ -24,6 +24,7 @@ namespace Api.Saas.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+       // [Authorize(Policy = "role.visualizar")]
         public async Task<
             ActionResult<PagedResponse<List<RoleSaasListaDto>>>>
             ListarRolesSaas(
