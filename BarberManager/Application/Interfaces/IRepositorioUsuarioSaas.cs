@@ -12,6 +12,14 @@ namespace Application.Interfaces
                 string? searchTerm,
                 CancellationToken cancellationToken = default);
 
-     
+        Task<bool> EstaAtivoAsync(
+       Guid usuarioId,
+       CancellationToken cancellationToken = default);
+
+        Task AlterarStatusAsync(
+            Guid usuarioId,
+            bool ativo,
+            DateTime dataAtualizacaoUtc,
+            CancellationToken cancellationToken = default);
     }
 }

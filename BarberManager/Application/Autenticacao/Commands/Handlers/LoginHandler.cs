@@ -32,7 +32,7 @@ namespace Application.Autenticacao.Commands.Handlers
         private readonly IRepositorioClienteAutenticacao _repositorioClienteAutenticacao;
 
         private readonly IRepositorioProfissionalAutenticacao _repositorioProfissionalAutenticacao;
-
+        private readonly IRepositorioUsuarioSaas _repositorioUsuarioSaas;
         public LoginHandler(
             UserManager<Usuario> userManager,
             SignInManager<Usuario> signInManager,
@@ -42,7 +42,7 @@ namespace Application.Autenticacao.Commands.Handlers
             // IRepositorioPermissoesUsuario repositorioPermissoes,
             IValidadorEmpresaAutenticacao validadorEmpresa,
             IJwtTokenService jwtTokenService, IRepositorioClienteAutenticacao repositorioClienteAutenticacao,
-            IResolvedorPermissoes resolvedorPermissoes)
+            IResolvedorPermissoes resolvedorPermissoes, IRepositorioUsuarioSaas repositorioUsuarioSaas)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -53,6 +53,7 @@ namespace Application.Autenticacao.Commands.Handlers
             _jwtTokenService = jwtTokenService;
             _repositorioClienteAutenticacao = repositorioClienteAutenticacao;
             _resolvedorPermissoes = resolvedorPermissoes;
+            _repositorioUsuarioSaas = repositorioUsuarioSaas;
         }
 
         public async Task<LoginResult> Handle(
@@ -80,6 +81,17 @@ namespace Application.Autenticacao.Commands.Handlers
 
             if (!resultadoSenha.Succeeded)
                 return FalhaLogin();
+
+            if (command.TipoAcesso == TipoAcesso.Saas)
+            {
+                var usuarioSaasAtivo =
+                    await _repositorioUsuarioSaas.EstaAtivoAsync(
+                        usuario.Id,
+                        cancellationToken);
+
+                if (!usuarioSaasAtivo)
+                    return FalhaLogin();
+            }
 
             var nomesRoles = await _userManager.GetRolesAsync(usuario);
 

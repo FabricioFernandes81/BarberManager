@@ -1,5 +1,6 @@
 ﻿using Application.Interfaces;
 using Application.Saas.Usuarios.DTOs;
+using Domain.Entities.AuthUsers;
 using Domain.Enums.AuthUsers;
 using Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +33,13 @@ namespace Infrastructure.Repositories
                 join role in _dbContext.Roles.AsNoTracking()
                     on usuarioRole.RoleId equals role.Id
 
+                join status in _dbContext.UsuariosSaasStatus.AsNoTracking()
+on usuario.Id equals status.UsuarioId into statusJoin
+
+                from status in statusJoin.DefaultIfEmpty()
                 where role.Contexto == ContextoRole.Saas
+
+
 
                     && _dbContext.UserRoles.Count(ur =>
                         ur.UserId == usuario.Id &&
@@ -47,7 +54,8 @@ namespace Infrastructure.Repositories
                     Email = usuario.Email,
                     Role = role.Name,
                     RoleAtiva = role.Ativo,
-                    EmailConfirmado = usuario.EmailConfirmed
+                    EmailConfirmado = usuario.EmailConfirmed,
+                    Ativo = status == null || status.Ativo
                 };
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -72,6 +80,52 @@ namespace Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
 
             return (usuarios, totalRecords);
+        }
+
+        public async Task<bool> EstaAtivoAsync(
+    Guid usuarioId,
+    CancellationToken cancellationToken = default)
+        {
+            var status = await _dbContext.UsuariosSaasStatus
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    x => x.UsuarioId == usuarioId,
+                    cancellationToken);
+
+            // Usuários antigos, ainda sem registro de status,
+            // permanecem ativos por compatibilidade.
+            return status?.Ativo ?? true;
+        }
+
+        public async Task AlterarStatusAsync(
+            Guid usuarioId,
+            bool ativo,
+            DateTime dataAtualizacaoUtc,
+            CancellationToken cancellationToken = default)
+        {
+            var status = await _dbContext.UsuariosSaasStatus
+                .FirstOrDefaultAsync(
+                    x => x.UsuarioId == usuarioId,
+                    cancellationToken);
+
+            if (status is null)
+            {
+                status = new UsuarioSaasStatus
+                {
+                    UsuarioId = usuarioId,
+                    Ativo = ativo,
+                    DataAtualizacaoUtc = dataAtualizacaoUtc
+                };
+
+                await _dbContext.UsuariosSaasStatus.AddAsync(
+                    status,
+                    cancellationToken);
+
+                return;
+            }
+
+            status.Ativo = ativo;
+            status.DataAtualizacaoUtc = dataAtualizacaoUtc;
         }
     }
 }

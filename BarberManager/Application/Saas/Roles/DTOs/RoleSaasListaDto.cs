@@ -8,12 +8,13 @@
 
         public string? Descricao { get; init; }
 
-        public bool Ativo { get; init; }
+      
 
         public bool EhSistema { get; init; }
 
         public int QuantidadeUsuarios { get; init; }
 
         public int QuantidadePermissoes { get; init; }
+        public bool Ativo { get; init; } = true;
     }
 }

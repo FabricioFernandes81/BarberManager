@@ -133,6 +133,11 @@ namespace Infrastructure.Seeds.AuthUsers
     Guid.Parse("B0000000-0000-0000-0000-000000000038");
         public static readonly Guid UsuarioEditar =
     Guid.Parse("B0000000-0000-0000-0000-000000000039");
+
+        public static readonly Guid UsuarioAlterarStatus =
+    Guid.Parse("B0000000-0000-0000-0000-000000000040");
+
+
         public static void SeedInicializarPermissoes(ModelBuilder builder)
         {
             builder.Entity<Permissao>().HasData(SetPermissoes());
@@ -413,6 +418,13 @@ namespace Infrastructure.Seeds.AuthUsers
     Codigo = "usuario.editar",
     Nome = "Editar Usuários SaaS",
     Descricao = "Permite editar os dados e a Role dos usuários internos da plataforma SaaS.",
+    Contexto = ContextoPermissao.Saas
+},new Permissao
+{
+    Id = UsuarioAlterarStatus,
+    Codigo = "usuario.alterar_status",
+    Nome = "Ativar e Desativar Usuários SaaS",
+    Descricao = "Permite ativar ou desativar usuários internos da plataforma SaaS.",
     Contexto = ContextoPermissao.Saas
 },
 

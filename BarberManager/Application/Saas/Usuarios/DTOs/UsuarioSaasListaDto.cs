@@ -13,5 +13,7 @@
         public bool RoleAtiva { get; init; }
 
         public bool EmailConfirmado { get; init; }
+
+        public bool Ativo { get; init; } = true;
     }
 }

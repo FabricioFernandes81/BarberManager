@@ -185,5 +185,36 @@ namespace Api.Saas.Controllers
 
             return Ok(resultado);
         }
+
+        [HttpPatch("saas/{usuarioId:guid}/status")]
+        [Authorize(Policy = "usuario.alterar_status")]
+        [ProducesResponseType(
+    typeof(UsuarioSaasStatusAlteradoDto),
+    StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<UsuarioSaasStatusAlteradoDto>>
+    AlterarStatusUsuarioSaas(
+        Guid usuarioId,
+        [FromBody] AlterarStatusUsuarioSaasCommand command,
+        CancellationToken cancellationToken)
+        {
+            if (usuarioId == Guid.Empty)
+                return BadRequest("Identificador inválido.");
+
+            if (usuarioId != command.UsuarioId)
+                return BadRequest(
+                    "O identificador da rota não corresponde ao comando.");
+
+            var resultado = await _dispatcher.Command<
+                AlterarStatusUsuarioSaasCommand,
+                UsuarioSaasStatusAlteradoDto>(
+                    command,
+                    cancellationToken);
+
+            return Ok(resultado);
+        }
     }
 }

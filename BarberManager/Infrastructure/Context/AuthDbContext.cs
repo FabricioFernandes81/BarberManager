@@ -35,7 +35,11 @@ namespace Infrastructure.Context
         public DbSet<RolePermissaoDireta> RolePermissaoDiretas
         { get; set; }
 
-
+        public DbSet<UsuarioSaasStatus> UsuariosSaasStatus
+        {
+            get;
+            set;
+        }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -80,6 +84,8 @@ namespace Infrastructure.Context
             builder.ApplyConfiguration(new UsuarioEmpresaConfiguration());
             builder.ApplyConfiguration(
     new RolePermissaoDiretaConfiguration());
+            builder.ApplyConfiguration(
+    new UsuarioSaasStatusConfiguration());
             //  SeedUser.IniciarSeed(builder);
             SeedRole.SeedInicializerRoles(builder);
             SeedPermissao.SeedInicializarPermissoes(builder);
