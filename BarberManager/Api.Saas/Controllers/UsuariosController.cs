@@ -100,5 +100,40 @@ namespace Api.Saas.Controllers
 
             return Ok(resultado);
         }
+
+
+        [HttpGet("administradores-barbearias")]
+        [Authorize(Policy = "usuario.visualizar")]
+        [ProducesResponseType(
+            typeof(PagedResponse<List<UsuarioAdministradorBarberListaDto>>),
+            StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<
+            ActionResult<PagedResponse<List<UsuarioAdministradorBarberListaDto>>>>
+            ListarAdministradoresBarbearias(
+                [FromQuery] int pageNumber = 1,
+                [FromQuery] int pageSize = 10,
+                [FromQuery] string? searchTerm = null,
+                CancellationToken cancellationToken = default)
+        {
+            var query = new ListarAdministradoresBarbeariasQuery
+            {
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                SearchTerm = searchTerm,
+                Route = Url.Action(nameof(ListarAdministradoresBarbearias))
+            };
+
+            var resultado = await _dispatcher.Query<
+                ListarAdministradoresBarbeariasQuery,
+                PagedResponse<List<UsuarioAdministradorBarberListaDto>>>(
+                    query,
+                    cancellationToken);
+
+            return Ok(resultado);
+        }
+
     }
 }
