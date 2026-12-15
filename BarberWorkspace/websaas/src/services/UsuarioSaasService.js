@@ -63,5 +63,11 @@ export const UsuarioSaasService = {
                 })
             }
         );
-    }
+    },
+    async obterPorId(usuarioId) {
+    return apiRequest(
+        `${BASE_URL}/saas/${usuarioId}`,
+        { method: "GET" }
+    );
+},
 };

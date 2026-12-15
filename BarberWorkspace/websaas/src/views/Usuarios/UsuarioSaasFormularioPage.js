@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { UsuarioSaasService } from "../../services/UsuarioSaasService";
 import { RoleSaasService } from "../../services/RoleSaasService";
@@ -18,13 +18,12 @@ const FORM_INICIAL = {
 
 export function UsuarioSaasFormularioPage() {
     const navigate = useNavigate();
-    const location = useLocation();
     const { usuarioId } = useParams();
 
     const { hasPermission } = usePermissions();
 
     const modoEdicao = Boolean(usuarioId);
-    const usuario = location.state?.usuario || null;
+   
 
     const podeCriar = hasPermission("usuario.criar");
     const podeEditar = hasPermission("usuario.editar");
@@ -37,59 +36,52 @@ export function UsuarioSaasFormularioPage() {
     const [erro, setErro] = useState(null);
 
     useEffect(() => {
-        let ativo = true;
+    let ativo = true;
 
-        async function carregarDados() {
-            setCarregando(true);
-            setErro(null);
+    async function carregarDados() {
+        setCarregando(true);
+        setErro(null);
 
-            try {
-                if (modoEdicao && !usuario) {
-                    throw new Error(
-                        "Não foi possível recuperar os dados do usuário. Volte à listagem e selecione o usuário novamente."
-                    );
-                }
+        try {
+            const [rolesDisponiveis, usuarioDetalhe] =
+                await Promise.all([
+                    RoleSaasService.listarDisponiveis(),
+                    modoEdicao
+                        ? UsuarioSaasService.obterPorId(usuarioId)
+                        : Promise.resolve(null)
+                ]);
 
-                const rolesDisponiveis =
-                    await RoleSaasService.listarDisponiveis();
+            if (!ativo) return;
 
-                if (!ativo) return;
+            setRoles(rolesDisponiveis);
 
-                setRoles(rolesDisponiveis);
-
-                if (modoEdicao) {
-                    const roleAtual = rolesDisponiveis.find(
-                        role =>
-                            role.nome?.toLowerCase() ===
-                            usuario.role?.toLowerCase()
-                    );
-
-                    setFormulario({
-                        nome: usuario.nome || "",
-                        email: usuario.email || "",
-                        telefone: usuario.telefone || "",
-                        senha: "",
-                        roleId: roleAtual?.id || ""
-                    });
-                }
-            } catch (error) {
-                if (ativo) {
-                    setErro(
-                        error.message ||
-                        "Não foi possível carregar os dados do formulário."
-                    );
-                }
-            } finally {
-                if (ativo) setCarregando(false);
+            if (modoEdicao) {
+                setFormulario({
+                    nome: usuarioDetalhe.nome || "",
+                    email: usuarioDetalhe.email || "",
+                    telefone: usuarioDetalhe.telefone || "",
+                    senha: "",
+                    roleId: usuarioDetalhe.roleId || ""
+                });
             }
+        } catch (error) {
+            if (ativo) {
+                setErro(
+                    error.message ||
+                    "Não foi possível carregar os dados do usuário."
+                );
+            }
+        } finally {
+            if (ativo) setCarregando(false);
         }
+    }
 
-        carregarDados();
+    carregarDados();
 
-        return () => {
-            ativo = false;
-        };
-    }, [modoEdicao, usuario]);
+    return () => {
+        ativo = false;
+    };
+}, [modoEdicao, usuarioId]);
 
     function atualizarCampo(campo, valor) {
         setFormulario(atual => ({

@@ -390,11 +390,9 @@ const navigate = useNavigate();
                                                     <button
                                                         type="button"
                                                         className="usuarios-saas-btn-secondary"
-                                                        onClick={() =>
-    navigate(`/operadores/${usuario.id}/editar`, {
-        state: { usuario }
-    })
-}
+                                                       onClick={() =>
+                                                            navigate(`/operadores/${usuario.id}/editar`)}
+
                                                     >
                                                         Editar
                                                     </button>
