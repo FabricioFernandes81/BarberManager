@@ -5,6 +5,8 @@ import { PlanosReducer } from "./Planos.reducer";
 import { AssinaturasReducer } from "./Assinaturas.reducer";
 import { FaturasReducer } from "./Faturas.reducer";
 import { DashboardReducer } from "./Dashboard.reducer";
+import { UsuariosSaasReducer } from "./UsuariosSaas.reducer";
+import { AdministradoresBarbeariasReducer } from "./AdministradoresBarbearias.reducer";
 
 const rootReducer = combineReducers({
     
@@ -13,7 +15,9 @@ const rootReducer = combineReducers({
     Planos: PlanosReducer,
     Assinaturas: AssinaturasReducer,
     Faturas: FaturasReducer,
-    Dashboard: DashboardReducer
+    Dashboard: DashboardReducer,
+    UsuariosSaas: UsuariosSaasReducer,
+    AdministradoresBarbearias: AdministradoresBarbeariasReducer
 })
 
 

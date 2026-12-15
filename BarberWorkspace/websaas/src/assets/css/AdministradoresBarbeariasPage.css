@@ -1,0 +1,194 @@
+
+.administradores-barbearias-page {
+    width: 100%;
+    color: var(--bm-text-primary);
+}
+
+.administradores-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.administradores-header h1 {
+    font-size: 1.7rem;
+    margin-bottom: 5px;
+}
+
+.administradores-header p {
+    color: var(--bm-text-secondary);
+    font-size: 0.9rem;
+}
+
+.administradores-total {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+
+.administradores-total strong {
+    font-size: 1.5rem;
+}
+
+.administradores-total span {
+    color: var(--bm-text-secondary);
+    font-size: 0.8rem;
+}
+
+.administradores-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.administradores-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--bm-border-input);
+    border-radius: 8px;
+    background: var(--bm-bg-input);
+    color: var(--bm-text-primary);
+}
+
+.administradores-search input:focus {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 1px;
+}
+
+.administradores-search button,
+.administradores-pagination button {
+    padding: 10px 18px;
+    border: 1px solid var(--bm-border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--bm-bg-card);
+    color: var(--bm-text-primary);
+}
+
+.administradores-search button:hover:not(:disabled),
+.administradores-pagination button:hover:not(:disabled) {
+    background: var(--bm-bg-hover);
+    border-color: var(--bm-accent);
+}
+
+.administradores-search button:disabled,
+.administradores-pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.administradores-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--bm-border);
+    border-radius: 10px;
+    background: var(--bm-bg-card);
+}
+
+.administradores-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.administradores-table th,
+.administradores-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--bm-border);
+}
+
+.administradores-table th {
+    color: var(--bm-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.administradores-table td {
+    color: var(--bm-text-primary);
+    font-size: 0.9rem;
+}
+
+.administradores-table tbody tr:hover {
+    background: var(--bm-bg-hover);
+}
+
+.administradores-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.administradores-error {
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+.administradores-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+    color: var(--bm-text-secondary);
+    font-size: 0.85rem;
+}
+
+.administradores-pagination div {
+    display: flex;
+    gap: 8px;
+}
+
+.table-message {
+    text-align: center !important;
+    padding: 30px !important;
+    color: var(--bm-text-secondary);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-active {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.status-suspended {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.status-pending {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.status-default {
+    background: var(--bm-bg-hover);
+    color: var(--bm-text-secondary);
+}
+
+@media (max-width: 600px) {
+    .administradores-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .administradores-total {
+        text-align: left;
+    }
+
+    .administradores-search {
+        flex-direction: column;
+    }
+}

@@ -221,6 +221,10 @@ namespace Infrastructure
             services.AddScoped<
     IRepositorioAdministradoresBarbearias,
     RepositorioAdministradoresBarbearias>();
+
+            services.AddScoped<
+    IRepositorioRoleSaas,
+    RepositorioRoleSaas>();
             services.Configure<EvolutionOptions>(
     configuration.GetSection(EvolutionOptions.SectionName));
 

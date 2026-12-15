@@ -60,6 +60,14 @@ namespace Infrastructure.Context
                     .HasMaxLength(30);
             });
 
+
+            builder.Entity<Usuario>(entity =>
+            {
+                entity.Property(x => x.Nome)
+                    .HasMaxLength(150)
+                    .IsRequired(false);
+            });
+
             builder.ApplyConfiguration(new PermissaoGrupoConfiguration());
 
             builder.ApplyConfiguration(new PermissaoConfiguration());

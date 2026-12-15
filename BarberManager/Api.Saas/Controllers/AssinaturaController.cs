@@ -20,7 +20,8 @@ namespace Api.Saas.Controllers
             _dispatcher = dispatcher;
         }
 
-        [Authorize(Roles = "Administrador")]
+        //  [Authorize(Roles = "Administrador")]
+        [HttpGet]
         [Authorize(Policy = "assinatura.visualizar")]
         public async Task<ActionResult> ListarAssinaturas([FromQuery] PaginationFilter filter)
         {

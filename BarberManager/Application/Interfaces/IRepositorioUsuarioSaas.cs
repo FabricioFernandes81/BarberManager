@@ -11,5 +11,7 @@ namespace Application.Interfaces
                 int pageSize,
                 string? searchTerm,
                 CancellationToken cancellationToken = default);
+
+     
     }
 }

@@ -134,6 +134,25 @@ namespace Api.Saas.Controllers
 
             return Ok(resultado);
         }
+        [HttpPost("saas")]
+        [Authorize(Policy = "usuario.criar")]
+        [ProducesResponseType(
+    typeof(UsuarioSaasCriadoDto),
+    StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<UsuarioSaasCriadoDto>> CriarUsuarioSaas(
+    [FromBody] CriarUsuarioSaasCommand command,
+    CancellationToken cancellationToken)
+        {
+            var resultado = await _dispatcher.Command<
+                CriarUsuarioSaasCommand,
+                UsuarioSaasCriadoDto>(
+                    command,
+                    cancellationToken);
 
+            return StatusCode(StatusCodes.Status201Created, resultado);
+        }
     }
 }

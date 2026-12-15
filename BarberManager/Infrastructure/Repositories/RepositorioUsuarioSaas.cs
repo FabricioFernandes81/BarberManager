@@ -43,7 +43,7 @@ namespace Infrastructure.Repositories
                 select new UsuarioSaasListaDto
                 {
                     Id = usuario.Id,
-                    Nome = usuario.UserName,
+                    Nome = usuario.Nome ?? usuario.UserName,
                     Email = usuario.Email,
                     Role = role.Name,
                     RoleAtiva = role.Ativo,

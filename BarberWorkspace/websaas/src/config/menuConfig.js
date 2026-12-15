@@ -53,11 +53,28 @@ export const menuConfig = [
         }
         ]
     },
-    {
-        id: "operadores",
-        label: "Operadores",
-        path: "/operadores",
-        icon: "group",
-        enabled: false
-    }
+   
+{
+    id: "operadores",
+    label: "Operadores",
+    path: "/operadores",
+    icon: "group",
+    children: [
+        {
+            id: "usuarios-saas",
+            label: "Usuários SaaS",
+            path: "/operadores",
+            enabled: true,
+            permission: "usuario.visualizar"
+        },
+        {
+            id: "administradores-barbearias",
+            label: "Administradores das Barbearias",
+            path: "/administradores-barbearias",
+            enabled: true,
+            permission: "usuario.visualizar"
+        }
+    ]
+}
+
 ];

@@ -9,7 +9,10 @@ namespace Domain.Entities.AuthUsers
 {
     public class Usuario : IdentityUser<Guid>
     {
-       
+
+        public string? Nome { get; set; }
+
+
         public ICollection<UsuarioPermissao> PermissoesGrupo { get; set; } 
             = new List<UsuarioPermissao>();
     }

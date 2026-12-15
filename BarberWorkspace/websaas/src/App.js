@@ -15,8 +15,8 @@ import { FaturasPage } from "./views/Faturas/FaturasPage";
 import { FaturaDetalhesPage } from "./views/Faturas/FaturaDetalhesPage";
 import { FaturasGlobaisPage } from "./views/Faturas/FaturasGlobaisPage";
 import { PlanoFormularioPage } from "./views/Planos/PlanoFormularioPage";
-
-
+import { UsuariosSaasPage } from "./views/Usuarios/UsuariosSaasPage";
+import { AdministradoresBarbeariasPage } from "./views/AdministradoresBarbearias/AdministradoresBarbeariasPage";
 
 function ProtectedRoute({
     isAuthenticated,
@@ -199,6 +199,34 @@ function AppRoutes({
                         </ProtectedRoute>
                     }
                 />
+
+                <Route
+    path="/operadores"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <ProtectedPermission permission="usuario.visualizar">
+                <UsuariosSaasPage />
+            </ProtectedPermission>
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/administradores-barbearias"
+    element={
+        <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            sessionInitialized={sessionInitialized}
+        >
+            <ProtectedPermission permission="usuario.visualizar">
+                <AdministradoresBarbeariasPage />
+            </ProtectedPermission>
+        </ProtectedRoute>
+    }
+/>
             </Route>
 
             <Route
