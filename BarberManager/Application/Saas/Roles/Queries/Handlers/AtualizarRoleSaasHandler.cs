@@ -93,6 +93,32 @@ public sealed class AtualizarRoleSaasHandler
                     "Uma ou mais permissões informadas são inválidas ou não pertencem ao contexto SaaS."
                 });
         }
+
+        var possuiUsuarios =
+    await _repositorio.ExisteUsuarioVinculadoAsync(
+        role.Id,
+        cancellationToken);
+
+        if (possuiUsuarios)
+        {
+            var permissoesAtuais =
+                await _repositorio.ObterIdsPermissoesRoleAsync(
+                    role.Id,
+                    cancellationToken);
+
+            var conjuntoAtual = permissoesAtuais.ToHashSet();
+            var conjuntoSolicitado = permissaoIds.ToHashSet();
+
+            if (!conjuntoAtual.SetEquals(conjuntoSolicitado))
+            {
+                throw new CustomValidationException(
+                    new List<string>
+                    {
+                "Não é permitido alterar as permissões de uma Role vinculada a usuários."
+                    });
+            }
+        }
+
         if (!_usuarioLogado.IsAuthenticated ||
     _usuarioLogado.UsuarioId == Guid.Empty)
         {
@@ -143,10 +169,13 @@ public sealed class AtualizarRoleSaasHandler
                     .ToList());
         }
 
-        await _repositorio.AtualizarPermissoesAsync(
-            role.Id,
-            permissaoIds,
-            cancellationToken);
+        if (!possuiUsuarios)
+        {
+            await _repositorio.AtualizarPermissoesAsync(
+                role.Id,
+                permissaoIds,
+                cancellationToken);
+        }
 
         return new RoleSaasAtualizadaDto(
             role.Id,
