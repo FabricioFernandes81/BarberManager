@@ -137,6 +137,17 @@ namespace Infrastructure.Seeds.AuthUsers
         public static readonly Guid UsuarioAlterarStatus =
     Guid.Parse("B0000000-0000-0000-0000-000000000040");
 
+        public static readonly Guid RoleVisualizar =
+    Guid.Parse("B0000000-0000-0000-0000-000000000041");
+
+        public static readonly Guid RoleCriar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000042");
+
+        public static readonly Guid RoleEditar =
+            Guid.Parse("B0000000-0000-0000-0000-000000000043");
+
+        public static readonly Guid RoleAlterarStatus =
+            Guid.Parse("B0000000-0000-0000-0000-000000000044");
 
         public static void SeedInicializarPermissoes(ModelBuilder builder)
         {
@@ -427,6 +438,39 @@ namespace Infrastructure.Seeds.AuthUsers
     Descricao = "Permite ativar ou desativar usuários internos da plataforma SaaS.",
     Contexto = ContextoPermissao.Saas
 },
+new Permissao
+{
+    Id = RoleVisualizar,
+    Codigo = "role.visualizar",
+    Nome = "Visualizar Perfis de Acesso",
+    Descricao = "Permite listar, consultar detalhes e visualizar permissões dos perfis SaaS.",
+    Contexto = ContextoPermissao.Saas
+},
+new Permissao
+{
+    Id = RoleCriar,
+    Codigo = "role.criar",
+    Nome = "Criar Perfis de Acesso",
+    Descricao = "Permite cadastrar novos perfis de acesso SaaS.",
+    Contexto = ContextoPermissao.Saas
+},
+new Permissao
+{
+    Id = RoleEditar,
+    Codigo = "role.editar",
+    Nome = "Editar Perfis de Acesso",
+    Descricao = "Permite alterar dados e permissões dos perfis SaaS.",
+    Contexto = ContextoPermissao.Saas
+},
+new Permissao
+{
+    Id = RoleAlterarStatus,
+    Codigo = "role.alterar_status",
+    Nome = "Ativar e Desativar Perfis de Acesso",
+    Descricao = "Permite ativar ou desativar perfis de acesso SaaS.",
+    Contexto = ContextoPermissao.Saas
+}
+
 
                 #endregion
               
