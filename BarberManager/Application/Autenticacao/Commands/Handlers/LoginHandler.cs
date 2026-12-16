@@ -111,14 +111,6 @@ namespace Application.Autenticacao.Commands.Handlers
                     rolesAtivas.Add(role.Name);
             }
 
-            foreach (var nomeRole in nomesRoles)
-            {
-                var role =
-                    await _roleManager.FindByNameAsync(nomeRole);
-
-                if (role is { Ativo: true, Name: not null })
-                    rolesAtivas.Add(role.Name);
-            }
 
             string tipoUsuario;
             Guid? empresaId = null;
