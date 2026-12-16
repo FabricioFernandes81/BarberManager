@@ -396,3 +396,123 @@
         width: 100%;
     }
 }
+
+
+
+/* ============================================================
+   AÇÕES DA TABELA - PADRÃO PLANOS
+   ============================================================ */
+
+.usuarios-saas-acoes-cell {
+    text-align: center !important;
+    vertical-align: middle;
+    width: 110px;
+}
+
+.usuarios-saas-acoes-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 30px;
+}
+
+/* Botão de edição com ícone */
+
+.usuarios-saas-btn-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--bm-accent);
+
+    cursor: pointer;
+
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.usuarios-saas-btn-acao:hover {
+    color: var(--bm-accent-hover);
+    background: var(--bm-accent-soft);
+}
+
+.usuarios-saas-btn-acao:focus-visible {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 3px;
+}
+
+/* ============================================================
+   SWITCH DE ATIVAÇÃO
+   ============================================================ */
+
+.form-switch-usuario {
+    position: relative;
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 22px;
+    margin: 0;
+}
+
+.form-switch-usuario input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider-usuario {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+
+    background-color: var(--bm-bg-hover);
+    border: 1px solid var(--bm-border-input);
+    border-radius: 22px;
+
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.slider-usuario::before {
+    position: absolute;
+    content: "";
+
+    height: 16px;
+    width: 16px;
+
+    left: 2px;
+    bottom: 2px;
+
+    background-color: var(--bm-text-secondary);
+    border-radius: 50%;
+
+    transition: transform 0.3s, background-color 0.3s;
+}
+
+.form-switch-usuario input:checked + .slider-usuario {
+    background-color: var(--bm-accent);
+    border-color: var(--bm-accent);
+}
+
+.form-switch-usuario input:checked + .slider-usuario::before {
+    background-color: #101216;
+    transform: translateX(20px);
+}
+
+.form-switch-usuario input:disabled + .slider-usuario {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.form-switch-usuario input:focus-visible + .slider-usuario {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: 2px;
+}

@@ -21,5 +21,9 @@ namespace Application.Interfaces
             bool ativo,
             DateTime dataAtualizacaoUtc,
             CancellationToken cancellationToken = default);
+
+        Task<UsuarioSaasDetalheDto?> ObterPorIdAsync(
+    Guid usuarioId,
+    CancellationToken cancellationToken = default);
     }
 }

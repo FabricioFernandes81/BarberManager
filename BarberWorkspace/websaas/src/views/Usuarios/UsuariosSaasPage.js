@@ -383,44 +383,68 @@ const navigate = useNavigate();
                                         </span>
                                     </td>
 
-                                    {(podeEditar || podeAlterarStatus) && (
-                                        <td>
-                                            <div className="usuarios-saas-acoes">
-                                                {podeEditar && (
-                                                    <button
-                                                        type="button"
-                                                        className="usuarios-saas-btn-secondary"
-                                                       onClick={() =>
-                                                            navigate(`/operadores/${usuario.id}/editar`)}
+                                    
+{(podeEditar || podeAlterarStatus) && (
+    <td className="usuarios-saas-acoes-cell">
+        <div className="usuarios-saas-acoes-container">
 
-                                                    >
-                                                        Editar
-                                                    </button>
-                                                )}
+            {podeEditar && (
+                <button
+                    type="button"
+                    className="usuarios-saas-btn-acao"
+                    title="Editar usuário"
+                    aria-label={`Editar usuário ${usuario.nome || usuario.email}`}
+                    onClick={() =>
+                        navigate(`/operadores/${usuario.id}/editar`)
+                    }
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                    </svg>
+                </button>
+            )}
 
-                                                {podeAlterarStatus && (
-                                                    <button
-                                                        type="button"
-                                                        className={
-                                                            usuario.ativo
-                                                                ? "usuarios-saas-btn-danger"
-                                                                : "usuarios-saas-btn-success"
-                                                        }
-                                                        disabled={
-                                                            alterandoStatusId === usuario.id
-                                                        }
-                                                        onClick={() => alterarStatus(usuario)}
-                                                    >
-                                                        {alterandoStatusId === usuario.id
-                                                            ? "Aguarde..."
-                                                            : usuario.ativo
-                                                                ? "Desativar"
-                                                                : "Ativar"}
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </td>
-                                    )}
+            {podeAlterarStatus && (
+                <label
+                    className="form-switch-usuario"
+                    title={
+                        usuario.ativo
+                            ? "Desativar usuário"
+                            : "Ativar usuário"
+                    }
+                >
+                    <input
+                        type="checkbox"
+                        checked={Boolean(usuario.ativo)}
+                        disabled={alterandoStatusId === usuario.id}
+                        onChange={() => alterarStatus(usuario)}
+                        aria-label={
+                            usuario.ativo
+                                ? `Desativar usuário ${usuario.nome || usuario.email}`
+                                : `Ativar usuário ${usuario.nome || usuario.email}`
+                        }
+                    />
+
+                    <span className="slider-usuario"></span>
+                </label>
+            )}
+
+        </div>
+    </td>
+)}
+
                                 </tr>
                             ))
                         )}

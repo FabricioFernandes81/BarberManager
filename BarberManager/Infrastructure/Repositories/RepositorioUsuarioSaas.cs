@@ -127,5 +127,58 @@ on usuario.Id equals status.UsuarioId into statusJoin
             status.Ativo = ativo;
             status.DataAtualizacaoUtc = dataAtualizacaoUtc;
         }
+
+        public async Task<UsuarioSaasDetalheDto?> ObterPorIdAsync(
+    Guid usuarioId,
+    CancellationToken cancellationToken = default)
+        {
+            if (usuarioId == Guid.Empty)
+                return null;
+
+            var query =
+                from usuario in _dbContext.Users.AsNoTracking()
+
+                join usuarioRole in _dbContext.UserRoles.AsNoTracking()
+                    on usuario.Id equals usuarioRole.UserId
+
+                join role in _dbContext.Roles.AsNoTracking()
+                    on usuarioRole.RoleId equals role.Id
+
+                join status in _dbContext.UsuariosSaasStatus.AsNoTracking()
+                    on usuario.Id equals status.UsuarioId into statusJoin
+
+                from status in statusJoin.DefaultIfEmpty()
+
+                where usuario.Id == usuarioId
+                      && role.Contexto == ContextoRole.Saas
+
+                      // Garante exatamente uma Role no contexto SaaS.
+                      && _dbContext.UserRoles.Count(ur =>
+                          ur.UserId == usuario.Id &&
+                          _dbContext.Roles.Any(r =>
+                              r.Id == ur.RoleId &&
+                              r.Contexto == ContextoRole.Saas)) == 1
+
+                select new UsuarioSaasDetalheDto
+                {
+                    Id = usuario.Id,
+                    Nome = usuario.Nome ?? usuario.UserName,
+                    Email = usuario.Email,
+                    Telefone = usuario.PhoneNumber,
+
+                    RoleId = role.Id,
+                    Role = role.Name,
+                    RoleAtiva = role.Ativo,
+
+                    EmailConfirmado = usuario.EmailConfirmed,
+
+                    // Ausência de registro significa ativo,
+                    // mantendo compatibilidade com usuários antigos.
+                    Ativo = status == null || status.Ativo
+                };
+
+            return await query.FirstOrDefaultAsync(cancellationToken);
+        }
+
     }
 }

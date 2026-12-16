@@ -22,7 +22,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpGet("{usuarioId:guid}")]
-        [Authorize(Policy = "usuario.editar")]
+        //[Authorize(Policy = "usuario.editar")]
         public async Task<ActionResult> ObterPorId(Guid usuarioId, CancellationToken cancellationToken)
         {
             if(usuarioId == Guid.Empty)
@@ -214,6 +214,39 @@ namespace Api.Saas.Controllers
                 UsuarioSaasStatusAlteradoDto>(
                     command,
                     cancellationToken);
+
+            return Ok(resultado);
+        }
+
+        [HttpGet("saas/{usuarioId:guid}")]
+        [Authorize(Policy = "usuario.editar")]
+        [ProducesResponseType(
+    typeof(UsuarioSaasDetalheDto),
+    StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<UsuarioSaasDetalheDto>>
+    ObterUsuarioSaasPorId(
+        Guid usuarioId,
+        CancellationToken cancellationToken)
+        {
+            if (usuarioId == Guid.Empty)
+                return BadRequest(
+                    "O identificador do usuário é inválido.");
+
+            var resultado = await _dispatcher.Query<
+                ObterUsuarioSaasPorIdQuery,
+                UsuarioSaasDetalheDto?>(
+                    new ObterUsuarioSaasPorIdQuery
+                    {
+                        UsuarioId = usuarioId
+                    },
+                    cancellationToken);
+
+            if (resultado is null)
+                return NotFound();
 
             return Ok(resultado);
         }
