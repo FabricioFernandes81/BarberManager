@@ -279,5 +279,17 @@ namespace Infrastructure.Repositories
                 .Distinct()
                 .ToListAsync(cancellationToken);
         }
+
+
+        public async Task<List<Guid>> ObterIdsPermissoesRoleAsync(
+    Guid roleId,
+    CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.RolePermissaoDiretas
+                .AsNoTracking()
+                .Where(rp => rp.RoleId == roleId)
+                .Select(rp => rp.PermissaoId)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

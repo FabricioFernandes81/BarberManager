@@ -53,5 +53,9 @@ namespace Application.Interfaces
         Task<int> ContarPermissoesAsync(
     Guid roleId,
     CancellationToken cancellationToken = default);
+
+        Task<List<Guid>> ObterIdsPermissoesRoleAsync(
+    Guid roleId,
+    CancellationToken cancellationToken = default);
     }
 }
