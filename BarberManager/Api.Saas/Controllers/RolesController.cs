@@ -24,7 +24,7 @@ namespace Api.Saas.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-       // [Authorize(Policy = "role.visualizar")]
+        [Authorize(Policy = "role.visualizar")]
         public async Task<
             ActionResult<PagedResponse<List<RoleSaasListaDto>>>>
             ListarRolesSaas(
@@ -51,6 +51,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpGet("saas/permissoes-disponiveis")]
+        [Authorize(Policy = "role.visualizar")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -68,7 +69,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpGet("saas/{roleId:guid}")]
-        [Authorize(Policy = "usuario.visualizar")]
+        [Authorize(Policy = "role.visualizar")]
         [ProducesResponseType(
     typeof(RoleSaasDetalheDto),
     StatusCodes.Status200OK)]
@@ -99,7 +100,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpPost("saas")]
-        [Authorize(Policy = "usuario.visualizar")]
+        [Authorize(Policy = "role.criar")]
         [ProducesResponseType(
     typeof(RoleSaasCriadaDto),
     StatusCodes.Status201Created)]
@@ -124,7 +125,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpPut("saas/{roleId:guid}")]
-        [Authorize(Policy = "usuario.visualizar")]
+        [Authorize(Policy = "role.editar")]
         [ProducesResponseType(typeof(RoleSaasAtualizadaDto), StatusCodes.Status200OK)]
         public async Task<ActionResult<RoleSaasAtualizadaDto>> AtualizarRoleSaas(
     Guid roleId,
@@ -145,7 +146,7 @@ namespace Api.Saas.Controllers
         }
 
         [HttpPatch("saas/{roleId:guid}/status")]
-        [Authorize(Policy = "usuario.visualizar")]
+        [Authorize(Policy = "role.alterar_status")]
         [ProducesResponseType(typeof(RoleSaasAtualizadaDto), StatusCodes.Status200OK)]
         public async Task<ActionResult<RoleSaasAtualizadaDto>> AlterarStatusRoleSaas(
     Guid roleId,

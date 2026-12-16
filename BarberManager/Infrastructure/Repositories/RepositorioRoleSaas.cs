@@ -261,5 +261,23 @@ namespace Infrastructure.Repositories
                     rp => rp.RoleId == roleId,
                     cancellationToken);
         }
+
+
+        public async Task<List<string>> ObterCodigosPermissoesSaasAsync(
+    IReadOnlyCollection<Guid> permissaoIds,
+    CancellationToken cancellationToken = default)
+        {
+            if (permissaoIds is null || permissaoIds.Count == 0)
+                return new List<string>();
+
+            return await _dbContext.Permissoes
+                .AsNoTracking()
+                .Where(p =>
+                    permissaoIds.Contains(p.Id) &&
+                    p.Contexto == ContextoPermissao.Saas)
+                .Select(p => p.Codigo)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+        }
     }
 }

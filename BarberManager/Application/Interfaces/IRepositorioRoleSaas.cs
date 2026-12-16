@@ -27,6 +27,10 @@ namespace Application.Interfaces
             IReadOnlyCollection<Guid> permissaoIds,
             CancellationToken cancellationToken = default);
 
+        Task<List<string>> ObterCodigosPermissoesSaasAsync(
+    IReadOnlyCollection<Guid> permissaoIds,
+    CancellationToken cancellationToken = default);
+
         Task AssociarPermissoesAsync(
             Guid roleId,
             IReadOnlyCollection<Guid> permissaoIds,

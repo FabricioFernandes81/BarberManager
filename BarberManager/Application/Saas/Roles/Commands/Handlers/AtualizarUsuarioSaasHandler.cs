@@ -17,6 +17,7 @@ namespace Application.Saas.Usuarios.Commands.Handlers
         private readonly UserManager<Usuario> _userManager;
         private readonly RoleManager<RoleEntity> _roleManager;
 
+
         public AtualizarUsuarioSaasHandler(
             UserManager<Usuario> userManager,
             RoleManager<RoleEntity> roleManager)

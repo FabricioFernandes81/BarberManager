@@ -1,5 +1,6 @@
 ﻿using Application.Common.Exceptions;
 using Application.Common.Middlewares.Handler;
+using Application.Common.Security;
 using Application.Interfaces;
 using Application.Saas.Roles.DTOs;
 using Domain.Enums.AuthUsers;
@@ -13,13 +14,19 @@ namespace Application.Saas.Roles.Commands.Handlers
     {
         private readonly IRepositorioRoleSaas _repositorio;
         private readonly RoleManager<RoleEntity> _roleManager;
+        private readonly IUsuarioLogado _usuarioLogado;
+        private readonly IResolvedorPermissoes _resolvedorPermissoes;
 
         public CriarRoleSaasHandler(
-            IRepositorioRoleSaas repositorio,
-              RoleManager<RoleEntity> roleManager)
+    IRepositorioRoleSaas repositorio,
+    RoleManager<RoleEntity> roleManager,
+    IUsuarioLogado usuarioLogado,
+    IResolvedorPermissoes resolvedorPermissoes)
         {
             _repositorio = repositorio;
             _roleManager = roleManager;
+            _usuarioLogado = usuarioLogado;
+            _resolvedorPermissoes = resolvedorPermissoes;
         }
 
         public async Task<RoleSaasCriadaDto> Handle(
@@ -63,6 +70,38 @@ namespace Application.Saas.Roles.Commands.Handlers
                 throw ErroValidacao(
                     "Uma ou mais permissões informadas não existem " +
                     "ou não pertencem ao contexto SaaS.");
+            }
+            if (!_usuarioLogado.IsAuthenticated ||
+    _usuarioLogado.UsuarioId == Guid.Empty)
+            {
+                throw ErroValidacao(
+                    "Não foi possível identificar o usuário autenticado.");
+            }
+
+            var permissoesUsuario =
+                await _resolvedorPermissoes.ObterCodigosAsync(
+                    _usuarioLogado.UsuarioId,
+                    ContextoRole.Saas,
+                    cancellationToken);
+
+            var codigosSolicitados =
+                await _repositorio.ObterCodigosPermissoesSaasAsync(
+                    permissaoIds,
+                    cancellationToken);
+
+            var permissoesPermitidas = new HashSet<string>(
+                permissoesUsuario,
+                StringComparer.OrdinalIgnoreCase);
+
+            var possuiPermissaoNaoAutorizada =
+                codigosSolicitados.Any(codigo =>
+                    !permissoesPermitidas.Contains(codigo));
+
+            if (possuiPermissaoNaoAutorizada)
+            {
+                throw ErroValidacao(
+                    "Você não possui autorização para atribuir " +
+                    "uma ou mais permissões informadas.");
             }
 
             var role = new RoleEntity
