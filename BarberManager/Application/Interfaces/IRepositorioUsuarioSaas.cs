@@ -25,5 +25,9 @@ namespace Application.Interfaces
         Task<UsuarioSaasDetalheDto?> ObterPorIdAsync(
     Guid usuarioId,
     CancellationToken cancellationToken = default);
+
+        Task<bool> PodeAutenticarSaasAsync(
+    Guid usuarioId,
+    CancellationToken cancellationToken = default);
     }
 }

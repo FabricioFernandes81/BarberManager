@@ -180,5 +180,52 @@ on usuario.Id equals status.UsuarioId into statusJoin
             return await query.FirstOrDefaultAsync(cancellationToken);
         }
 
+
+        public async Task<bool> PodeAutenticarSaasAsync(
+    Guid usuarioId,
+    CancellationToken cancellationToken = default)
+        {
+            if (usuarioId == Guid.Empty)
+                return false;
+
+            // Confirma que o usuário ainda existe.
+            var usuarioExiste = await _dbContext.Users
+                .AsNoTracking()
+                .AnyAsync(
+                    usuario => usuario.Id == usuarioId,
+                    cancellationToken);
+
+            if (!usuarioExiste)
+                return false;
+
+            // Ausência de registro de status significa ativo,
+            // mantendo a compatibilidade existente.
+            var status = await _dbContext.UsuariosSaasStatus
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    x => x.UsuarioId == usuarioId,
+                    cancellationToken);
+
+            if (status is not null && !status.Ativo)
+                return false;
+
+            // Recupera as Roles SaaS vinculadas ao usuário.
+            var rolesSaas = await (
+                from usuarioRole in _dbContext.UserRoles.AsNoTracking()
+                join role in _dbContext.Roles.AsNoTracking()
+                    on usuarioRole.RoleId equals role.Id
+                where usuarioRole.UserId == usuarioId
+                      && role.Contexto == ContextoRole.Saas
+                select new
+                {
+                    role.Ativo
+                }
+            ).ToListAsync(cancellationToken);
+
+            // Exige exatamente uma Role SaaS ativa.
+            return rolesSaas.Count == 1 &&
+                   rolesSaas[0].Ativo;
+        }
+
     }
 }

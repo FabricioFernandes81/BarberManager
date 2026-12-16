@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Application.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -80,9 +81,11 @@ public static class JwtAuthenticationExtensions
 
                 options.Events = new JwtBearerEvents
                 {
-                    OnTokenValidated = context =>
+                    OnTokenValidated = async context =>
                     {
-                        var tipoToken = context.Principal?
+                        var principal = context.Principal;
+
+                        var tipoToken = principal?
                             .FindFirst("tipoUsuario")?.Value;
 
                         if (!string.Equals(
@@ -92,9 +95,47 @@ public static class JwtAuthenticationExtensions
                         {
                             context.Fail(
                                 "Tipo de token não autorizado para esta API.");
+
+                            return;
                         }
 
-                        return Task.CompletedTask;
+                        // A validação dinâmica adicional é exclusiva do SaaS.
+                        if (!string.Equals(
+                            tipoUsuario,
+                            "Saas",
+                            StringComparison.Ordinal))
+                        {
+                            return;
+                        }
+
+                        var usuarioIdClaim = principal?
+                            .FindFirst("usuarioId")?.Value;
+
+                        if (!Guid.TryParse(
+                            usuarioIdClaim,
+                            out var usuarioId) ||
+                            usuarioId == Guid.Empty)
+                        {
+                            context.Fail(
+                                "Identificação do usuário inválida.");
+
+                            return;
+                        }
+
+                        var repositorio = context.HttpContext
+                            .RequestServices
+                            .GetRequiredService<IRepositorioUsuarioSaas>();
+
+                        var podeAutenticar =
+                            await repositorio.PodeAutenticarSaasAsync(
+                                usuarioId,
+                                context.HttpContext.RequestAborted);
+
+                        if (!podeAutenticar)
+                        {
+                            context.Fail(
+                                "Usuário ou perfil SaaS inativo ou inválido.");
+                        }
                     }
                 };
             });
