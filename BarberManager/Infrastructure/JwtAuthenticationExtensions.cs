@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces;
+using Domain.Enums.AuthUsers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
@@ -135,6 +136,54 @@ public static class JwtAuthenticationExtensions
                         {
                             context.Fail(
                                 "Usuário ou perfil SaaS inativo ou inválido.");
+
+                            return;
+                        }
+
+                        // Recupera o resolvedor de permissões.
+                        var resolvedorPermissoes = context.HttpContext
+                            .RequestServices
+                            .GetRequiredService<IResolvedorPermissoes>();
+
+                        // Consulta as permissões atuais no banco.
+                        var permissoesAtuais =
+                            await resolvedorPermissoes.ObterCodigosAsync(
+                                usuarioId,
+                                ContextoRole.Saas,
+                                context.HttpContext.RequestAborted);
+
+                        // Localiza a identidade autenticada.
+                        var identidade = principal?.Identities
+                            .FirstOrDefault(identity => identity.IsAuthenticated);
+
+                        if (identidade is null)
+                        {
+                            context.Fail(
+                                "Não foi possível identificar a identidade autenticada.");
+
+                            return;
+                        }
+
+                        // Remove as permissões antigas presentes no JWT
+                        // de todas as identidades do principal.
+                        foreach (var identity in principal!.Identities)
+                        {
+                            var claimsAntigas = identity.Claims
+                                .Where(claim => claim.Type == "permissao")
+                                .ToList();
+
+                            foreach (var claim in claimsAntigas)
+                            {
+                                identity.RemoveClaim(claim);
+                            }
+                        }
+
+                        // Adiciona as permissões efetivas atuais.
+                        foreach (var codigo in permissoesAtuais.Distinct(
+                            StringComparer.Ordinal))
+                        {
+                            identidade.AddClaim(
+                                new Claim("permissao", codigo));
                         }
                     }
                 };
