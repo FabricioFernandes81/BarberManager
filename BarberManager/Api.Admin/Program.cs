@@ -135,6 +135,17 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", builder =>
+    {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
+
 // ==========================================
 // 7. Pipeline HTTP
 // ==========================================
@@ -159,7 +170,7 @@ if (app.Environment.IsDevelopment())
             "Barber Shop API Admin v1");
     });
 }
-
+app.UseCors("AllowAll");
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
