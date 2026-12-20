@@ -6,6 +6,10 @@ import ClientLayout from "../layouts/ClientLayout";
 import AdminLayout from "../layouts/AdminLayout";
 
 import RoutePlaceholder from "../components/common/RoutePlaceholder";
+import AdminLoginPage from "../pages/auth/AdminLoginPage";
+import ClienteLoginPage from "../pages/auth/ClienteLoginPage";
+
+
 
 function AppRoutes() {
     return (
@@ -46,14 +50,9 @@ function AppRoutes() {
 
             {/* Autenticação do cliente */}
             <Route
-                path="/cliente/login"
-                element={
-                    <RoutePlaceholder
-                        title="Login do cliente"
-                        description="Autenticação da área do cliente."
-                    />
-                }
-            />
+                    path="/cliente/login"
+                    element={<ClienteLoginPage />}
+                />
 
             {/* Área do cliente */}
             <Route element={<ClientLayout />}>
@@ -80,14 +79,9 @@ function AppRoutes() {
 
             {/* Autenticação administrativa */}
             <Route
-                path="/admin/login"
-                element={
-                    <RoutePlaceholder
-                        title="Login administrativo"
-                        description="Autenticação de administradores e profissionais."
+                        path="/admin/login"
+                        element={<AdminLoginPage />}
                     />
-                }
-            />
 
             {/* Painel administrativo */}
             <Route element={<AdminLayout />}>

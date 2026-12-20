@@ -8,6 +8,7 @@ const TIPO_SESSAO = "cliente";
 export async function loginCliente(email, senha) {
     const resultado = await apiClienteRequest("/api/Auth/login", {
         method: "POST",
+          skipAuth: true,
         headers: {
             "Content-Type": "application/json"
         },

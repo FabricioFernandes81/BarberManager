@@ -8,6 +8,7 @@ const TIPO_SESSAO = "admin";
 export async function loginAdmin(email, senha) {
     const resultado = await apiAdminRequest("/api/Auth/login", {
         method: "POST",
+        skipAuth: true,
         headers: {
             "Content-Type": "application/json"
         },
