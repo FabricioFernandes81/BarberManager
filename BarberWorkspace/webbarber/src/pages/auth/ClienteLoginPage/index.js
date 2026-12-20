@@ -24,15 +24,15 @@ const dispatch = useDispatch();
             const resultado = await ClienteAuthService.login(email, senha);
 
             if (!resultado.sucesso || !resultado.accessToken) {
-                setErro(resultado.mensagem || "Não foi possível realizar o login.");
-                return;
-            }
+    setErro(resultado.mensagem || "Não foi possível realizar o login.");
+    return;
+}
 
-           dispatch(
-                authLoginSuccess("cliente", resultado.expiraEm)
-            );
+dispatch(
+    authLoginSuccess("cliente", resultado.expiraEm)
+);
 
-            navigate("/cliente", { replace: true });
+navigate("/cliente", { replace: true });
         } catch (error) {
             setErro(error.message || "Erro ao realizar login.");
         } finally {

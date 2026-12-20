@@ -38,15 +38,15 @@ function AdminLoginPage() {
             }
 
             if (!resultado.sucesso || !resultado.accessToken) {
-                setErro(resultado.mensagem || "Não foi possível realizar o login.");
-                return;
-            }
+    setErro(resultado.mensagem || "Não foi possível realizar o login.");
+    return;
+}
 
-            dispatch(
-                    authLoginSuccess("admin", resultado.expiraEm)
-                );
+dispatch(
+    authLoginSuccess("admin", resultado.expiraEm)
+);
 
-                navigate("/admin", { replace: true });
+navigate("/admin", { replace: true });
         } catch (error) {
             setErro(error.message || "Erro ao realizar login.");
         } finally {
