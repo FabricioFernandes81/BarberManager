@@ -1,6 +1,12 @@
 
 import { handlerResponse } from "./HandlerResponse";
-import { obterAccessToken } from "../auth/SessionStorage";
+import {
+    obterAccessToken,
+    limparSessao
+} from "../auth/SessionStorage";
+
+import Store from "../../store/Store";
+import { authLogout } from "../../store/auth/authActions";
 
 export async function apiRequest(
     baseUrl,
@@ -34,6 +40,16 @@ export async function apiRequest(
             headers
         }
     );
+
+    // Encerra somente a sessão relacionada à requisição.
+    if (
+        response.status === 401 &&
+        !skipAuth &&
+        (tipoSessao === "admin" || tipoSessao === "cliente")
+    ) {
+        limparSessao(tipoSessao);
+        Store.dispatch(authLogout(tipoSessao));
+    }
 
     return handlerResponse(response);
 }
