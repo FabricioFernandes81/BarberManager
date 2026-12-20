@@ -1,8 +1,19 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+import { render, screen } from "@testing-library/react";
+
+import App from "./App";
+import AppProviders from "./app/providers/AppProviders";
+
+test("renders the BarberManager public page", () => {
+    render(
+        <AppProviders>
+            <App />
+        </AppProviders>
+    );
+
+    expect(
+        screen.getByRole("heading", {
+            name: "BarberManager"
+        })
+    ).toBeInTheDocument();
 });
