@@ -1,13 +1,14 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
+import { useDispatch } from "react-redux";
+import { authLoginSuccess } from "../../../store/auth/authActions";
 import ClienteAuthService from "../../../services/auth/ClienteAuthService";
 import "../../styles/LoginPages.css";
 
 function ClienteLoginPage() {
     const navigate = useNavigate();
-
+const dispatch = useDispatch();
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
     const [carregando, setCarregando] = useState(false);
@@ -26,6 +27,10 @@ function ClienteLoginPage() {
                 setErro(resultado.mensagem || "Não foi possível realizar o login.");
                 return;
             }
+
+           dispatch(
+                authLoginSuccess("cliente", resultado.expiraEm)
+            );
 
             navigate("/cliente", { replace: true });
         } catch (error) {

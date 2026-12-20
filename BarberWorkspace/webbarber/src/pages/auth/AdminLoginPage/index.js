@@ -1,13 +1,18 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { authLoginSuccess } from "../../../store/auth/authActions";
 
 import AdminAuthService from "../../../services/auth/AdminAuthService";
 import "../../styles/LoginPages.css";
 
+
+
+
 function AdminLoginPage() {
     const navigate = useNavigate();
-
+    const dispatch = useDispatch();
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
     const [carregando, setCarregando] = useState(false);
@@ -37,7 +42,11 @@ function AdminLoginPage() {
                 return;
             }
 
-            navigate("/admin", { replace: true });
+            dispatch(
+                    authLoginSuccess("admin", resultado.expiraEm)
+                );
+
+                navigate("/admin", { replace: true });
         } catch (error) {
             setErro(error.message || "Erro ao realizar login.");
         } finally {

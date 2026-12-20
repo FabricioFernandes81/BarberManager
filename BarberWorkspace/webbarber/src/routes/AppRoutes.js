@@ -8,7 +8,7 @@ import AdminLayout from "../layouts/AdminLayout";
 import RoutePlaceholder from "../components/common/RoutePlaceholder";
 import AdminLoginPage from "../pages/auth/AdminLoginPage";
 import ClienteLoginPage from "../pages/auth/ClienteLoginPage";
-
+import ProtectedRoute from "../components/common/ProtectedRoute";
 
 
 function AppRoutes() {
@@ -55,27 +55,34 @@ function AppRoutes() {
                 />
 
             {/* Área do cliente */}
-            <Route element={<ClientLayout />}>
-                <Route
-                    path="/cliente"
-                    element={
-                        <RoutePlaceholder
-                            title="Área do cliente"
-                            description="Página inicial do cliente."
-                        />
-                    }
+            <Route element={
+    <ProtectedRoute
+        tipo="cliente"
+        redirectTo="/cliente/login"
+    />
+}>
+    <Route element={<ClientLayout />}>
+        <Route
+            path="/cliente"
+            element={
+                <RoutePlaceholder
+                    title="Área do cliente"
+                    description="Página inicial do cliente."
                 />
+            }
+        />
 
-                <Route
-                    path="/cliente/agendamentos"
-                    element={
-                        <RoutePlaceholder
-                            title="Meus agendamentos"
-                            description="Consulta dos agendamentos do cliente."
-                        />
-                    }
+        <Route
+            path="/cliente/agendamentos"
+            element={
+                <RoutePlaceholder
+                    title="Meus agendamentos"
+                    description="Consulta dos agendamentos do cliente."
                 />
-            </Route>
+            }
+        />
+    </Route>
+</Route>
 
             {/* Autenticação administrativa */}
             <Route
@@ -84,37 +91,44 @@ function AppRoutes() {
                     />
 
             {/* Painel administrativo */}
-            <Route element={<AdminLayout />}>
-                <Route
-                    path="/admin"
-                    element={
-                        <RoutePlaceholder
-                            title="Dashboard"
-                            description="Visão geral da barbearia."
-                        />
-                    }
+          <Route element={
+    <ProtectedRoute
+        tipo="admin"
+        redirectTo="/admin/login"
+    />
+}>
+    <Route element={<AdminLayout />}>
+        <Route
+            path="/admin"
+            element={
+                <RoutePlaceholder
+                    title="Dashboard"
+                    description="Visão geral da barbearia."
                 />
+            }
+        />
 
-                <Route
-                    path="/admin/agenda"
-                    element={
-                        <RoutePlaceholder
-                            title="Agenda"
-                            description="Gestão dos agendamentos."
-                        />
-                    }
+        <Route
+            path="/admin/agenda"
+            element={
+                <RoutePlaceholder
+                    title="Agenda"
+                    description="Gestão dos agendamentos."
                 />
+            }
+        />
 
-                <Route
-                    path="/admin/clientes"
-                    element={
-                        <RoutePlaceholder
-                            title="Clientes"
-                            description="Gestão dos clientes da barbearia."
-                        />
-                    }
+        <Route
+            path="/admin/clientes"
+            element={
+                <RoutePlaceholder
+                    title="Clientes"
+                    description="Gestão dos clientes da barbearia."
                 />
-            </Route>
+            }
+        />
+    </Route>
+</Route>
 
             {/* Rota não encontrada */}
             <Route
