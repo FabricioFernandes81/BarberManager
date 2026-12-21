@@ -44,6 +44,37 @@ async listarProfissionais(slug, servicoId) {
             method: "GET"
         }
     );
+},
+async listarDisponibilidade(
+    slug,
+    servicoId,
+    profissionalId,
+    data,
+    signal
+) {
+    if (!slug?.trim()) {
+        throw new Error("Slug da barbearia não informado.");
+    }
+
+    if (!servicoId || !profissionalId) {
+        throw new Error("Serviço e profissional devem ser informados.");
+    }
+
+    if (!data) {
+        throw new Error("Data para consulta não informada.");
+    }
+
+    const url =
+        `${BASE_URL}/${encodeURIComponent(slug.trim())}` +
+        `/servicos/${servicoId}` +
+        `/profissionais/${profissionalId}` +
+        `/disponibilidade?data=${encodeURIComponent(data)}`;
+
+    return apiClienteRequest(url, {
+        method: "GET",
+        signal,
+        skipAuth: true
+    });
 }
 
 };

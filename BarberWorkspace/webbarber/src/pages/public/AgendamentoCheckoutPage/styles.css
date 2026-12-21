@@ -186,3 +186,117 @@
         align-items: flex-start;
     }
 }
+
+
+
+.checkout-disponibilidade {
+    margin-top: 24px;
+    padding: 28px;
+    background: var(--bm-surface, #202020);
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 14px;
+}
+
+.checkout-disponibilidade h2,
+.checkout-horarios h3 {
+    margin-top: 0;
+    color: var(--bm-text, #ffffff);
+}
+
+.checkout-data-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 320px;
+    margin-top: 24px;
+}
+
+.checkout-data-container label {
+    color: var(--bm-text-secondary, #cccccc);
+    font-weight: 600;
+}
+
+.checkout-data-container input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 8px;
+    background: var(--bm-background, #151515);
+    color: var(--bm-text, #ffffff);
+    font: inherit;
+}
+
+.checkout-horarios {
+    margin-top: 32px;
+}
+
+.checkout-horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.checkout-horario {
+    padding: 13px 10px;
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 8px;
+    background: var(--bm-background, #151515);
+    color: var(--bm-text, #ffffff);
+    cursor: pointer;
+    font-size: 15px;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.checkout-horario:hover {
+    border-color: var(--bm-accent, #b58b55);
+}
+
+.checkout-horario.selecionado {
+    background: var(--bm-accent, #b58b55);
+    border-color: var(--bm-accent, #b58b55);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.checkout-status {
+    color: var(--bm-text-secondary, #cccccc);
+}
+
+.checkout-erro {
+    color: #e57373;
+}
+
+.checkout-horario-selecionado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px solid var(--bm-accent, #b58b55);
+    border-radius: 8px;
+    color: var(--bm-text, #ffffff);
+}
+
+.checkout-horario-selecionado span {
+    color: var(--bm-accent, #b58b55);
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .checkout-disponibilidade {
+        padding: 20px 16px;
+    }
+
+    .checkout-horarios-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .checkout-horario {
+        padding: 12px 6px;
+        font-size: 14px;
+    }
+}

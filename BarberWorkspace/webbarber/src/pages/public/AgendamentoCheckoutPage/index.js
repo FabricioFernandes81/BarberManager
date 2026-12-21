@@ -1,7 +1,21 @@
 
+import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
+import BarbeariaPublicaService
+    from "../../../services/public/BarbeariaPublicaService";
+
 import "./styles.css";
+
+function obterDataLocal() {
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoje.getDate()).padStart(2, "0");
+
+    return `${ano}-${mes}-${dia}`;
+}
 
 function formatarValor(valor) {
     return new Intl.NumberFormat("pt-BR", {
@@ -27,12 +41,32 @@ function formatarDuracao(minutos) {
         : `${horas}h ${restante}min`;
 }
 
+function formatarHorario(dataHora) {
+    return new Intl.DateTimeFormat("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit"
+    }).format(new Date(dataHora));
+}
+
 function AgendamentoCheckoutPage() {
     const { slug } = useParams();
     const location = useLocation();
 
     const servico = location.state?.servico;
     const profissional = location.state?.profissional;
+
+    const [dataSelecionada, setDataSelecionada] =
+        useState(obterDataLocal);
+
+    const [horarios, setHorarios] = useState([]);
+    const [horarioSelecionado, setHorarioSelecionado] =
+        useState(null);
+
+    const [carregandoHorarios, setCarregandoHorarios] =
+        useState(false);
+
+    const [erroDisponibilidade, setErroDisponibilidade] =
+        useState("");
 
     const valor =
         profissional?.valorPersonalizado ??
@@ -43,6 +77,67 @@ function AgendamentoCheckoutPage() {
         profissional?.duracaoPersonalizada ??
         servico?.duracaoMinutos ??
         0;
+
+    useEffect(() => {
+        if (
+            !slug ||
+            !servico?.id ||
+            !profissional?.id ||
+            !dataSelecionada
+        ) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        async function consultarDisponibilidade() {
+            setCarregandoHorarios(true);
+            setErroDisponibilidade("");
+            setHorarios([]);
+            setHorarioSelecionado(null);
+
+            try {
+                const resultado =
+                    await BarbeariaPublicaService.listarDisponibilidade(
+                        slug,
+                        servico.id,
+                        profissional.id,
+                        dataSelecionada,
+                        controller.signal
+                    );
+
+                if (controller.signal.aborted) {
+                    return;
+                }
+
+                setHorarios(resultado?.horarios ?? []);
+            } catch (error) {
+                if (controller.signal.aborted) {
+                    return;
+                }
+
+                setErroDisponibilidade(
+                    error.message ||
+                    "Não foi possível consultar os horários disponíveis."
+                );
+            } finally {
+                if (!controller.signal.aborted) {
+                    setCarregandoHorarios(false);
+                }
+            }
+        }
+
+        consultarDisponibilidade();
+
+        return () => {
+            controller.abort();
+        };
+    }, [
+        slug,
+        servico?.id,
+        profissional?.id,
+        dataSelecionada
+    ]);
 
     if (!servico || !profissional) {
         return (
@@ -84,7 +179,7 @@ function AgendamentoCheckoutPage() {
                 <h1>Agendamento online</h1>
 
                 <p>
-                    Estamos preparando seu agendamento.
+                    Escolha a data e o horário para seu atendimento.
                 </p>
             </header>
 
@@ -96,7 +191,7 @@ function AgendamentoCheckoutPage() {
 
                 <div className="checkout-progresso-linha" />
 
-                <div className="checkout-progresso-item">
+                <div className="checkout-progresso-item ativo">
                     <span>2</span>
                     <small>Data e horário</small>
                 </div>
@@ -133,17 +228,90 @@ function AgendamentoCheckoutPage() {
                 </div>
             </div>
 
-            <div className="checkout-proxima-etapa">
-                <h2>Próxima etapa</h2>
+            <div className="checkout-disponibilidade">
+                <h2>Escolha uma data</h2>
 
-                <p>
-                    Agora vamos consultar a disponibilidade real
-                    da agenda para você escolher uma data e horário.
-                </p>
+                <div className="checkout-data-container">
+                    <label htmlFor="dataAgendamento">
+                        Data do atendimento
+                    </label>
 
-                <span className="checkout-em-desenvolvimento">
-                    Seleção de data e horário será integrada na próxima etapa.
-                </span>
+                    <input
+                        id="dataAgendamento"
+                        type="date"
+                        min={obterDataLocal()}
+                        value={dataSelecionada}
+                        onChange={(event) =>
+                            setDataSelecionada(event.target.value)
+                        }
+                    />
+                </div>
+
+                <div className="checkout-horarios">
+                    <h3>Horários disponíveis</h3>
+
+                    {carregandoHorarios && (
+                        <p className="checkout-status">
+                            Consultando disponibilidade...
+                        </p>
+                    )}
+
+                    {!carregandoHorarios && erroDisponibilidade && (
+                        <p className="checkout-erro">
+                            {erroDisponibilidade}
+                        </p>
+                    )}
+
+                    {!carregandoHorarios &&
+                        !erroDisponibilidade &&
+                        horarios.length === 0 && (
+                            <p className="checkout-status">
+                                Não existem horários disponíveis para
+                                esta data. Escolha outro dia.
+                            </p>
+                        )}
+
+                    {!carregandoHorarios &&
+                        !erroDisponibilidade &&
+                        horarios.length > 0 && (
+                            <div className="checkout-horarios-grid">
+                                {horarios.map((horario, index) => {
+                                    const selecionado =
+                                        horarioSelecionado?.dataHoraInicio ===
+                                        horario.dataHoraInicio;
+
+                                    return (
+                                        <button
+                                            key={`${horario.dataHoraInicio}-${index}`}
+                                            type="button"
+                                            className={`checkout-horario ${
+                                                selecionado ? "selecionado" : ""
+                                            }`}
+                                            onClick={() =>
+                                                setHorarioSelecionado(horario)
+                                            }
+                                        >
+                                            {formatarHorario(
+                                                horario.dataHoraInicio
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                </div>
+
+                {horarioSelecionado && (
+                    <div className="checkout-horario-selecionado">
+                        <strong>Horário selecionado</strong>
+
+                        <span>
+                            {formatarHorario(
+                                horarioSelecionado.dataHoraInicio
+                            )}
+                        </span>
+                    </div>
+                )}
             </div>
         </section>
     );
