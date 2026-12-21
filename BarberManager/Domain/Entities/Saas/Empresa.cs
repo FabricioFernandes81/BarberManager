@@ -13,6 +13,8 @@ namespace Domain.Entities.Saas
 
         public string? RazaoSocial { get; set; } = null!;
         public string NomeFantasia { get; set; } = null!;
+        public string Slug { get; set; } = string.Empty;
+
         public string? Cnpj { get; set; } = null!;
         public string Email { get; set; } = null!;
         public string Telefone { get; set; } = null!;

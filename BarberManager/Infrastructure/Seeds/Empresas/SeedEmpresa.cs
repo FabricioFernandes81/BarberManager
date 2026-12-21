@@ -43,6 +43,7 @@ namespace Infrastructure.Seeds.Empresas
             {
                 Id = Empresa1,
                 RazaoSocial = "Barbearia Vintage LTDA",
+                Slug = "barbearia-vintage-00000001",
                 NomeFantasia = "Barbearia Vintage",
                 Cnpj = "85.804.648/0001-73",
                 Email = "contato@barbeariavintage.com.br",
@@ -55,6 +56,7 @@ namespace Infrastructure.Seeds.Empresas
             {
                 Id = Empresa2,
                 RazaoSocial = "Old School Barber LTDA",
+                Slug = "old-school-barber-00000002",
                 NomeFantasia = "Old School Barber",
                 Cnpj = "80.856.888/0001-06",
                 Email = "contato@oldschoolbarber.com.br",
@@ -67,6 +69,7 @@ namespace Infrastructure.Seeds.Empresas
             {
                 Id = Empresa3,
                 RazaoSocial = "Black Beard Barber LTDA",
+                Slug = "black-beard-barber-00000003",
                 NomeFantasia = "Black Beard Barber",
                 Cnpj = "21.416.493/0001-15",
                 Email = "contato@blackbeard.com.br",
@@ -79,6 +82,7 @@ namespace Infrastructure.Seeds.Empresas
             {
                 Id = Empresa4,
                 RazaoSocial = "Império Barber LTDA",
+                Slug = "imperio-barber-00000004",
                 NomeFantasia = "Império Barber",
                 Cnpj = "01.985.559/0001-80",
                 Email = "contato@imperiobarber.com.br",
@@ -91,6 +95,7 @@ namespace Infrastructure.Seeds.Empresas
             {
                 Id = Empresa5,
                 RazaoSocial = "Dom Corte LTDA",
+                Slug = "dom-corte-00000005",
                 NomeFantasia = "Dom Corte",
                 Cnpj = "38.170.265/0001-00",
                 Email = "contato@domcorte.com.br",
@@ -103,6 +108,7 @@ namespace Infrastructure.Seeds.Empresas
             {
                 Id = Empresa6,
                 RazaoSocial = "Prime Barber Club LTDA",
+                Slug = "prime-barber-club-00000006",
                 NomeFantasia = "Prime Barber Club",
                 Cnpj = "76.676.405/0001-06",
                 Email = "contato@primebarber.com.br",

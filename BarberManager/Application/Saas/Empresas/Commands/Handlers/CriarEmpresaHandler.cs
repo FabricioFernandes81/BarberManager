@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Application.Saas.Empresas.Services;
 
 namespace Application.Saas.Empresas.Commands.Handlers
 {
@@ -239,6 +240,7 @@ namespace Application.Saas.Empresas.Commands.Handlers
                 var empresa = new Empresa
                 {
                     NomeFantasia = command.NomeBarbearia.Trim(),
+                 
                     RazaoSocial = command.NomeBarbearia.Trim(),
                     Cnpj = null!,
                     Email = email,
@@ -246,7 +248,9 @@ namespace Application.Saas.Empresas.Commands.Handlers
                     Ativa = StatusGeral.Ativo,
                     ResponsavelId = responsavel.Id
                 };
-
+                empresa.Slug = SlugGenerator.Gerar(
+    empresa.NomeFantasia,
+    empresa.Id);
                 empresaIdCriada = empresa.Id;
 
                 var ehTrial = plano.EhTrial;

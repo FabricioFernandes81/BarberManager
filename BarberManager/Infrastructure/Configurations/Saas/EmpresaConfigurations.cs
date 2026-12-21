@@ -24,6 +24,14 @@ namespace Infrastructure.Configurations.Saas
 
             builder.Property(x => x.Cnpj)
                 .IsRequired(false);
+
+            builder.Property(x => x.Slug)
+    .IsRequired()
+    .HasMaxLength(160);
+
+            builder.HasIndex(x => x.Slug)
+                .IsUnique()
+                .HasDatabaseName("UX_Empresas_Slug");
         }
     }
 
