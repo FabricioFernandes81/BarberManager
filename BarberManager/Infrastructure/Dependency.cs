@@ -30,6 +30,7 @@ using Infrastructure.Repositories.Financeiro;
 using Infrastructure.Repositories.Interfaces;
 using Infrastructure.Repositories.Notificacoes;
 using Infrastructure.Repositories.Produtos;
+using Infrastructure.Repositories.Publico;
 using Infrastructure.Repositories.Servicos;
 using Infrastructure.Repositories.Vendas;
 using Infrastructure.Seeds.Operacional;
@@ -225,6 +226,13 @@ namespace Infrastructure
             services.AddScoped<
     IRepositorioRoleSaas,
     RepositorioRoleSaas>();
+
+
+            services.AddScoped<
+    IRepositorioBarbeariaPublica,
+    RepositorioBarbeariaPublica>();
+
+
             services.Configure<EvolutionOptions>(
     configuration.GetSection(EvolutionOptions.SectionName));
 

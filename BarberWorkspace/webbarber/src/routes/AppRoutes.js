@@ -9,7 +9,7 @@ import RoutePlaceholder from "../components/common/RoutePlaceholder";
 import AdminLoginPage from "../pages/auth/AdminLoginPage";
 import ClienteLoginPage from "../pages/auth/ClienteLoginPage";
 import ProtectedRoute from "../components/common/ProtectedRoute";
-
+import BarbeariaPage from "../pages/public/BarbeariaPublicaPage";
 
 function AppRoutes() {
     return (
@@ -28,14 +28,9 @@ function AppRoutes() {
                 />
 
                 <Route
-                    path="/b/:slug"
-                    element={
-                        <RoutePlaceholder
-                            title="Página da barbearia"
-                            description="Informações públicas da barbearia."
-                        />
-                    }
-                />
+                        path="/b/:slug"
+                        element={<BarbeariaPage />}
+                    />
 
                 <Route
                     path="/b/:slug/agendar"

@@ -19,5 +19,12 @@ namespace Application.Interfaces.Servicos
     Guid empresaId,
     string? searchTerm,
     CancellationToken cancellationToken);
+
+        Task<IReadOnlyCollection<Servico>>
+    ListarDisponiveisAgendamentoOnlineAsync(
+        Guid empresaId,
+        CancellationToken cancellationToken);
     }
+
+
 }

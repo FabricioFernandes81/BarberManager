@@ -1,0 +1,107 @@
+
+.barbearia-publica {
+    width: 100%;
+    min-height: 400px;
+    padding: 40px 20px;
+    box-sizing: border-box;
+}
+
+.barbearia-card {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: var(--bm-surface, #202020);
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+.barbearia-logo-container {
+    flex-shrink: 0;
+}
+
+.barbearia-logo,
+.barbearia-logo-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+}
+
+.barbearia-logo {
+    object-fit: cover;
+}
+
+.barbearia-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bm-accent, #b58b55);
+    color: #ffffff;
+    font-size: 48px;
+    font-weight: 700;
+}
+
+.barbearia-informacoes h1 {
+    margin: 0 0 16px;
+    color: var(--bm-text, #ffffff);
+    font-size: 28px;
+}
+
+.barbearia-informacoes p {
+    margin: 8px 0;
+    color: var(--bm-text-secondary, #cccccc);
+}
+
+.barbearia-status {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: rgba(181, 139, 85, 0.15);
+    color: var(--bm-accent, #b58b55);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.barbearia-estado {
+    max-width: 600px;
+    margin: 80px auto;
+    text-align: center;
+    color: var(--bm-text, #ffffff);
+}
+
+.barbearia-estado p {
+    color: var(--bm-text-secondary, #cccccc);
+}
+
+.barbearia-spinner {
+    width: 36px;
+    height: 36px;
+    margin: 0 auto 16px;
+    border: 3px solid rgba(181, 139, 85, 0.2);
+    border-top-color: var(--bm-accent, #b58b55);
+    border-radius: 50%;
+    animation: barbearia-loading 0.8s linear infinite;
+}
+
+@keyframes barbearia-loading {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .barbearia-card {
+        padding: 24px 18px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .barbearia-informacoes h1 {
+        font-size: 23px;
+    }
+}

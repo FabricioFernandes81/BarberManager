@@ -63,5 +63,17 @@ namespace Infrastructure.Repositories.Servicos
                 .OrderBy(x => x.Nome)
                 .ToListAsync(cancellationToken);
         }
+
+
+        public Task<IReadOnlyCollection<Servico>>
+    ListarDisponiveisAgendamentoOnlineAsync(
+        Guid empresaId,
+        CancellationToken cancellationToken)
+        {
+            return ListarDisponiveisWhatsAppAsync(
+                empresaId,
+                null,
+                cancellationToken);
+        }
     }
 }
