@@ -149,6 +149,9 @@ namespace Infrastructure.Context
 
         public DbSet<OpcaoInteracaoWhatsApp> OpcoesInteracaoWhatsApp
             => Set<OpcaoInteracaoWhatsApp>();
+
+        public DbSet<DesafioVerificacaoWhatsApp> DesafiosVerificacaoWhatsApp
+    => Set<DesafioVerificacaoWhatsApp>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -182,10 +185,11 @@ namespace Infrastructure.Context
             modelBuilder.ApplyConfiguration(new PagamentoConfiguration());
             modelBuilder.ApplyConfiguration(new VendaConfiguration());
             modelBuilder.ApplyConfiguration(new VendaItemConfiguration());
+            modelBuilder.ApplyConfiguration(
+    new DesafioVerificacaoWhatsAppConfiguration());
 
-            
-            
-           
+
+
             modelBuilder.ApplyConfiguration(new FornecedorConfiguration());
 
             modelBuilder.ApplyConfiguration(
