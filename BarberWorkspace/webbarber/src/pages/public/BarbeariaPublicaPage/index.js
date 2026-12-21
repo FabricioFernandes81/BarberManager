@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import BarbeariaPublicaService from "../../../services/public/BarbeariaPublicaService";
 
@@ -34,7 +34,7 @@ function formatarDuracao(minutos) {
 
 function BarbeariaPage() {
     const { slug } = useParams();
-
+const navigate = useNavigate();
     // Dados da barbearia
     const [barbearia, setBarbearia] = useState(null);
     const [carregando, setCarregando] = useState(true);
@@ -195,6 +195,19 @@ function BarbeariaPage() {
     function selecionarProfissional(profissional) {
         setProfissionalSelecionado(profissional);
     }
+
+    function continuarAgendamento() {
+    if (!servicoSelecionado || !profissionalSelecionado) {
+        return;
+    }
+
+    navigate(`/b/${encodeURIComponent(slug)}/agendar`, {
+        state: {
+            servico: servicoSelecionado,
+            profissional: profissionalSelecionado
+        }
+    });
+}
 
     // Estado de carregamento da barbearia
     if (carregando) {
@@ -551,6 +564,14 @@ function BarbeariaPage() {
                             servicoSelecionado.duracaoMinutos
                         )}
                     </p>
+
+                    <button
+    type="button"
+    className="agendamento-continuar-btn"
+    onClick={continuarAgendamento}
+>
+    Continuar agendamento
+</button>
                 </div>
             )}
         </section>

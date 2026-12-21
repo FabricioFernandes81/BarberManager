@@ -215,3 +215,22 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+.agendamento-continuar-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bm-accent, #b58b55);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.agendamento-continuar-btn:hover {
+    opacity: 0.88;
+}

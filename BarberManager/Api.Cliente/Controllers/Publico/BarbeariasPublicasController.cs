@@ -1,4 +1,6 @@
 ﻿using Application.Dispatcher;
+using Application.Operacional.Agendamentos.DTOs;
+using Application.Publico.Agendamentos.Queries;
 using Application.Publico.Barbearias.DTOs;
 using Application.Publico.Barbearias.Queries;
 using Application.Publico.Profissionais.DTOs;
@@ -87,5 +89,33 @@ public class BarbeariasPublicasController : ControllerBase
             return NotFound();
 
         return Ok(profissionais);
+    }
+
+    [HttpGet("{slug}/servicos/{servicoId:guid}/profissionais/{profissionalId:guid}/disponibilidade")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(DisponibilidadeAgendaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DisponibilidadeAgendaDto>> ObterDisponibilidade(
+    string slug,
+    Guid servicoId,
+    Guid profissionalId,
+    [FromQuery] DateOnly data,
+    CancellationToken cancellationToken)
+    {
+        var resultado = await _dispatcher.Query<
+            ObterDisponibilidadePublicaQuery,
+            DisponibilidadeAgendaDto?>(
+                new ObterDisponibilidadePublicaQuery(
+                    slug,
+                    profissionalId,
+                    servicoId,
+                    data),
+                cancellationToken);
+
+        if (resultado is null)
+            return NotFound();
+
+        return Ok(resultado);
     }
 }

@@ -10,6 +10,8 @@ import AdminLoginPage from "../pages/auth/AdminLoginPage";
 import ClienteLoginPage from "../pages/auth/ClienteLoginPage";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 import BarbeariaPage from "../pages/public/BarbeariaPublicaPage";
+import AgendamentoCheckoutPage
+    from "../pages/public/AgendamentoCheckoutPage";
 
 function AppRoutes() {
     return (
@@ -33,14 +35,9 @@ function AppRoutes() {
                     />
 
                 <Route
-                    path="/b/:slug/agendar"
-                    element={
-                        <RoutePlaceholder
-                            title="Agendamento online"
-                            description="Fluxo público de agendamento."
-                        />
-                    }
-                />
+                        path="/b/:slug/agendar"
+                        element={<AgendamentoCheckoutPage />}
+                    />
             </Route>
 
             {/* Autenticação do cliente */}
