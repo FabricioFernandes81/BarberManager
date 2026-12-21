@@ -17,6 +17,8 @@ using Application.Interfaces.Vendas;
 using Application.Operacional.Agendamentos.Services;
 using Application.Operacional.Financeiro.Interfaces;
 using Application.Operacional.Financeiro.Services;
+using Application.Operacional.Notificacoes.Options;
+using Application.Operacional.Notificacoes.Services;
 using Application.Saas.Empresas;
 using Application.Saas.Pagamentos.Services;
 using Infrastructure.Context;
@@ -232,9 +234,25 @@ namespace Infrastructure
     IRepositorioBarbeariaPublica,
     RepositorioBarbeariaPublica>();
 
+            services.AddScoped<
+    IRepositorioDesafioVerificacaoWhatsApp,
+    RepositorioDesafioVerificacaoWhatsApp>();
+
 
             services.Configure<EvolutionOptions>(
     configuration.GetSection(EvolutionOptions.SectionName));
+
+            services.Configure<VerificacaoWhatsAppOptions>(
+    configuration.GetSection(
+        VerificacaoWhatsAppOptions.SectionName));
+
+            services.AddScoped<
+                IProtecaoCodigoVerificacaoWhatsApp,
+                ProtecaoCodigoVerificacaoWhatsApp>();
+
+            services.AddScoped<
+                IIniciarVerificacaoWhatsAppService,
+                IniciarVerificacaoWhatsAppService>();
 
             return services;
         }
