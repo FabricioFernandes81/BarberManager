@@ -105,3 +105,113 @@
         font-size: 23px;
     }
 }
+
+
+
+.servicos-publicos {
+    width: 100%;
+    max-width: 1100px;
+    margin: 48px auto 0;
+}
+
+.servicos-publicos-header {
+    margin-bottom: 24px;
+}
+
+.servicos-publicos-header h2 {
+    margin: 0 0 8px;
+    color: var(--bm-text, #ffffff);
+    font-size: 25px;
+}
+
+.servicos-publicos-header p {
+    margin: 0;
+    color: var(--bm-text-secondary, #cccccc);
+}
+
+.servicos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.servico-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
+    padding: 22px;
+    background: var(--bm-surface, #202020);
+    border: 1px solid var(--bm-border, #353535);
+    border-left: 4px solid var(--bm-accent, #b58b55);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.servico-card-header {
+    margin-bottom: 14px;
+}
+
+.servico-categoria {
+    color: var(--bm-accent, #b58b55);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.servico-card h3 {
+    margin: 0 0 10px;
+    color: var(--bm-text, #ffffff);
+    font-size: 19px;
+}
+
+.servico-descricao {
+    flex: 1;
+    margin: 0 0 20px;
+    color: var(--bm-text-secondary, #cccccc);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.servico-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.servico-valor {
+    color: var(--bm-accent, #b58b55);
+    font-size: 19px;
+}
+
+.servico-duracao {
+    color: var(--bm-text-secondary, #cccccc);
+    font-size: 13px;
+}
+
+.servicos-estado {
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--bm-text-secondary, #cccccc);
+    background: var(--bm-surface, #202020);
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 12px;
+}
+
+.servicos-erro {
+    color: #e57373;
+}
+
+@media (max-width: 600px) {
+    .servicos-publicos {
+        margin-top: 36px;
+    }
+
+    .servicos-publicos-header h2 {
+        font-size: 22px;
+    }
+
+    .servicos-grid {
+        grid-template-columns: 1fr;
+    }
+}
