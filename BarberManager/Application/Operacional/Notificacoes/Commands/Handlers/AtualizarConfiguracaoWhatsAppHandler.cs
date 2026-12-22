@@ -11,13 +11,16 @@ public sealed class AtualizarConfiguracaoWhatsAppHandler
 {
     private readonly ITenantContext _tenantContext;
     private readonly IRepositorioConfiguracaoWhatsApp _repositorio;
+    private readonly IRepositorioDesafioVerificacaoWhatsApp _repositorioVerificacao;
 
     public AtualizarConfiguracaoWhatsAppHandler(
         ITenantContext tenantContext,
-        IRepositorioConfiguracaoWhatsApp repositorio)
+        IRepositorioConfiguracaoWhatsApp repositorio,
+        IRepositorioDesafioVerificacaoWhatsApp repositorioVerificacao)
     {
         _tenantContext = tenantContext;
         _repositorio = repositorio;
+        _repositorioVerificacao = repositorioVerificacao;
     }
 
     public async Task<ConfiguracaoWhatsAppDto> Handle(
@@ -31,8 +34,10 @@ public sealed class AtualizarConfiguracaoWhatsAppHandler
                 "Não foi possível identificar a empresa do usuário.");
         }
 
+        var empresaId = _tenantContext.EmpresaId;
+
         var configuracao = await _repositorio.ObterPorEmpresaAsync(
-            _tenantContext.EmpresaId,
+            empresaId,
             cancellationToken);
 
         if (configuracao is null)
@@ -42,6 +47,7 @@ public sealed class AtualizarConfiguracaoWhatsAppHandler
         }
 
         string? numeroWhatsApp = null;
+        var numeroVerificado = false;
 
         if (!string.IsNullOrWhiteSpace(command.NumeroWhatsApp))
         {
@@ -58,10 +64,30 @@ public sealed class AtualizarConfiguracaoWhatsAppHandler
                         "O número WhatsApp deve possuir entre 10 e 15 dígitos, incluindo o código do país."
                     });
             }
+
+            var telefoneE164 = $"+{numeroWhatsApp}";
+
+            numeroVerificado =
+                await _repositorioVerificacao.ExisteConfirmacaoConfirmadaAsync(
+                    empresaId,
+                    telefoneE164,
+                    cancellationToken);
+
+            if (!numeroVerificado)
+            {
+                throw new CustomValidationException(
+                    new[]
+                    {
+                        "O número WhatsApp ainda não foi verificado. Solicite e confirme o código de verificação antes de salvar."
+                    });
+            }
         }
 
         configuracao.NumeroWhatsApp = numeroWhatsApp;
-        configuracao.Ativo = command.Ativo;
+
+        // Sem número cadastrado, a integração não pode permanecer ativa.
+        configuracao.Ativo =
+            numeroWhatsApp is not null && command.Ativo;
 
         await _repositorio.AtualizarAsync(
             configuracao,
@@ -73,7 +99,8 @@ public sealed class AtualizarConfiguracaoWhatsAppHandler
             configuracao.NumeroWhatsApp,
             configuracao.StatusConexao,
             configuracao.Ativo,
-            configuracao.DataConexao
+            configuracao.DataConexao,
+            numeroVerificado
         );
     }
 }

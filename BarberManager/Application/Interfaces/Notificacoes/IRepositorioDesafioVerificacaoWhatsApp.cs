@@ -29,4 +29,9 @@ public interface IRepositorioDesafioVerificacaoWhatsApp
         Guid desafioId,
         Guid empresaId,
         CancellationToken cancellationToken);
+
+    Task<bool> ExisteConfirmacaoConfirmadaAsync(
+    Guid empresaId,
+    string telefoneE164,
+    CancellationToken cancellationToken);
 }

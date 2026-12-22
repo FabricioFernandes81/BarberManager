@@ -88,4 +88,20 @@ public sealed class RepositorioDesafioVerificacaoWhatsApp
             """)
             .SingleOrDefaultAsync(cancellationToken);
     }
+
+    public async Task<bool> ExisteConfirmacaoConfirmadaAsync(
+    Guid empresaId,
+    string telefoneE164,
+    CancellationToken cancellationToken)
+    {
+        return await _context.DesafiosVerificacaoWhatsApp
+            .AnyAsync(x =>
+                x.EmpresaId == empresaId &&
+                x.TelefoneE164 == telefoneE164 &&
+                x.Status ==
+                    Domain.Entities.Common.Enuns
+                        .StatusDesafioVerificacaoWhatsApp.Confirmado &&
+                x.DataConfirmacaoUtc != null,
+                cancellationToken);
+    }
 }

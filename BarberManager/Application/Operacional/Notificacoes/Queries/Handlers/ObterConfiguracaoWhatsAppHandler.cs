@@ -13,13 +13,16 @@ public sealed class ObterConfiguracaoWhatsAppHandler
 {
     private readonly ITenantContext _tenantContext;
     private readonly IRepositorioConfiguracaoWhatsApp _repositorio;
+    private readonly IRepositorioDesafioVerificacaoWhatsApp _repositorioVerificacao;
 
     public ObterConfiguracaoWhatsAppHandler(
         ITenantContext tenantContext,
-        IRepositorioConfiguracaoWhatsApp repositorio)
+        IRepositorioConfiguracaoWhatsApp repositorio,
+        IRepositorioDesafioVerificacaoWhatsApp repositorioVerificacao)
     {
         _tenantContext = tenantContext;
         _repositorio = repositorio;
+        _repositorioVerificacao = repositorioVerificacao;
     }
 
     public async Task<ConfiguracaoWhatsAppDto> Handle(
@@ -33,8 +36,10 @@ public sealed class ObterConfiguracaoWhatsAppHandler
                 "Não foi possível identificar a empresa do usuário.");
         }
 
+        var empresaId = _tenantContext.EmpresaId;
+
         var configuracao = await _repositorio.ObterPorEmpresaAsync(
-            _tenantContext.EmpresaId,
+            empresaId,
             cancellationToken);
 
         if (configuracao is null)
@@ -43,13 +48,27 @@ public sealed class ObterConfiguracaoWhatsAppHandler
                 new[] { "Configuração WhatsApp não encontrada." });
         }
 
+        var numeroVerificado = false;
+
+        if (!string.IsNullOrWhiteSpace(configuracao.NumeroWhatsApp))
+        {
+            var telefoneE164 = $"+{configuracao.NumeroWhatsApp}";
+
+            numeroVerificado =
+                await _repositorioVerificacao.ExisteConfirmacaoConfirmadaAsync(
+                    empresaId,
+                    telefoneE164,
+                    cancellationToken);
+        }
+
         return new ConfiguracaoWhatsAppDto(
             configuracao.Id,
             configuracao.InstanceName,
             configuracao.NumeroWhatsApp,
             configuracao.StatusConexao,
             configuracao.Ativo,
-            configuracao.DataConexao
+            configuracao.DataConexao,
+            numeroVerificado
         );
     }
 }

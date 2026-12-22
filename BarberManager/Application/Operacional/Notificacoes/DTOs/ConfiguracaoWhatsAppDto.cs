@@ -13,6 +13,7 @@ namespace Application.Operacional.Notificacoes.DTOs
         string? NumeroWhatsApp,
         StatusConexaoWhatsApp StatusConexao,
         bool Ativo,
-        DateTime? DataConexao
+        DateTime? DataConexao,
+        bool NumeroWhatsAppVerificado
     );
 }
