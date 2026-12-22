@@ -239,6 +239,9 @@ namespace Infrastructure
     IRepositorioDesafioVerificacaoWhatsApp,
     RepositorioDesafioVerificacaoWhatsApp>();
 
+            services.AddScoped<
+                IRepositorioAutorizacaoCadastroClientePublico,
+                RepositorioAutorizacaoCadastroClientePublico>();
 
             services.Configure<EvolutionOptions>(
     configuration.GetSection(EvolutionOptions.SectionName));
@@ -262,7 +265,6 @@ namespace Infrastructure
             services.AddScoped<
       IConfirmarVerificacaoWhatsAppService,
       ConfirmarVerificacaoWhatsAppService>();
-
 
 
 
