@@ -87,7 +87,13 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
                 throw new IdempotencyConflictException(
                     "Já existe uma alteração de plano pendente para esta assinatura.");
             }
-
+            if (EhViolacaoDeUnicidade(
+    ex,
+    "IX_AutorizacoesCadastroClientePublico_DesafioId"))
+            {
+                throw new IdempotencyConflictException(
+                    "Já existe uma autorização emitida para este desafio.");
+            }
             if (EhViolacaoDeUnicidade(
                 ex,
                 "IX_Faturas_AssinaturaId_PeriodoInicio_PeriodoFim"))

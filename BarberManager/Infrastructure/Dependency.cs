@@ -265,7 +265,9 @@ namespace Infrastructure
             services.AddScoped<
       IConfirmarVerificacaoWhatsAppService,
       ConfirmarVerificacaoWhatsAppService>();
-
+            services.AddScoped<
+    IEmitirAutorizacaoCadastroClientePublicoService,
+    EmitirAutorizacaoCadastroClientePublicoService>();
 
 
             return services;
