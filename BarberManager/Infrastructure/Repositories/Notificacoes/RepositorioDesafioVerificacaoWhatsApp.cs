@@ -71,4 +71,21 @@ public sealed class RepositorioDesafioVerificacaoWhatsApp
         // Não executar SaveChangesAsync aqui.
         // A UnitOfWork controla a persistência.
     }
+
+    public async Task<DesafioVerificacaoWhatsApp?>
+    ObterParaConfirmacaoAsync(
+        Guid desafioId,
+        Guid empresaId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.DesafiosVerificacaoWhatsApp
+            .FromSqlInterpolated($"""
+            SELECT *
+            FROM [DesafiosVerificacaoWhatsApp]
+                WITH (UPDLOCK, ROWLOCK)
+            WHERE [Id] = {desafioId}
+              AND [EmpresaId] = {empresaId}
+            """)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
 }

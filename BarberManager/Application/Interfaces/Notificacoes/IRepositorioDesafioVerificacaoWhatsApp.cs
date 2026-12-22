@@ -23,4 +23,10 @@ public interface IRepositorioDesafioVerificacaoWhatsApp
     Task AdicionarAsync(
         DesafioVerificacaoWhatsApp desafio,
         CancellationToken cancellationToken);
+
+    Task<DesafioVerificacaoWhatsApp?>
+    ObterParaConfirmacaoAsync(
+        Guid desafioId,
+        Guid empresaId,
+        CancellationToken cancellationToken);
 }

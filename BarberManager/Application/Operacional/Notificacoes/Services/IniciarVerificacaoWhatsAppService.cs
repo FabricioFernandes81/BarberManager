@@ -100,11 +100,12 @@ public sealed class IniciarVerificacaoWhatsAppService
                 .GetInt32(0, 1_000_000)
                 .ToString("D6", CultureInfo.InvariantCulture);
 
-            var hash = CalcularHash(
-                empresaId,
-                desafioId,
-                telefoneE164,
-                codigo);
+            var hash = CodigoVerificacaoWhatsAppHash.Calcular(
+    empresaId,
+    desafioId,
+    telefoneE164,
+    codigo,
+    _options.HashSecret);
 
             var desafio = new DesafioVerificacaoWhatsApp
             {
