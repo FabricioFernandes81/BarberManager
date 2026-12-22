@@ -1,4 +1,5 @@
-﻿using Application.Common;
+﻿
+using Application.Common;
 using Application.Common.Transactions;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Notificacoes.DTOs;
@@ -46,10 +47,10 @@ public sealed class ConfirmarVerificacaoWhatsAppService
         try
         {
             var desafio = await _repositorio.ObterParaConfirmacaoAsync(
-    desafioId,
-    empresaId,
-    finalidade,
-    cancellationToken);
+                desafioId,
+                empresaId,
+                finalidade,
+                cancellationToken);
 
             if (desafio is null)
             {
@@ -57,15 +58,35 @@ public sealed class ConfirmarVerificacaoWhatsAppService
                     "Desafio de verificação não encontrado.");
             }
 
-            if (desafio.Status == StatusDesafioVerificacaoWhatsApp.Confirmado)
+            // Desafio já confirmado:
+            // valida novamente o código para permitir uma nova
+            // tentativa segura de emissão da autorização.
+            if (desafio.Status ==
+                StatusDesafioVerificacaoWhatsApp.Confirmado)
             {
+                var hashCalculado =
+                    CodigoVerificacaoWhatsAppHash.Calcular(
+                        empresaId,
+                        desafio.Id,
+                        desafio.TelefoneE164,
+                        codigo ?? string.Empty,
+                        _options.HashSecret);
+
+                var codigoValido =
+                    CodigoVerificacaoWhatsAppHash.Comparar(
+                        desafio.CodigoHash,
+                        hashCalculado);
+
                 return await FinalizarAsync(
                     unitOfWork,
-                    new(true, "Confirmado", 0, null),
+                    codigoValido
+                        ? new(true, "Confirmado", 0, null)
+                        : new(false, "CodigoInvalido", 0, null),
                     cancellationToken);
             }
 
-            if (desafio.Status == StatusDesafioVerificacaoWhatsApp.Bloqueado &&
+            if (desafio.Status ==
+                    StatusDesafioVerificacaoWhatsApp.Bloqueado &&
                 desafio.BloqueadoAteUtc > agoraUtc)
             {
                 return await FinalizarAsync(
@@ -74,7 +95,8 @@ public sealed class ConfirmarVerificacaoWhatsAppService
                     cancellationToken);
             }
 
-            if (desafio.Status != StatusDesafioVerificacaoWhatsApp.Pendente)
+            if (desafio.Status !=
+                StatusDesafioVerificacaoWhatsApp.Pendente)
             {
                 return await FinalizarAsync(
                     unitOfWork,

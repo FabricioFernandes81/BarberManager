@@ -102,7 +102,9 @@ public sealed class RepositorioAutorizacaoCadastroClientePublico
 
             command.CommandText = """
                 UPDATE [AutorizacoesCadastroClientePublico]
-                SET [ConsumidoEmUtc] = @AgoraUtc
+                SET
+                    [ConsumidoEmUtc] = @AgoraUtc,
+                    [DataAtualizacao] = @AgoraUtc
                 OUTPUT
                     INSERTED.[Id],
                     INSERTED.[DataCadastro],
