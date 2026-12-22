@@ -1,4 +1,6 @@
 ﻿using Api.Cliente.Contracts.Publico;
+using Application.Clientes.Commands;
+using Application.Clientes.DTOs;
 using Application.Dispatcher;
 using Application.Interfaces.Empresas;
 using Application.Interfaces.Notificacoes;
@@ -250,5 +252,39 @@ public class BarbeariasPublicasController : ControllerBase
             return Conflict(resultado);
 
         return BadRequest(resultado);
+    }
+
+    [HttpPost("{slug}/cadastro")]
+    [AllowAnonymous]
+    [ProducesResponseType(
+    typeof(CadastrarClientePublicoResultadoDto),
+    StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CadastrarClientePublicoResultadoDto>>
+CadastrarCliente(
+    string slug,
+    [FromBody] CadastrarClientePublicoRequest request,
+    CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+            return BadRequest("Slug da barbearia não informado.");
+
+        var command = new CadastrarClientePublicoCommand(
+            slug,
+            request.NomeCompleto,
+            request.Telefone,
+            request.Cpf,
+            request.Email,
+            request.TokenAutorizacaoPublica);
+
+        var resultado = await _dispatcher.Command<
+            CadastrarClientePublicoCommand,
+            CadastrarClientePublicoResultadoDto>(
+                command,
+                cancellationToken);
+
+        return Ok(resultado);
     }
 }
