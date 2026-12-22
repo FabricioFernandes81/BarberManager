@@ -24,14 +24,20 @@ public class BarbeariasPublicasController : ControllerBase
     private readonly IDispatcher _dispatcher;
     private readonly IRepositorioBarbeariaPublica _repositorioBarbearia;
     private readonly IIniciarVerificacaoWhatsAppService _iniciarVerificacao;
+
+    private readonly IEmitirAutorizacaoCadastroClientePublicoService _emitirAutorizacao;
+
+
     public BarbeariasPublicasController(
     IDispatcher dispatcher,
     IRepositorioBarbeariaPublica repositorioBarbearia,
-    IIniciarVerificacaoWhatsAppService iniciarVerificacao)
+    IIniciarVerificacaoWhatsAppService iniciarVerificacao,
+    IEmitirAutorizacaoCadastroClientePublicoService emitirAutorizacao)
     {
         _dispatcher = dispatcher;
         _repositorioBarbearia = repositorioBarbearia;
         _iniciarVerificacao = iniciarVerificacao;
+        _emitirAutorizacao = emitirAutorizacao;
     }
 
     [HttpGet("{slug}")]
@@ -193,5 +199,50 @@ public class BarbeariasPublicasController : ControllerBase
             return null;
 
         return $"+55{numeros}";
+    }
+
+    [HttpPost("{slug}/cadastro/verificacao/confirmar")]
+    [AllowAnonymous]
+    [ProducesResponseType(
+    typeof(EmitirAutorizacaoCadastroClientePublicoResultadoDto),
+    StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmarVerificacaoCadastro(
+    string slug,
+    [FromBody] ConfirmarVerificacaoCadastroClientePublicoRequest request,
+    CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+            return BadRequest("Slug da barbearia não informado.");
+
+        if (request.DesafioId == Guid.Empty)
+            return BadRequest("Desafio de verificação inválido.");
+
+        if (string.IsNullOrWhiteSpace(request.Codigo))
+            return BadRequest("Código de verificação obrigatório.");
+
+        var empresaId =
+            await _repositorioBarbearia.ObterEmpresaIdAtivaPorSlugAsync(
+                slug.Trim(),
+                cancellationToken);
+
+        if (empresaId is null)
+            return NotFound("Barbearia não encontrada ou indisponível.");
+
+        var resultado = await _emitirAutorizacao.EmitirAsync(
+            empresaId.Value,
+            request.DesafioId,
+            request.Codigo,
+            cancellationToken);
+
+        if (resultado.Emitida)
+            return Ok(resultado);
+
+        if (resultado.Status == "AutorizacaoJaEmitida")
+            return Conflict(resultado);
+
+        return BadRequest(resultado);
     }
 }
