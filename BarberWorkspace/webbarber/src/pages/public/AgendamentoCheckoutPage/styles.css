@@ -300,3 +300,103 @@
         font-size: 14px;
     }
 }
+
+
+.checkout-dados-cliente {
+    margin-top: 24px;
+    padding: 28px;
+    background: var(--bm-surface, #202020);
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 14px;
+}
+
+.checkout-dados-cliente h2 {
+    margin-top: 0;
+    color: var(--bm-text, #ffffff);
+}
+
+.checkout-dados-cliente > p {
+    color: var(--bm-text-secondary, #cccccc);
+    margin-bottom: 24px;
+}
+
+.checkout-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.checkout-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.checkout-campo-completo {
+    grid-column: 1 / -1;
+}
+
+.checkout-campo label {
+    color: var(--bm-text-secondary, #cccccc);
+    font-weight: 600;
+}
+
+.checkout-campo input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 8px;
+    background: var(--bm-background, #151515);
+    color: var(--bm-text, #ffffff);
+    font: inherit;
+}
+
+.checkout-campo input:focus {
+    outline: none;
+    border-color: var(--bm-accent, #b58b55);
+}
+
+.checkout-continuar-btn {
+    width: 100%;
+    margin-top: 28px;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bm-accent, #b58b55);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.checkout-continuar-btn:hover {
+    filter: brightness(1.1);
+}
+
+.checkout-dados-sucesso {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--bm-accent, #b58b55);
+    border-radius: 8px;
+    color: var(--bm-text, #ffffff);
+}
+
+.checkout-dados-sucesso p {
+    margin-bottom: 0;
+    color: var(--bm-text-secondary, #cccccc);
+}
+
+@media (max-width: 600px) {
+    .checkout-dados-cliente {
+        padding: 20px 16px;
+    }
+
+    .checkout-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-campo-completo {
+        grid-column: auto;
+    }
+}

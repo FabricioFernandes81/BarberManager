@@ -77,7 +77,15 @@ function AgendamentoCheckoutPage() {
         profissional?.duracaoPersonalizada ??
         servico?.duracaoMinutos ??
         0;
+const [dadosCliente, setDadosCliente] = useState({
+    nomeCompleto: "",
+    telefone: "",
+    cpf: "",
+    email: ""
+});
 
+const [dadosClienteValidados, setDadosClienteValidados] =
+    useState(false);
     useEffect(() => {
         if (
             !slug ||
@@ -138,7 +146,56 @@ function AgendamentoCheckoutPage() {
         profissional?.id,
         dataSelecionada
     ]);
+function atualizarDadosCliente(event) {
+    const { name, value } = event.target;
 
+    setDadosCliente((anterior) => ({
+        ...anterior,
+        [name]: value
+    }));
+
+    setDadosClienteValidados(false);
+}
+
+
+
+function continuarParaVerificacao(event) {
+    event.preventDefault();
+
+    const nome = dadosCliente.nomeCompleto.trim();
+    const telefone = dadosCliente.telefone.replace(/\D/g, "");
+    const cpf = dadosCliente.cpf.replace(/\D/g, "");
+    const email = dadosCliente.email.trim();
+
+    if (nome.length < 3) {
+        alert("Informe seu nome completo.");
+        return;
+    }
+
+    if (telefone.length !== 11) {
+        alert("Informe um telefone com DDD e 11 dígitos.");
+        return;
+    }
+
+    if (cpf.length !== 11) {
+        alert("Informe um CPF válido.");
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Informe um e-mail válido.");
+        return;
+    }
+
+    setDadosCliente({
+        nomeCompleto: nome,
+        telefone,
+        cpf,
+        email
+    });
+
+    setDadosClienteValidados(true);
+}
     if (!servico || !profissional) {
         return (
             <section className="checkout-publico">
@@ -312,6 +369,111 @@ function AgendamentoCheckoutPage() {
                         </span>
                     </div>
                 )}
+                {horarioSelecionado && (
+    <div className="checkout-dados-cliente">
+        <h2>Seus dados</h2>
+
+        <p>
+            Informe seus dados para continuar com o agendamento.
+        </p>
+
+        <form onSubmit={continuarParaVerificacao}>
+            <div className="checkout-form-grid">
+
+                <div className="checkout-campo checkout-campo-completo">
+                    <label htmlFor="nomeCompleto">
+                        Nome completo
+                    </label>
+
+                    <input
+                        id="nomeCompleto"
+                        name="nomeCompleto"
+                        type="text"
+                        maxLength={150}
+                        autoComplete="name"
+                        placeholder="Digite seu nome completo"
+                        value={dadosCliente.nomeCompleto}
+                        onChange={atualizarDadosCliente}
+                        required
+                    />
+                </div>
+
+                <div className="checkout-campo">
+                    <label htmlFor="telefone">
+                        WhatsApp
+                    </label>
+
+                    <input
+                        id="telefone"
+                        name="telefone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={15}
+                        autoComplete="tel"
+                        placeholder="(51) 99999-9999"
+                        value={dadosCliente.telefone}
+                        onChange={atualizarDadosCliente}
+                        required
+                    />
+                </div>
+
+                <div className="checkout-campo">
+                    <label htmlFor="cpf">
+                        CPF
+                    </label>
+
+                    <input
+                        id="cpf"
+                        name="cpf"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={14}
+                        placeholder="000.000.000-00"
+                        value={dadosCliente.cpf}
+                        onChange={atualizarDadosCliente}
+                        required
+                    />
+                </div>
+
+                <div className="checkout-campo checkout-campo-completo">
+                    <label htmlFor="email">
+                        E-mail
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        maxLength={254}
+                        autoComplete="email"
+                        placeholder="seuemail@exemplo.com"
+                        value={dadosCliente.email}
+                        onChange={atualizarDadosCliente}
+                        required
+                    />
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                className="checkout-continuar-btn"
+            >
+                Continuar para verificação
+            </button>
+        </form>
+
+        {dadosClienteValidados && (
+            <div className="checkout-dados-sucesso">
+                <strong>Dados preenchidos com sucesso!</strong>
+
+                <p>
+                    Próxima etapa: verificar seu número pelo WhatsApp.
+                </p>
+            </div>
+        )}
+    </div>
+)}
             </div>
         </section>
     );
