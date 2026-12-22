@@ -1,5 +1,9 @@
-﻿using Application.Dispatcher;
+﻿using Api.Cliente.Contracts.Publico;
+using Application.Dispatcher;
+using Application.Interfaces.Empresas;
+using Application.Interfaces.Notificacoes;
 using Application.Operacional.Agendamentos.DTOs;
+using Application.Operacional.Notificacoes.DTOs;
 using Application.Publico.Agendamentos.Queries;
 using Application.Publico.Barbearias.DTOs;
 using Application.Publico.Barbearias.Queries;
@@ -7,6 +11,7 @@ using Application.Publico.Profissionais.DTOs;
 using Application.Publico.Profissionais.Queries;
 using Application.Publico.Servicos.DTOs;
 using Application.Publico.Servicos.Queries;
+using Domain.Entities.Common.Enuns;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,10 +22,16 @@ namespace Api.Cliente.Controllers.Publico;
 public class BarbeariasPublicasController : ControllerBase
 {
     private readonly IDispatcher _dispatcher;
-
-    public BarbeariasPublicasController(IDispatcher dispatcher)
+    private readonly IRepositorioBarbeariaPublica _repositorioBarbearia;
+    private readonly IIniciarVerificacaoWhatsAppService _iniciarVerificacao;
+    public BarbeariasPublicasController(
+    IDispatcher dispatcher,
+    IRepositorioBarbeariaPublica repositorioBarbearia,
+    IIniciarVerificacaoWhatsAppService iniciarVerificacao)
     {
         _dispatcher = dispatcher;
+        _repositorioBarbearia = repositorioBarbearia;
+        _iniciarVerificacao = iniciarVerificacao;
     }
 
     [HttpGet("{slug}")]
@@ -117,5 +128,70 @@ public class BarbeariasPublicasController : ControllerBase
             return NotFound();
 
         return Ok(resultado);
+    }
+
+    [HttpPost("{slug}/cadastro/verificacao")]
+    [AllowAnonymous]
+    [ProducesResponseType(
+    typeof(IniciarVerificacaoWhatsAppResultadoDto),
+    StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> SolicitarVerificacaoCadastro(
+    string slug,
+    [FromBody] SolicitarVerificacaoCadastroClientePublicoRequest request,
+    CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+            return BadRequest("Slug da barbearia não informado.");
+
+        if (string.IsNullOrWhiteSpace(request.Telefone))
+            return BadRequest("Telefone obrigatório.");
+
+        // 1. Resolver a empresa pelo slug.
+        var empresaId =
+            await _repositorioBarbearia.ObterEmpresaIdAtivaPorSlugAsync(
+                slug.Trim(),
+                cancellationToken);
+
+        if (empresaId is null)
+            return NotFound("Barbearia não encontrada ou indisponível.");
+
+        // 2. Normalizar o telefone brasileiro.
+        var telefoneE164 = NormalizarTelefoneBrasil(request.Telefone);
+
+        if (telefoneE164 is null)
+            return BadRequest(
+                "Telefone inválido. Informe um celular brasileiro com DDD.");
+
+        // 3. Solicitar OTP para cadastro público.
+        var resultado = await _iniciarVerificacao.IniciarAsync(
+            empresaId.Value,
+            telefoneE164,
+            cancellationToken,
+            FinalidadeDesafioVerificacaoWhatsApp.CadastroClientePublico);
+
+        // 4. O envio será processado pela Outbox.
+        return Accepted(resultado);
+    }
+
+    private static string? NormalizarTelefoneBrasil(string telefone)
+    {
+        var numeros = new string(
+            telefone.Where(c => c >= '0' && c <= '9').ToArray());
+
+        // Aceita telefone local ou com código do Brasil.
+        if (numeros.StartsWith("55"))
+            numeros = numeros[2..];
+
+        // Celular brasileiro: DDD + nove dígitos.
+        if (numeros.Length != 11)
+            return null;
+
+        if (numeros[2] != '9')
+            return null;
+
+        return $"+55{numeros}";
     }
 }

@@ -316,7 +316,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("81000000-0000-0000-0000-000000000001"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 853, DateTimeKind.Utc).AddTicks(8411),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 275, DateTimeKind.Utc).AddTicks(4486),
                             DiaSemana = 1,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             HoraFim = new TimeOnly(18, 0, 0),
@@ -326,7 +326,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("81000000-0000-0000-0000-000000000002"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 853, DateTimeKind.Utc).AddTicks(9123),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 275, DateTimeKind.Utc).AddTicks(5723),
                             DiaSemana = 2,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             HoraFim = new TimeOnly(18, 0, 0),
@@ -336,7 +336,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("81000000-0000-0000-0000-000000000003"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 853, DateTimeKind.Utc).AddTicks(9125),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 275, DateTimeKind.Utc).AddTicks(5727),
                             DiaSemana = 3,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             HoraFim = new TimeOnly(18, 0, 0),
@@ -346,7 +346,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("81000000-0000-0000-0000-000000000004"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 853, DateTimeKind.Utc).AddTicks(9131),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 275, DateTimeKind.Utc).AddTicks(5728),
                             DiaSemana = 4,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             HoraFim = new TimeOnly(18, 0, 0),
@@ -356,7 +356,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("81000000-0000-0000-0000-000000000005"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 853, DateTimeKind.Utc).AddTicks(9132),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 275, DateTimeKind.Utc).AddTicks(5737),
                             DiaSemana = 5,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             HoraFim = new TimeOnly(18, 0, 0),
@@ -366,7 +366,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("81000000-0000-0000-0000-000000000006"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 853, DateTimeKind.Utc).AddTicks(9133),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 275, DateTimeKind.Utc).AddTicks(5739),
                             DiaSemana = 6,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             HoraFim = new TimeOnly(13, 0, 0),
@@ -2523,6 +2523,54 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.Notificacoes.AutorizacaoCadastroClientePublico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ConsumidoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataAtualizacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataCadastro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DesafioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmpresaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ExpiraEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TelefoneE164")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumidoEmUtc");
+
+                    b.HasIndex("DesafioId")
+                        .IsUnique();
+
+                    b.HasIndex("ExpiraEmUtc");
+
+                    b.HasIndex("EmpresaId", "TelefoneE164", "TokenHash");
+
+                    b.ToTable("AutorizacoesCadastroClientePublico", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Notificacoes.DesafioVerificacaoWhatsApp", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2927,7 +2975,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("a2000000-0000-0000-0000-000000000001"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 855, DateTimeKind.Utc).AddTicks(595),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 277, DateTimeKind.Utc).AddTicks(7180),
                             Descricao = "Linha profissional para barbearias.",
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             Nome = "Barber Pro"
@@ -2936,7 +2984,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("a2000000-0000-0000-0000-000000000002"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 855, DateTimeKind.Utc).AddTicks(1592),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 277, DateTimeKind.Utc).AddTicks(8400),
                             Descricao = "Produtos clássicos para cuidados pessoais.",
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             Nome = "Classic Grooming"
@@ -2945,7 +2993,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         {
                             Id = new Guid("a2000000-0000-0000-0000-000000000003"),
                             Ativo = true,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 855, DateTimeKind.Utc).AddTicks(1598),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 277, DateTimeKind.Utc).AddTicks(8403),
                             Descricao = "Linha premium de cuidados capilares.",
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             Nome = "Premium Care"
@@ -3253,7 +3301,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 848, DateTimeKind.Utc).AddTicks(8109),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 267, DateTimeKind.Utc).AddTicks(4325),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "carlos.henrique@example.com",
@@ -3286,7 +3334,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4375),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2774),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3318,7 +3366,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4385),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2793),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3350,7 +3398,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4389),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2824),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3382,7 +3430,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4413),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2876),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3414,7 +3462,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4425),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2899),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3446,7 +3494,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4430),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2905),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3478,7 +3526,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4435),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2910),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3510,7 +3558,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4443),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2916),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "fabricio.fernandes@example.com",
@@ -3542,7 +3590,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4448),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2924),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "alexandre.fernandes@example.com",
@@ -3574,7 +3622,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Celular = "11999999999",
                             Cpf = "123 ",
                             DataAdmissao = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 849, DateTimeKind.Utc).AddTicks(4452),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 269, DateTimeKind.Utc).AddTicks(2930),
                             DataNascimento = new DateTime(1990, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Destaque = true,
                             Email = "rebeca.fernandes@example.com",
@@ -3645,7 +3693,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
                             Ativo = 1,
                             Cor = "#FF5733",
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 850, DateTimeKind.Utc).AddTicks(2813),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 270, DateTimeKind.Utc).AddTicks(5119),
                             Descricao = "Serviço de corte de cabelo",
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             Icone = "content_cut",
@@ -3657,7 +3705,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
                             Ativo = 1,
                             Cor = "#33FF57",
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 850, DateTimeKind.Utc).AddTicks(5847),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 270, DateTimeKind.Utc).AddTicks(7990),
                             Descricao = "Serviço de categoria 2",
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             Icone = "icone-categoria2",
@@ -3669,7 +3717,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
                             Ativo = 1,
                             Cor = "#3357FF",
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 850, DateTimeKind.Utc).AddTicks(5853),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 270, DateTimeKind.Utc).AddTicks(7995),
                             Descricao = "Serviço de categoria 3",
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             Icone = "icone-categoria3",
@@ -3725,10 +3773,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                     b.HasData(
                         new
                         {
-                            Id = new Guid("607137cf-af16-4f5e-b848-33fe625f2ca0"),
+                            Id = new Guid("ca702741-5aaa-4943-8302-64f016320208"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(2399),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(2393),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(99),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(87),
                             DuracaoPersonalizada = 25,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000001"),
@@ -3737,10 +3785,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("7212ad15-633f-40de-bdea-e0d4f261c1e5"),
+                            Id = new Guid("ca59eb12-0526-4566-a7e7-805f70b945cb"),
                             Ativo = 1,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4040),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4036),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1852),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1839),
                             DuracaoPersonalizada = 35,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000001"),
@@ -3749,10 +3797,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("dadfa5f4-3916-434d-9eaf-32fef7c4c921"),
+                            Id = new Guid("c6a8d72c-4247-4705-8e01-23c95fb12438"),
                             Ativo = 3,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4045),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4044),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1857),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1856),
                             DuracaoPersonalizada = 40,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000001"),
@@ -3761,10 +3809,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("5acbade2-363d-4c93-b747-713b87b69bac"),
+                            Id = new Guid("151dbc6f-5ba6-4840-85c5-cb31ec7cf45a"),
                             Ativo = 3,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4047),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4047),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1861),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1860),
                             DuracaoPersonalizada = 45,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000002"),
@@ -3773,10 +3821,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("6070df64-1f5d-4d93-9696-dffd5db76063"),
+                            Id = new Guid("4c4c4e09-32df-44b3-9c29-2075a033e693"),
                             Ativo = 3,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4050),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4049),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1865),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1864),
                             DuracaoPersonalizada = 45,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000002"),
@@ -3785,10 +3833,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("075db4e4-f070-4ec7-b6bc-02064d6ecf36"),
+                            Id = new Guid("b4f26764-d825-49ff-abad-e56551e5e824"),
                             Ativo = 3,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4060),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4059),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1903),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1899),
                             DuracaoPersonalizada = 45,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000003"),
@@ -3797,10 +3845,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("72f1b2b2-bd09-4af3-90c8-d1c61ed222e0"),
+                            Id = new Guid("7b12e448-9468-40cc-83e0-f064e4c7a39a"),
                             Ativo = 3,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4063),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4062),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1907),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1906),
                             DuracaoPersonalizada = 45,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000003"),
@@ -3809,10 +3857,10 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                         },
                         new
                         {
-                            Id = new Guid("f865d0b8-e1bd-4704-9e81-3f95b3ec1f34"),
+                            Id = new Guid("61d98753-07f6-4340-9d93-3dda1cd66225"),
                             Ativo = 3,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4066),
-                            DataVinculo = new DateTime(2026, 12, 22, 3, 54, 8, 852, DateTimeKind.Utc).AddTicks(4065),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1911),
+                            DataVinculo = new DateTime(2026, 12, 22, 19, 30, 9, 273, DateTimeKind.Utc).AddTicks(1910),
                             DuracaoPersonalizada = 10,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
                             ProfissionalId = new Guid("91000000-0000-0000-0000-000000000011"),
@@ -3891,7 +3939,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(5139),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 271, DateTimeKind.Utc).AddTicks(8622),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -3909,7 +3957,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7109),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1930),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 60,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -3927,7 +3975,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7145),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1938),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -3945,7 +3993,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7148),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1949),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -3963,7 +4011,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("44444444-4444-4444-4444-444444444444"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7151),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1954),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -3981,7 +4029,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("33333333-3333-3333-3333-333333333333"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7162),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1974),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -3999,7 +4047,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 2,
                             CategoriaServicoId = new Guid("33333333-3333-3333-3333-333333333333"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7165),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1977),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -4017,7 +4065,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 1,
                             CategoriaServicoId = new Guid("33333333-3333-3333-3333-333333333333"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7167),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1981),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
@@ -4035,7 +4083,7 @@ namespace Infrastructure.Migrations.BarbeariaOperacionalDb
                             Ativo = 2,
                             CategoriaServicoId = new Guid("33333333-3333-3333-3333-333333333333"),
                             Custo = 1m,
-                            DataCadastro = new DateTime(2026, 12, 22, 3, 54, 8, 851, DateTimeKind.Utc).AddTicks(7170),
+                            DataCadastro = new DateTime(2026, 12, 22, 19, 30, 9, 272, DateTimeKind.Utc).AddTicks(1984),
                             Descricao = "Serviço de corte de cabelo",
                             DuracaoMinutos = 30,
                             EmpresaId = new Guid("50000000-0000-0000-0000-000000000001"),
