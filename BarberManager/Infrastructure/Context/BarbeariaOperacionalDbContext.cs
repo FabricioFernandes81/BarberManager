@@ -152,6 +152,10 @@ namespace Infrastructure.Context
 
         public DbSet<DesafioVerificacaoWhatsApp> DesafiosVerificacaoWhatsApp
     => Set<DesafioVerificacaoWhatsApp>();
+
+        public DbSet<AutorizacaoCadastroClientePublico>
+    AutorizacoesCadastroClientePublico
+    => Set<AutorizacaoCadastroClientePublico>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
