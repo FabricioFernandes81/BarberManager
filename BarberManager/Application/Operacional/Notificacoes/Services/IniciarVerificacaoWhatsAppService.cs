@@ -45,9 +45,11 @@ public sealed class IniciarVerificacaoWhatsAppService
     }
 
     public async Task<IniciarVerificacaoWhatsAppResultadoDto> IniciarAsync(
-        Guid empresaId,
-        string telefoneE164,
-        CancellationToken cancellationToken)
+    Guid empresaId,
+    string telefoneE164,
+    CancellationToken cancellationToken,
+    FinalidadeDesafioVerificacaoWhatsApp finalidade =
+        FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp)
     {
         ValidarEntrada(empresaId, telefoneE164);
 
@@ -117,8 +119,9 @@ public sealed class IniciarVerificacaoWhatsAppService
                 Status = StatusDesafioVerificacaoWhatsApp.Pendente,
                 Tentativas = 0,
                 ExpiraEmUtc = agoraUtc.AddMinutes(
-                    _options.DuracaoCodigoMinutos),
-                UltimoEnvioEmUtc = agoraUtc
+        _options.DuracaoCodigoMinutos),
+                UltimoEnvioEmUtc = agoraUtc,
+                Finalidade = finalidade
             };
 
             await _repositorio.AdicionarAsync(

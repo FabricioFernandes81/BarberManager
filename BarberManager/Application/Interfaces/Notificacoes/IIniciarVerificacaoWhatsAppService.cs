@@ -1,11 +1,12 @@
 ﻿using Application.Operacional.Notificacoes.DTOs;
-
-namespace Application.Interfaces.Notificacoes;
+using Domain.Entities.Common.Enuns;
 
 public interface IIniciarVerificacaoWhatsAppService
 {
     Task<IniciarVerificacaoWhatsAppResultadoDto> IniciarAsync(
         Guid empresaId,
         string telefoneE164,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        FinalidadeDesafioVerificacaoWhatsApp finalidade =
+            FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp);
 }
