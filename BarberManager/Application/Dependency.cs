@@ -33,9 +33,7 @@ public static class Dependency
             .AsImplementedInterfaces()
             .WithScopedLifetime()
             .AddClasses(c =>
-                c.AssignableTo(typeof(ICommandHandler<,>))
-                .Where(type =>
-            type != typeof(CadastrarClientePublicoHandler)))
+                c.AssignableTo(typeof(ICommandHandler<,>)))
 
             .AsImplementedInterfaces()
             .WithScopedLifetime()
@@ -83,9 +81,9 @@ public static class Dependency
     IEnviarCodigoVerificacaoWhatsAppService,
     EnviarCodigoVerificacaoWhatsAppService>();
 
-    /*    services.AddScoped<
+      services.AddScoped<
     ICadastrarClientePublicoService,
-    CadastrarClientePublicoService>();*/
+    CadastrarClientePublicoService>();
 
         return services;
     }
