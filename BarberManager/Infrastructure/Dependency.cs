@@ -38,6 +38,7 @@ using Infrastructure.Repositories.Vendas;
 using Infrastructure.Seeds.Operacional;
 using Infrastructure.Services;
 using Infrastructure.Transactions;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -257,6 +258,15 @@ namespace Infrastructure
             services.AddScoped<
     IRepositorioOutboxOperacional,
     RepositorioOutboxOperacional>();
+
+            var keysPath = configuration["DataProtection:KeysPath"]
+         ?? throw new InvalidOperationException(
+             "DataProtection:KeysPath não configurado.");
+
+            Directory.CreateDirectory(keysPath);
+
+
+            services.AddDataProtection();
 
             return services;
         }
