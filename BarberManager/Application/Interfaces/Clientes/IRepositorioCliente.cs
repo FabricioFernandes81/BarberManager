@@ -45,5 +45,11 @@ CancellationToken cancellationToken = default);
             string cpf,
             Guid usuarioId,
             CancellationToken cancellationToken = default);
+
+
+        Task AtualizarCpfAsync(
+    Guid clienteId,
+    string cpf,
+    CancellationToken cancellationToken = default);
     }
 }

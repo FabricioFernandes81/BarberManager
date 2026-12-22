@@ -222,6 +222,12 @@ public class BarbeariasPublicasController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(request.Codigo))
             return BadRequest("Código de verificação obrigatório.");
+        if (request.Codigo.Length != 6 ||
+    !request.Codigo.All(char.IsDigit))
+        {
+            return BadRequest(
+                "O código de verificação deve conter seis dígitos.");
+        }
 
         var empresaId =
             await _repositorioBarbearia.ObterEmpresaIdAtivaPorSlugAsync(

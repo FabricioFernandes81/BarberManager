@@ -153,5 +153,31 @@ namespace Infrastructure.Repositories.Clientes
                          x.UsuarioId != usuarioId,
                     cancellationToken);
         }
+
+
+        public async Task AtualizarCpfAsync(
+    Guid clienteId,
+    string cpf,
+    CancellationToken cancellationToken = default)
+        {
+            if (clienteId == Guid.Empty)
+                throw new ArgumentException("ClienteId inválido.");
+
+            if (string.IsNullOrWhiteSpace(cpf))
+                throw new ArgumentException("CPF obrigatório.");
+
+            var cliente = await _dbContext.Clientes
+                .SingleOrDefaultAsync(
+                    x => x.Id == clienteId,
+                    cancellationToken);
+
+            if (cliente is null)
+                throw new InvalidOperationException(
+                    "Cliente não encontrado para atualização.");
+
+            cliente.Cpf = cpf;
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 }
