@@ -259,11 +259,7 @@ namespace Infrastructure
     IRepositorioOutboxOperacional,
     RepositorioOutboxOperacional>();
 
-            var keysPath = configuration["DataProtection:KeysPath"]
-         ?? throw new InvalidOperationException(
-             "DataProtection:KeysPath não configurado.");
-
-            Directory.CreateDirectory(keysPath);
+          
 
 
             services.AddDataProtection();
