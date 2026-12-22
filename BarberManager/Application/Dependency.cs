@@ -79,9 +79,9 @@ public static class Dependency
     IEnviarCodigoVerificacaoWhatsAppService,
     EnviarCodigoVerificacaoWhatsAppService>();
 
-        services.AddScoped<
+    /*    services.AddScoped<
     ICadastrarClientePublicoService,
-    CadastrarClientePublicoService>();
+    CadastrarClientePublicoService>();*/
 
         return services;
     }
