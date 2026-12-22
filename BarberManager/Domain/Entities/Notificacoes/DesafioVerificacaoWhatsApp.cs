@@ -30,4 +30,7 @@ public sealed class DesafioVerificacaoWhatsApp : EntityBase
     public DateTime? UltimoEnvioEmUtc { get; set; }
 
     public DateTime? BloqueadoAteUtc { get; set; }
+
+    public FinalidadeDesafioVerificacaoWhatsApp Finalidade { get; set; }
+    = FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp;
 }

@@ -1,0 +1,162 @@
+
+.whatsapp-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.whatsapp-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.whatsapp-page-header h1 {
+    margin: 0 0 8px;
+}
+
+.whatsapp-page-header p {
+    margin: 0;
+    color: #777;
+}
+
+.whatsapp-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.whatsapp-card h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.whatsapp-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.whatsapp-card input[type="tel"],
+.whatsapp-card input[type="text"] {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.whatsapp-button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.whatsapp-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.whatsapp-button.primary {
+    background: #9b7447;
+    color: #fff;
+}
+
+.whatsapp-button.secondary {
+    background: #e9e9e9;
+    color: #333;
+}
+
+.whatsapp-status {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.whatsapp-connected {
+    color: #18834b;
+    font-weight: 600;
+}
+
+.whatsapp-qrcode {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.whatsapp-qrcode img {
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 16px auto;
+}
+
+.whatsapp-code-area {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.whatsapp-checkbox {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.whatsapp-checkbox input {
+    width: 18px;
+    height: 18px;
+}
+
+.whatsapp-alert {
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.whatsapp-alert.error {
+    background: #fdeaea;
+    color: #a52a2a;
+}
+
+.whatsapp-alert.success {
+    background: #e8f6ed;
+    color: #187344;
+}
+
+.whatsapp-card small {
+    display: block;
+    margin-top: 12px;
+    color: #777;
+}
+
+@media (max-width: 700px) {
+    .whatsapp-page {
+        padding: 16px;
+    }
+
+    .whatsapp-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .whatsapp-card {
+        padding: 18px;
+    }
+
+    .whatsapp-status {
+        flex-direction: column;
+        gap: 4px;
+    }
+}

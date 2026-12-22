@@ -17,6 +17,10 @@ namespace Application.Interfaces.Clientes
     string telefone,
     CancellationToken cancellationToken = default);
 
+
+        Task<IReadOnlyList<Usuario>> ObterUsuariosPorEmailAsync(
+    string email,
+    CancellationToken cancellationToken = default);
     }
 
 

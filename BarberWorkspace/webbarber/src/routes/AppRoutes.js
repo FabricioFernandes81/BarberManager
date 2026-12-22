@@ -12,6 +12,9 @@ import ProtectedRoute from "../components/common/ProtectedRoute";
 import BarbeariaPage from "../pages/public/BarbeariaPublicaPage";
 import AgendamentoCheckoutPage
     from "../pages/public/AgendamentoCheckoutPage";
+import WhatsAppPage from "../pages/admin/WhatsAppPage";
+
+
 
 function AppRoutes() {
     return (

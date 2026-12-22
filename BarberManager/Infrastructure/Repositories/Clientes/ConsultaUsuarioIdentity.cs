@@ -129,5 +129,27 @@ namespace Infrastructure.Services
                 .ToListAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Usuario>> ObterUsuariosPorEmailAsync(
+    string email,
+    CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return Array.Empty<Usuario>();
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var emailNormalizado = _userManager.NormalizeEmail(
+                email.Trim());
+
+            if (string.IsNullOrWhiteSpace(emailNormalizado))
+                return Array.Empty<Usuario>();
+
+            return await _userManager.Users
+                .AsNoTracking()
+                .Where(x => x.NormalizedEmail == emailNormalizado)
+                .Take(2)
+                .ToListAsync(cancellationToken);
+        }
+
     }
 }
