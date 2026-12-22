@@ -3,6 +3,7 @@ using Application.Common.Middlewares.Handler;
 using Application.Common.Tenancy;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Notificacoes.DTOs;
+using Domain.Entities.Common.Enuns;
 
 namespace Application.Operacional.Notificacoes.Queries.Handlers;
 
@@ -55,10 +56,11 @@ public sealed class ObterConfiguracaoWhatsAppHandler
             var telefoneE164 = $"+{configuracao.NumeroWhatsApp}";
 
             numeroVerificado =
-                await _repositorioVerificacao.ExisteConfirmacaoConfirmadaAsync(
-                    empresaId,
-                    telefoneE164,
-                    cancellationToken);
+       await _repositorioVerificacao.ExisteConfirmacaoConfirmadaAsync(
+           empresaId,
+           telefoneE164,
+           FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp,
+           cancellationToken);
         }
 
         return new ConfiguracaoWhatsAppDto(

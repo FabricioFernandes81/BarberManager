@@ -63,10 +63,11 @@ public sealed class IniciarVerificacaoWhatsAppService
         try
         {
             var ultimoDesafio =
-                await _repositorio.ObterUltimoPorTelefoneAsync(
-                    empresaId,
-                    telefoneE164,
-                    cancellationToken);
+     await _repositorio.ObterUltimoPorTelefoneAsync(
+         empresaId,
+         telefoneE164,
+         finalidade,
+         cancellationToken);
 
             if (ultimoDesafio?.BloqueadoAteUtc is DateTime bloqueadoAte &&
                 bloqueadoAte > agoraUtc)
@@ -84,10 +85,11 @@ public sealed class IniciarVerificacaoWhatsAppService
             }
 
             var pendentes =
-                await _repositorio.ObterPendentesPorTelefoneAsync(
-                    empresaId,
-                    telefoneE164,
-                    cancellationToken);
+     await _repositorio.ObterPendentesPorTelefoneAsync(
+         empresaId,
+         telefoneE164,
+         finalidade,
+         cancellationToken);
 
             foreach (var pendente in pendentes)
             {

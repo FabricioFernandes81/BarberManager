@@ -101,10 +101,11 @@ public sealed class EnviarCodigoVerificacaoWhatsAppService
 
         // 4. Recupera o desafio dentro da empresa.
         var desafio = await _repositorioDesafio
-            .ObterPorIdEEmpresaAsync(
-                desafioId,
-                evento.EmpresaId.Value,
-                cancellationToken);
+      .ObterPorIdEEmpresaAsync(
+          desafioId,
+          evento.EmpresaId.Value,
+          FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp,
+          cancellationToken);
 
         if (desafio is null)
             throw ErroValidacao("Desafio de verificação não encontrado.");

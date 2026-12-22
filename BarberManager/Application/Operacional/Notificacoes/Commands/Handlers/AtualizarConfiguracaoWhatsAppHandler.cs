@@ -3,6 +3,7 @@ using Application.Common.Middlewares.Handler;
 using Application.Common.Tenancy;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Notificacoes.DTOs;
+using Domain.Entities.Common.Enuns;
 
 namespace Application.Operacional.Notificacoes.Commands.Handlers;
 
@@ -68,10 +69,11 @@ public sealed class AtualizarConfiguracaoWhatsAppHandler
             var telefoneE164 = $"+{numeroWhatsApp}";
 
             numeroVerificado =
-                await _repositorioVerificacao.ExisteConfirmacaoConfirmadaAsync(
-                    empresaId,
-                    telefoneE164,
-                    cancellationToken);
+     await _repositorioVerificacao.ExisteConfirmacaoConfirmadaAsync(
+         empresaId,
+         telefoneE164,
+         FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp,
+         cancellationToken);
 
             if (!numeroVerificado)
             {
