@@ -58,10 +58,11 @@ public sealed class DesafioVerificacaoWhatsAppConfiguration
         builder.HasIndex(x => new
         {
             x.EmpresaId,
-            x.TelefoneE164
+            x.TelefoneE164,
+            x.Finalidade
         })
-        .IsUnique()
-        .HasFilter("[Status] = 0");
+   .IsUnique()
+   .HasFilter("[Status] = 0");
 
         // Apoia a rotina de expiração de desafios.
         builder.HasIndex(x => new
@@ -69,5 +70,11 @@ public sealed class DesafioVerificacaoWhatsAppConfiguration
             x.Status,
             x.ExpiraEmUtc
         });
+
+        builder.Property(x => x.Finalidade)
+    .HasConversion<int>()
+    .HasDefaultValue(
+        FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp)
+    .IsRequired();
     }
 }
