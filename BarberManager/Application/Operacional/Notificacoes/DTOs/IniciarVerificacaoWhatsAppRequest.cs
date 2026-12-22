@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Application.Operacional.Notificacoes.DTOs;
 
-namespace Application.Operacional.Notificacoes.DTOs
-{
-    internal class IniciarVerificacaoWhatsAppRequest
-    {
-    }
-}
+public sealed record IniciarVerificacaoWhatsAppRequest(
+    string TelefoneE164);
