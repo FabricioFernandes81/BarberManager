@@ -30,7 +30,9 @@ public sealed class ConfirmarVerificacaoWhatsAppService
             Guid empresaId,
             Guid desafioId,
             string codigo,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            FinalidadeDesafioVerificacaoWhatsApp finalidade =
+                FinalidadeDesafioVerificacaoWhatsApp.ConfiguracaoWhatsApp)
     {
         ValidarEntrada(empresaId, desafioId);
 
@@ -44,9 +46,10 @@ public sealed class ConfirmarVerificacaoWhatsAppService
         try
         {
             var desafio = await _repositorio.ObterParaConfirmacaoAsync(
-                desafioId,
-                empresaId,
-                cancellationToken);
+    desafioId,
+    empresaId,
+    finalidade,
+    cancellationToken);
 
             if (desafio is null)
             {
