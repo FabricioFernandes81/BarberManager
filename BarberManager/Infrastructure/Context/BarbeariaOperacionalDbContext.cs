@@ -189,9 +189,8 @@ namespace Infrastructure.Context
             modelBuilder.ApplyConfiguration(new PagamentoConfiguration());
             modelBuilder.ApplyConfiguration(new VendaConfiguration());
             modelBuilder.ApplyConfiguration(new VendaItemConfiguration());
-            modelBuilder.ApplyConfiguration(
-    new DesafioVerificacaoWhatsAppConfiguration());
-
+            modelBuilder.ApplyConfiguration(new DesafioVerificacaoWhatsAppConfiguration());
+            modelBuilder.ApplyConfiguration(new AutorizacaoCadastroClientePublicoConfiguration());
 
 
             modelBuilder.ApplyConfiguration(new FornecedorConfiguration());
@@ -257,6 +256,8 @@ namespace Infrastructure.Context
 
             modelBuilder.ApplyConfiguration(
                 new OpcaoInteracaoWhatsAppConfiguration());
+
+        
 
             SeedProfissionais.SeedProfissial(modelBuilder);
             SeedModuloServicos.SeedIniciarServico(modelBuilder);

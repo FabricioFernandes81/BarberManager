@@ -1,4 +1,5 @@
-﻿using Domain.Entities.Notificacoes;
+﻿
+using Domain.Entities.Notificacoes;
 
 namespace Application.Interfaces.Notificacoes;
 
@@ -8,13 +9,11 @@ public interface IRepositorioAutorizacaoCadastroClientePublico
         AutorizacaoCadastroClientePublico autorizacao,
         CancellationToken cancellationToken);
 
-    Task<AutorizacaoCadastroClientePublico?> ObterValidaAsync(
-        Guid empresaId,
-        string telefoneE164,
-        string tokenHash,
-        CancellationToken cancellationToken);
-
-    Task<bool> ConsumirAsync(
-        Guid autorizacaoId,
-        CancellationToken cancellationToken);
+    Task<AutorizacaoCadastroClientePublico?>
+        ConsumirSeValidaAsync(
+            Guid empresaId,
+            string telefoneE164,
+            string tokenHash,
+            DateTime agoraUtc,
+            CancellationToken cancellationToken);
 }
