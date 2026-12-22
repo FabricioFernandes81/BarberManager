@@ -1,4 +1,5 @@
-﻿using Application.Clientes.Services;
+﻿using Application.Clientes.Commands.Handlers;
+using Application.Clientes.Services;
 using Application.Common.Middlewares;
 using Application.Common.Middlewares.Handler;
 using Application.Common.Pagination;
@@ -32,7 +33,10 @@ public static class Dependency
             .AsImplementedInterfaces()
             .WithScopedLifetime()
             .AddClasses(c =>
-                c.AssignableTo(typeof(ICommandHandler<,>)))
+                c.AssignableTo(typeof(ICommandHandler<,>))
+                .Where(type =>
+            type != typeof(CadastrarClientePublicoHandler)))
+
             .AsImplementedInterfaces()
             .WithScopedLifetime()
             .AddClasses(c =>
