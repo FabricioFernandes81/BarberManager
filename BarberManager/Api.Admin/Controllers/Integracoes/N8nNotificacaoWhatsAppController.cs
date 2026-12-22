@@ -17,12 +17,19 @@ public sealed class N8nNotificacaoWhatsAppController : ControllerBase
     private readonly INotificacaoWhatsAppOrquestracaoService _service;
     private readonly IEnvioWhatsAppService _envioWhatsAppService;
 
+    private readonly IEnviarCodigoVerificacaoWhatsAppService
+    _enviarCodigoVerificacaoService;
+
     public N8nNotificacaoWhatsAppController(
-        INotificacaoWhatsAppOrquestracaoService service,
-        IEnvioWhatsAppService envioWhatsAppService)
+    INotificacaoWhatsAppOrquestracaoService service,
+    IEnvioWhatsAppService envioWhatsAppService,
+    IEnviarCodigoVerificacaoWhatsAppService
+        enviarCodigoVerificacaoService)
     {
         _service = service;
         _envioWhatsAppService = envioWhatsAppService;
+        _enviarCodigoVerificacaoService =
+            enviarCodigoVerificacaoService;
     }
 
     /// <summary>
@@ -150,5 +157,30 @@ public sealed class N8nNotificacaoWhatsAppController : ControllerBase
             });
 
         return Ok(new { registrado = true });
+    }
+
+    /// <summary>
+    /// Envia o código de verificação WhatsApp associado
+    /// a um evento validado da Outbox.
+    /// </summary>
+    [HttpPost("verificacao/enviar")]
+    [ProducesResponseType(
+        typeof(EnviarCodigoVerificacaoWhatsAppResultadoDto),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<
+        ActionResult<EnviarCodigoVerificacaoWhatsAppResultadoDto>>
+        EnviarCodigoVerificacao(
+            [FromBody] EnviarCodigoVerificacaoWhatsAppRequest request,
+            CancellationToken cancellationToken)
+    {
+        var resultado =
+            await _enviarCodigoVerificacaoService.EnviarAsync(
+                request.OutboxEventId,
+                cancellationToken);
+
+        return Ok(resultado);
     }
 }

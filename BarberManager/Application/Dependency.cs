@@ -75,7 +75,9 @@ public static class Dependency
 
 
         services.AddScoped<ICadastrarClienteWhatsAppService,CadastrarClienteWhatsAppService>();
-
+        services.AddScoped<
+    IEnviarCodigoVerificacaoWhatsAppService,
+    EnviarCodigoVerificacaoWhatsAppService>();
 
 
 

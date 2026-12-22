@@ -254,6 +254,10 @@ namespace Infrastructure
                 IIniciarVerificacaoWhatsAppService,
                 IniciarVerificacaoWhatsAppService>();
 
+            services.AddScoped<
+    IRepositorioOutboxOperacional,
+    RepositorioOutboxOperacional>();
+
             return services;
         }
     }
