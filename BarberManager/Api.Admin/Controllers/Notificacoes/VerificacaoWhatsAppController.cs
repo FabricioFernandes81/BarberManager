@@ -11,15 +11,43 @@ namespace Api.Admin.Controllers.Notificacoes;
 [Authorize]
 public sealed class VerificacaoWhatsAppController : ControllerBase
 {
-    private readonly IConfirmarVerificacaoWhatsAppService _service;
+    private readonly IConfirmarVerificacaoWhatsAppService _confirmacaoService;
+    private readonly IIniciarVerificacaoWhatsAppService _iniciarService;
     private readonly ITenantContext _tenantContext;
 
     public VerificacaoWhatsAppController(
-        IConfirmarVerificacaoWhatsAppService service,
+        IConfirmarVerificacaoWhatsAppService confirmacaoService,
+        IIniciarVerificacaoWhatsAppService iniciarService,
         ITenantContext tenantContext)
     {
-        _service = service;
+        _confirmacaoService = confirmacaoService;
+        _iniciarService = iniciarService;
         _tenantContext = tenantContext;
+    }
+
+    /// <summary>
+    /// Solicita o envio de um código de verificação WhatsApp.
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(
+        typeof(IniciarVerificacaoWhatsAppResultadoDto),
+        StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IniciarVerificacaoWhatsAppResultadoDto>>
+        Iniciar(
+            [FromBody] IniciarVerificacaoWhatsAppRequest request,
+            CancellationToken cancellationToken)
+    {
+        if (!_tenantContext.IsAvailable)
+            return Unauthorized();
+
+        var resultado = await _iniciarService.IniciarAsync(
+            _tenantContext.EmpresaId,
+            request.TelefoneE164,
+            cancellationToken);
+
+        return Accepted(resultado);
     }
 
     /// <summary>
@@ -43,7 +71,7 @@ public sealed class VerificacaoWhatsAppController : ControllerBase
         if (!_tenantContext.IsAvailable)
             return Unauthorized();
 
-        var resultado = await _service.ConfirmarAsync(
+        var resultado = await _confirmacaoService.ConfirmarAsync(
             _tenantContext.EmpresaId,
             desafioId,
             request.Codigo,
