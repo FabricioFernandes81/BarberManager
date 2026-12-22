@@ -48,6 +48,9 @@ public sealed class AutorizacaoCadastroClientePublicoConfiguration
 
         // Facilita localizar autorizações ainda não consumidas.
         builder.HasIndex(x => x.ConsumidoEmUtc);
+
+        builder.HasIndex(x => x.DesafioId)
+    .IsUnique();
     }
 }
 

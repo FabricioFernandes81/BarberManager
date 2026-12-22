@@ -64,7 +64,7 @@ public sealed class ConfirmarVerificacaoWhatsAppService
             if (desafio.Status ==
                 StatusDesafioVerificacaoWhatsApp.Confirmado)
             {
-                var hashCalculado =
+                var hashCalculadoConfirmado =
                     CodigoVerificacaoWhatsAppHash.Calcular(
                         empresaId,
                         desafio.Id,
@@ -72,14 +72,14 @@ public sealed class ConfirmarVerificacaoWhatsAppService
                         codigo ?? string.Empty,
                         _options.HashSecret);
 
-                var codigoValido =
-                    CodigoVerificacaoWhatsAppHash.Comparar(
-                        desafio.CodigoHash,
-                        hashCalculado);
+                var codigoValidoJaConfirmado =
+    CodigoVerificacaoWhatsAppHash.Comparar(
+        desafio.CodigoHash,
+        hashCalculadoConfirmado);
 
                 return await FinalizarAsync(
                     unitOfWork,
-                    codigoValido
+                    codigoValidoJaConfirmado
                         ? new(true, "Confirmado", 0, null)
                         : new(false, "CodigoInvalido", 0, null),
                     cancellationToken);
