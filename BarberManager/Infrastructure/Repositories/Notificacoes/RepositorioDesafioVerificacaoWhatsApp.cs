@@ -1,4 +1,6 @@
-﻿using Application.Interfaces.Notificacoes;
+﻿
+using Application.Interfaces.Notificacoes;
+using Domain.Entities.Common.Enuns;
 using Domain.Entities.Notificacoes;
 using Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -20,12 +22,14 @@ public sealed class RepositorioDesafioVerificacaoWhatsApp
         ObterPorIdEEmpresaAsync(
             Guid desafioId,
             Guid empresaId,
+            FinalidadeDesafioVerificacaoWhatsApp finalidade,
             CancellationToken cancellationToken)
     {
         return await _context.DesafiosVerificacaoWhatsApp
             .SingleOrDefaultAsync(
                 x => x.Id == desafioId &&
-                     x.EmpresaId == empresaId,
+                     x.EmpresaId == empresaId &&
+                     x.Finalidade == finalidade,
                 cancellationToken);
     }
 
@@ -33,12 +37,14 @@ public sealed class RepositorioDesafioVerificacaoWhatsApp
         ObterUltimoPorTelefoneAsync(
             Guid empresaId,
             string telefoneE164,
+            FinalidadeDesafioVerificacaoWhatsApp finalidade,
             CancellationToken cancellationToken)
     {
         return await _context.DesafiosVerificacaoWhatsApp
             .Where(x =>
                 x.EmpresaId == empresaId &&
-                x.TelefoneE164 == telefoneE164)
+                x.TelefoneE164 == telefoneE164 &&
+                x.Finalidade == finalidade)
             .OrderByDescending(x => x.DataCadastro)
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -47,14 +53,15 @@ public sealed class RepositorioDesafioVerificacaoWhatsApp
         ObterPendentesPorTelefoneAsync(
             Guid empresaId,
             string telefoneE164,
+            FinalidadeDesafioVerificacaoWhatsApp finalidade,
             CancellationToken cancellationToken)
     {
         return await _context.DesafiosVerificacaoWhatsApp
             .Where(x =>
                 x.EmpresaId == empresaId &&
                 x.TelefoneE164 == telefoneE164 &&
-                x.Status == Domain.Entities.Common.Enuns
-                    .StatusDesafioVerificacaoWhatsApp.Pendente)
+                x.Finalidade == finalidade &&
+                x.Status == StatusDesafioVerificacaoWhatsApp.Pendente)
             .ToListAsync(cancellationToken);
     }
 
@@ -73,34 +80,36 @@ public sealed class RepositorioDesafioVerificacaoWhatsApp
     }
 
     public async Task<DesafioVerificacaoWhatsApp?>
-    ObterParaConfirmacaoAsync(
-        Guid desafioId,
-        Guid empresaId,
-        CancellationToken cancellationToken)
+        ObterParaConfirmacaoAsync(
+            Guid desafioId,
+            Guid empresaId,
+            FinalidadeDesafioVerificacaoWhatsApp finalidade,
+            CancellationToken cancellationToken)
     {
         return await _context.DesafiosVerificacaoWhatsApp
             .FromSqlInterpolated($"""
-            SELECT *
-            FROM [DesafiosVerificacaoWhatsApp]
-                WITH (UPDLOCK, ROWLOCK)
-            WHERE [Id] = {desafioId}
-              AND [EmpresaId] = {empresaId}
-            """)
+                SELECT *
+                FROM [DesafiosVerificacaoWhatsApp]
+                    WITH (UPDLOCK, ROWLOCK)
+                WHERE [Id] = {desafioId}
+                  AND [EmpresaId] = {empresaId}
+                  AND [Finalidade] = {(int)finalidade}
+                """)
             .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<bool> ExisteConfirmacaoConfirmadaAsync(
-    Guid empresaId,
-    string telefoneE164,
-    CancellationToken cancellationToken)
+        Guid empresaId,
+        string telefoneE164,
+        FinalidadeDesafioVerificacaoWhatsApp finalidade,
+        CancellationToken cancellationToken)
     {
         return await _context.DesafiosVerificacaoWhatsApp
             .AnyAsync(x =>
                 x.EmpresaId == empresaId &&
                 x.TelefoneE164 == telefoneE164 &&
-                x.Status ==
-                    Domain.Entities.Common.Enuns
-                        .StatusDesafioVerificacaoWhatsApp.Confirmado &&
+                x.Finalidade == finalidade &&
+                x.Status == StatusDesafioVerificacaoWhatsApp.Confirmado &&
                 x.DataConfirmacaoUtc != null,
                 cancellationToken);
     }
