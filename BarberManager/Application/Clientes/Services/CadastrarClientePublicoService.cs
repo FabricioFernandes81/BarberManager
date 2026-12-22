@@ -314,15 +314,23 @@ public sealed class CadastrarClientePublicoService
         }
         catch
         {
-            await unitOfWork.RollbackTransactionAsync(
-                CancellationToken.None);
+            try
+            {
+                await unitOfWork.RollbackTransactionAsync(
+                    CancellationToken.None);
+            }
+            catch (Exception rollbackException)
+            {
+                _logger.LogCritical(
+                    rollbackException,
+                    "Falha ao reverter a transação operacional do cadastro público.");
+            }
 
-            // 11. Compensação da conta Identity recém-criada.
             if (usuarioCriado && usuario is not null)
             {
                 await CompensarUsuarioCriadoAsync(
                     usuario,
-                    cancellationToken);
+                    CancellationToken.None);
             }
             else if (emailFoiAtualizado && usuario is not null)
             {
