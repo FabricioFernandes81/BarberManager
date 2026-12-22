@@ -262,7 +262,7 @@ namespace Infrastructure
           
 
 
-            services.AddDataProtection();
+          
 
             return services;
         }
