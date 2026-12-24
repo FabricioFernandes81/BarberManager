@@ -285,6 +285,12 @@ namespace Infrastructure
             services.AddScoped<
     IEnviarOtpInstitucionalService,
     EnviarOtpInstitucionalService>();
+
+            services.Configure<VerificacaoClienteOptions>(
+    configuration.GetSection(
+        VerificacaoClienteOptions.SectionName));
+
+
             return services;
         }
     }

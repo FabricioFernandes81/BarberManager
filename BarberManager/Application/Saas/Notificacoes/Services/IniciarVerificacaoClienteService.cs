@@ -8,7 +8,7 @@ using Application.Common.Transactions;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Notificacoes.DTOs;
 using Application.Operacional.Notificacoes.Events;
-using Application.Operacional.Notificacoes.Options;
+using Application.Saas.Notificacoes.Options;
 using Domain.Entities.Common.Enuns;
 using Domain.Entities.Notificacoes;
 using Microsoft.Extensions.Options;
@@ -28,14 +28,14 @@ public sealed class IniciarVerificacaoClienteService
     private readonly IOutboxWriter _outboxWriter;
     private readonly IProtecaoCodigoVerificacaoWhatsApp _protecao;
     private readonly IUnitOfWorkFactory _unitOfWorkFactory;
-    private readonly VerificacaoWhatsAppOptions _options;
+    private readonly VerificacaoClienteOptions _options;
 
     public IniciarVerificacaoClienteService(
         IRepositorioDesafioVerificacaoCliente repositorio,
         IOutboxWriter outboxWriter,
         IProtecaoCodigoVerificacaoWhatsApp protecao,
         IUnitOfWorkFactory unitOfWorkFactory,
-        IOptions<VerificacaoWhatsAppOptions> options)
+       IOptions<VerificacaoClienteOptions> options)
     {
         _repositorio = repositorio;
         _outboxWriter = outboxWriter;
