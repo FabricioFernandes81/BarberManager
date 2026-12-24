@@ -269,6 +269,7 @@ namespace Api.Saas.BackgroundServices
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
+
         private string? ObterWebhookUrl(string targetWorkflow)
         {
             return targetWorkflow switch
@@ -279,8 +280,12 @@ namespace Api.Saas.BackgroundServices
                 "atendimento" =>
                     _options.AtendimentoWebhookUrl,
 
+                "plataforma-whatsapp" =>
+                    _options.PlataformaWhatsAppWebhookUrl,
+
                 _ => null
             };
         }
+
     }
 }

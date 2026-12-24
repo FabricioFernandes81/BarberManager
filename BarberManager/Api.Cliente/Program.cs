@@ -12,6 +12,7 @@ using Application.Dispatcher;
 using Domain.Entities.AuthUsers;
 using Infrastructure;
 using Infrastructure.Context;
+using Infrastructure.Security;
 using Infrastructure.Seeds.AuthUsers;
 using Infrastructure.Seeds.Clientes;
 using Microsoft.AspNetCore.Identity;
@@ -46,6 +47,9 @@ builder.Services.AddJwtAuthentication(
     builder.Configuration,
     "Cliente");
 
+// Autenticação para integrações internas do n8n
+builder.Services.AddN8nServiceAuthentication(
+    builder.Configuration);
 // ==========================================
 // 4. Autorização e aplicação
 // ==========================================

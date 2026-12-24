@@ -20,6 +20,8 @@ using Application.Operacional.Financeiro.Services;
 using Application.Operacional.Notificacoes.Options;
 using Application.Operacional.Notificacoes.Services;
 using Application.Saas.Empresas;
+using Application.Saas.Notificacoes.Options;
+using Application.Saas.Notificacoes.Services;
 using Application.Saas.Pagamentos.Services;
 using Infrastructure.Context;
 using Infrastructure.Notifications;
@@ -269,7 +271,20 @@ namespace Infrastructure
     IEmitirAutorizacaoCadastroClientePublicoService,
     EmitirAutorizacaoCadastroClientePublicoService>();
 
+            services.AddScoped<
+                IRepositorioDesafioVerificacaoCliente,
+                RepositorioDesafioVerificacaoCliente>();
 
+            services.AddScoped<
+    IRepositorioEnvioOtpInstitucional,
+    RepositorioEnvioOtpInstitucional>();
+            services.Configure<EnvioOtpInstitucionalOptions>(
+    configuration.GetSection(
+        EnvioOtpInstitucionalOptions.SectionName));
+
+            services.AddScoped<
+    IEnviarOtpInstitucionalService,
+    EnviarOtpInstitucionalService>();
             return services;
         }
     }

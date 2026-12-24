@@ -10,6 +10,10 @@
 
         public string NotificacaoWhatsAppWebhookUrl { get; set; } = string.Empty;
 
+        // Workflow institucional do BarberManager.
+        public string PlataformaWhatsAppWebhookUrl { get; set; } = string.Empty;
+
+
         public string WebhookSecret { get; set; } = string.Empty;
 
         public int PollIntervalSeconds { get; set; } = 10;

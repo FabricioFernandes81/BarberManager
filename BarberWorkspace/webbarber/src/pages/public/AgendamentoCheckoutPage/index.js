@@ -48,6 +48,14 @@ function formatarHorario(dataHora) {
     }).format(new Date(dataHora));
 }
 
+function formatarDataHora(dataHora) {
+    if (!dataHora) {
+        return "";
+    }
+
+    return new Date(dataHora).toLocaleString("pt-BR");
+}
+
 function AgendamentoCheckoutPage() {
     const { slug } = useParams();
     const location = useLocation();
@@ -55,6 +63,7 @@ function AgendamentoCheckoutPage() {
     const servico = location.state?.servico;
     const profissional = location.state?.profissional;
 
+    // Disponibilidade
     const [dataSelecionada, setDataSelecionada] =
         useState(obterDataLocal);
 
@@ -68,6 +77,28 @@ function AgendamentoCheckoutPage() {
     const [erroDisponibilidade, setErroDisponibilidade] =
         useState("");
 
+    // Dados do cliente
+    const [dadosCliente, setDadosCliente] = useState({
+        nomeCompleto: "",
+        telefone: "",
+        cpf: "",
+        email: ""
+    });
+
+    const [dadosClienteValidados, setDadosClienteValidados] =
+        useState(false);
+
+    // Verificação WhatsApp
+    const [solicitandoCodigo, setSolicitandoCodigo] =
+        useState(false);
+
+    const [desafioVerificacao, setDesafioVerificacao] =
+        useState(null);
+
+    const [erroCadastro, setErroCadastro] =
+        useState("");
+
+    // Resumo
     const valor =
         profissional?.valorPersonalizado ??
         servico?.valor ??
@@ -77,15 +108,13 @@ function AgendamentoCheckoutPage() {
         profissional?.duracaoPersonalizada ??
         servico?.duracaoMinutos ??
         0;
-const [dadosCliente, setDadosCliente] = useState({
-    nomeCompleto: "",
-    telefone: "",
-    cpf: "",
-    email: ""
-});
 
-const [dadosClienteValidados, setDadosClienteValidados] =
-    useState(false);
+    const nomeProfissional = [
+        profissional?.nome,
+        profissional?.sobrenome
+    ].filter(Boolean).join(" ");
+
+    // Consulta disponibilidade
     useEffect(() => {
         if (
             !slug ||
@@ -146,56 +175,122 @@ const [dadosClienteValidados, setDadosClienteValidados] =
         profissional?.id,
         dataSelecionada
     ]);
-function atualizarDadosCliente(event) {
-    const { name, value } = event.target;
 
-    setDadosCliente((anterior) => ({
-        ...anterior,
-        [name]: value
-    }));
+    // Atualização dos dados do cliente
+    function atualizarDadosCliente(event) {
+        const { name, value } = event.target;
 
-    setDadosClienteValidados(false);
-}
+        setDadosCliente((anterior) => ({
+            ...anterior,
+            [name]: value
+        }));
 
-
-
-function continuarParaVerificacao(event) {
-    event.preventDefault();
-
-    const nome = dadosCliente.nomeCompleto.trim();
-    const telefone = dadosCliente.telefone.replace(/\D/g, "");
-    const cpf = dadosCliente.cpf.replace(/\D/g, "");
-    const email = dadosCliente.email.trim();
-
-    if (nome.length < 3) {
-        alert("Informe seu nome completo.");
-        return;
+        setDadosClienteValidados(false);
+        setDesafioVerificacao(null);
+        setErroCadastro("");
     }
 
-    if (telefone.length !== 11) {
-        alert("Informe um telefone com DDD e 11 dígitos.");
-        return;
+    // Solicitação do código OTP
+    async function continuarParaVerificacao(event) {
+        event.preventDefault();
+
+        setErroCadastro("");
+        setDadosClienteValidados(false);
+
+        const nome = dadosCliente.nomeCompleto.trim();
+
+        const telefoneInformado =
+            dadosCliente.telefone.replace(/\D/g, "");
+
+        // Aceita telefone com ou sem o código 55.
+        const telefone =
+            telefoneInformado.length === 13 &&
+            telefoneInformado.startsWith("55")
+                ? telefoneInformado.slice(2)
+                : telefoneInformado;
+
+        const cpf = dadosCliente.cpf.replace(/\D/g, "");
+        const email = dadosCliente.email.trim();
+
+        if (nome.length < 3) {
+            setErroCadastro("Informe seu nome completo.");
+            return;
+        }
+
+        if (telefone.length !== 11) {
+            setErroCadastro(
+                "Informe um telefone celular com DDD e 11 dígitos."
+            );
+            return;
+        }
+
+        if (telefone[2] !== "9") {
+            setErroCadastro(
+                "Informe um número de celular brasileiro válido."
+            );
+            return;
+        }
+
+        if (cpf.length !== 11) {
+            setErroCadastro("Informe um CPF válido.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setErroCadastro("Informe um e-mail válido.");
+            return;
+        }
+
+        if (!slug) {
+            setErroCadastro(
+                "Não foi possível identificar a barbearia."
+            );
+            return;
+        }
+
+        setDadosCliente({
+            nomeCompleto: nome,
+            telefone,
+            cpf,
+            email
+        });
+
+        try {
+            setSolicitandoCodigo(true);
+
+            const resultado =
+                await BarbeariaPublicaService.solicitarVerificacaoCadastro(
+                    slug,
+                    telefone
+                );
+
+            if (!resultado?.desafioId) {
+                throw new Error(
+                    "A API não retornou os dados da verificação."
+                );
+            }
+
+            setDesafioVerificacao(resultado);
+            setDadosClienteValidados(true);
+
+        } catch (error) {
+            setErroCadastro(
+                error.message ||
+                "Não foi possível enviar o código pelo WhatsApp."
+            );
+        } finally {
+            setSolicitandoCodigo(false);
+        }
     }
 
-    if (cpf.length !== 11) {
-        alert("Informe um CPF válido.");
-        return;
+    // Seleção de horário
+    function selecionarHorario(horario) {
+        setHorarioSelecionado(horario);
+        setErroCadastro("");
+        setDesafioVerificacao(null);
+        setDadosClienteValidados(false);
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        alert("Informe um e-mail válido.");
-        return;
-    }
-
-    setDadosCliente({
-        nomeCompleto: nome,
-        telefone,
-        cpf,
-        email
-    });
-
-    setDadosClienteValidados(true);
-}
     if (!servico || !profissional) {
         return (
             <section className="checkout-publico">
@@ -208,7 +303,7 @@ function continuarParaVerificacao(event) {
                     </p>
 
                     <Link
-                        to={`/b/${encodeURIComponent(slug)}`}
+                        to={`/b/${encodeURIComponent(slug || "")}`}
                         className="checkout-btn checkout-btn-primary"
                     >
                         Escolher serviço
@@ -217,11 +312,6 @@ function continuarParaVerificacao(event) {
             </section>
         );
     }
-
-    const nomeProfissional = [
-        profissional.nome,
-        profissional.sobrenome
-    ].filter(Boolean).join(" ");
 
     return (
         <section className="checkout-publico">
@@ -240,6 +330,7 @@ function continuarParaVerificacao(event) {
                 </p>
             </header>
 
+            {/* Progresso */}
             <div className="checkout-progresso">
                 <div className="checkout-progresso-item ativo">
                     <span>1</span>
@@ -255,12 +346,17 @@ function continuarParaVerificacao(event) {
 
                 <div className="checkout-progresso-linha" />
 
-                <div className="checkout-progresso-item">
+                <div
+                    className={`checkout-progresso-item ${
+                        desafioVerificacao ? "ativo" : ""
+                    }`}
+                >
                     <span>3</span>
                     <small>Confirmação</small>
                 </div>
             </div>
 
+            {/* Resumo */}
             <div className="checkout-resumo">
                 <h2>Resumo da sua escolha</h2>
 
@@ -285,6 +381,7 @@ function continuarParaVerificacao(event) {
                 </div>
             </div>
 
+            {/* Disponibilidade */}
             <div className="checkout-disponibilidade">
                 <h2>Escolha uma data</h2>
 
@@ -342,10 +439,12 @@ function continuarParaVerificacao(event) {
                                             key={`${horario.dataHoraInicio}-${index}`}
                                             type="button"
                                             className={`checkout-horario ${
-                                                selecionado ? "selecionado" : ""
+                                                selecionado
+                                                    ? "selecionado"
+                                                    : ""
                                             }`}
                                             onClick={() =>
-                                                setHorarioSelecionado(horario)
+                                                selecionarHorario(horario)
                                             }
                                         >
                                             {formatarHorario(
@@ -369,111 +468,146 @@ function continuarParaVerificacao(event) {
                         </span>
                     </div>
                 )}
+
+                {/* Dados do cliente */}
                 {horarioSelecionado && (
-    <div className="checkout-dados-cliente">
-        <h2>Seus dados</h2>
+                    <div className="checkout-dados-cliente">
+                        <h2>Seus dados</h2>
 
-        <p>
-            Informe seus dados para continuar com o agendamento.
-        </p>
+                        <p>
+                            Informe seus dados para continuar com
+                            o agendamento.
+                        </p>
 
-        <form onSubmit={continuarParaVerificacao}>
-            <div className="checkout-form-grid">
+                        <form onSubmit={continuarParaVerificacao}>
+                            <div className="checkout-form-grid">
+                                <div className="checkout-campo checkout-campo-completo">
+                                    <label htmlFor="nomeCompleto">
+                                        Nome completo
+                                    </label>
 
-                <div className="checkout-campo checkout-campo-completo">
-                    <label htmlFor="nomeCompleto">
-                        Nome completo
-                    </label>
+                                    <input
+                                        id="nomeCompleto"
+                                        name="nomeCompleto"
+                                        type="text"
+                                        maxLength={150}
+                                        autoComplete="name"
+                                        placeholder="Digite seu nome completo"
+                                        value={dadosCliente.nomeCompleto}
+                                        onChange={atualizarDadosCliente}
+                                        required
+                                    />
+                                </div>
 
-                    <input
-                        id="nomeCompleto"
-                        name="nomeCompleto"
-                        type="text"
-                        maxLength={150}
-                        autoComplete="name"
-                        placeholder="Digite seu nome completo"
-                        value={dadosCliente.nomeCompleto}
-                        onChange={atualizarDadosCliente}
-                        required
-                    />
-                </div>
+                                <div className="checkout-campo">
+                                    <label htmlFor="telefone">
+                                        WhatsApp
+                                    </label>
 
-                <div className="checkout-campo">
-                    <label htmlFor="telefone">
-                        WhatsApp
-                    </label>
+                                    <input
+                                        id="telefone"
+                                        name="telefone"
+                                        type="tel"
+                                        inputMode="numeric"
+                                        maxLength={15}
+                                        autoComplete="tel"
+                                        placeholder="(51) 99999-9999"
+                                        value={dadosCliente.telefone}
+                                        onChange={atualizarDadosCliente}
+                                        required
+                                    />
+                                </div>
 
-                    <input
-                        id="telefone"
-                        name="telefone"
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={15}
-                        autoComplete="tel"
-                        placeholder="(51) 99999-9999"
-                        value={dadosCliente.telefone}
-                        onChange={atualizarDadosCliente}
-                        required
-                    />
-                </div>
+                                <div className="checkout-campo">
+                                    <label htmlFor="cpf">
+                                        CPF
+                                    </label>
 
-                <div className="checkout-campo">
-                    <label htmlFor="cpf">
-                        CPF
-                    </label>
+                                    <input
+                                        id="cpf"
+                                        name="cpf"
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={14}
+                                        placeholder="000.000.000-00"
+                                        value={dadosCliente.cpf}
+                                        onChange={atualizarDadosCliente}
+                                        required
+                                    />
+                                </div>
 
-                    <input
-                        id="cpf"
-                        name="cpf"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={14}
-                        placeholder="000.000.000-00"
-                        value={dadosCliente.cpf}
-                        onChange={atualizarDadosCliente}
-                        required
-                    />
-                </div>
+                                <div className="checkout-campo checkout-campo-completo">
+                                    <label htmlFor="email">
+                                        E-mail
+                                    </label>
 
-                <div className="checkout-campo checkout-campo-completo">
-                    <label htmlFor="email">
-                        E-mail
-                    </label>
+                                    <input
+                                        id="email"
+                                        name="email"
+                                        type="email"
+                                        maxLength={254}
+                                        autoComplete="email"
+                                        placeholder="seuemail@exemplo.com"
+                                        value={dadosCliente.email}
+                                        onChange={atualizarDadosCliente}
+                                        required
+                                    />
+                                </div>
+                            </div>
 
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        maxLength={254}
-                        autoComplete="email"
-                        placeholder="seuemail@exemplo.com"
-                        value={dadosCliente.email}
-                        onChange={atualizarDadosCliente}
-                        required
-                    />
-                </div>
+                            <button
+                                type="submit"
+                                className="checkout-continuar-btn"
+                                disabled={solicitandoCodigo}
+                            >
+                                {solicitandoCodigo
+                                    ? "Enviando código..."
+                                    : desafioVerificacao
+                                        ? "Enviar código novamente"
+                                        : "Enviar código pelo WhatsApp"}
+                            </button>
+                        </form>
 
-            </div>
+                        {erroCadastro && (
+                            <div
+                                className="checkout-cadastro-erro"
+                                role="alert"
+                            >
+                                {erroCadastro}
+                            </div>
+                        )}
 
-            <button
-                type="submit"
-                className="checkout-continuar-btn"
-            >
-                Continuar para verificação
-            </button>
-        </form>
+                        {dadosClienteValidados &&
+                            desafioVerificacao && (
+                                <div className="checkout-dados-sucesso">
+                                    <strong>
+                                        Código solicitado com sucesso!
+                                    </strong>
 
-        {dadosClienteValidados && (
-            <div className="checkout-dados-sucesso">
-                <strong>Dados preenchidos com sucesso!</strong>
+                                    <p>
+                                        Enviamos um código de verificação
+                                        para o WhatsApp informado.
+                                    </p>
 
-                <p>
-                    Próxima etapa: verificar seu número pelo WhatsApp.
-                </p>
-            </div>
-        )}
-    </div>
-)}
+                                    <p>
+                                        O código expira em:
+                                        {" "}
+                                        {formatarDataHora(
+                                            desafioVerificacao.expiraEmUtc
+                                        )}
+                                    </p>
+
+                                    <p>
+                                        Novo envio disponível em:
+                                        {" "}
+                                        {formatarDataHora(
+                                            desafioVerificacao.proximoReenvioEmUtc
+                                        )}
+                                    </p>
+                                </div>
+                            )}
+                    </div>
+                )}
             </div>
         </section>
     );

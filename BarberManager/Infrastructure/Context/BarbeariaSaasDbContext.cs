@@ -1,6 +1,8 @@
 ﻿using Domain.Entities.Common;
+using Domain.Entities.Notificacoes;
 using Domain.Entities.Saas;
 using Infrastructure.Configurations.Saas;
+using Infrastructure.Configurations.Saas.Notificacoes;
 using Infrastructure.Seeds.Empresas;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -32,6 +34,13 @@ namespace Infrastructure.Context
         public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
         public DbSet<AlteracaoPlanoAssinatura> AlteracoesPlanoAssinatura
     => Set<AlteracaoPlanoAssinatura>();
+
+        public DbSet<DesafioVerificacaoCliente>DesafiosVerificacaoCliente
+    => Set<DesafioVerificacaoCliente>();
+
+        public DbSet<EnvioOtpInstitucional>
+    EnviosOtpInstitucionais
+    => Set<EnvioOtpInstitucional>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -50,6 +59,11 @@ namespace Infrastructure.Context
             modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
             modelBuilder.ApplyConfiguration(
     new AlteracaoPlanoAssinaturaConfigurations());
+
+            modelBuilder.ApplyConfiguration(
+    new DesafioVerificacaoClienteConfiguration());
+            modelBuilder.ApplyConfiguration(
+    new EnvioOtpInstitucionalConfiguration());
 
             SeedEmpresa.InicializerSeed(modelBuilder);
             SeedResponsaveis.Seed(modelBuilder);

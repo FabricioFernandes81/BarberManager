@@ -13,6 +13,7 @@ using Application.Interfaces.Notificacoes;
 using Application.Operacional.Agendamentos.Services;
 using Application.Operacional.Financeiro.Services;
 using Application.Operacional.Notificacoes.Services;
+using Application.Saas.Notificacoes.Services;
 using Application.Saas.Pagamentos.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -84,6 +85,12 @@ public static class Dependency
       services.AddScoped<
     ICadastrarClientePublicoService,
     CadastrarClientePublicoService>();
+
+
+        services.AddScoped<
+    IIniciarVerificacaoClienteService,
+    IniciarVerificacaoClienteService>();
+
 
         return services;
     }

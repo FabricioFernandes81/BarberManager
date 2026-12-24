@@ -75,7 +75,29 @@ async listarDisponibilidade(
         signal,
         skipAuth: true
     });
-}
+},async solicitarVerificacaoCadastro(slug, telefone) {
+    if (!slug?.trim()) {
+        throw new Error("Slug da barbearia não informado.");
+    }
+
+    if (!telefone?.trim()) {
+        throw new Error("Telefone não informado.");
+    }
+
+    return apiClienteRequest(
+        `${BASE_URL}/${encodeURIComponent(slug.trim())}/cadastro/verificacao`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                telefone
+            }),
+            skipAuth: true
+        }
+    );
+},
 
 };
 

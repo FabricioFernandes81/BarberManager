@@ -11,7 +11,8 @@ public sealed class EvolutionOptions
     public string WebhookUrl { get; set; } = string.Empty;
     public int TimeoutSeconds { get; set; } = 30;
 
-
+    public string InstitutionalInstanceName { get; set; }
+    = string.Empty;
     public string[] WebhookEvents { get; set; } =
    {
         "QRCODE_UPDATED",
