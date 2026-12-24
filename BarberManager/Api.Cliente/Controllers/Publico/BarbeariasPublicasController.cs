@@ -25,7 +25,7 @@ public class BarbeariasPublicasController : ControllerBase
 {
     private readonly IDispatcher _dispatcher;
     private readonly IRepositorioBarbeariaPublica _repositorioBarbearia;
-    private readonly IIniciarVerificacaoWhatsAppService _iniciarVerificacao;
+    private readonly IIniciarVerificacaoClienteService _iniciarVerificacao;
 
     private readonly IEmitirAutorizacaoCadastroClientePublicoService _emitirAutorizacao;
 
@@ -33,7 +33,7 @@ public class BarbeariasPublicasController : ControllerBase
     public BarbeariasPublicasController(
     IDispatcher dispatcher,
     IRepositorioBarbeariaPublica repositorioBarbearia,
-    IIniciarVerificacaoWhatsAppService iniciarVerificacao,
+   IIniciarVerificacaoClienteService iniciarVerificacao,
     IEmitirAutorizacaoCadastroClientePublicoService emitirAutorizacao)
     {
         _dispatcher = dispatcher;
@@ -138,18 +138,19 @@ public class BarbeariasPublicasController : ControllerBase
         return Ok(resultado);
     }
 
+
     [HttpPost("{slug}/cadastro/verificacao")]
     [AllowAnonymous]
     [ProducesResponseType(
-    typeof(IniciarVerificacaoWhatsAppResultadoDto),
-    StatusCodes.Status202Accepted)]
+        typeof(IniciarVerificacaoWhatsAppResultadoDto),
+        StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> SolicitarVerificacaoCadastro(
-    string slug,
-    [FromBody] SolicitarVerificacaoCadastroClientePublicoRequest request,
-    CancellationToken cancellationToken)
+        string slug,
+        [FromBody] SolicitarVerificacaoCadastroClientePublicoRequest request,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(slug))
             return BadRequest("Slug da barbearia não informado.");
@@ -157,7 +158,7 @@ public class BarbeariasPublicasController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Telefone))
             return BadRequest("Telefone obrigatório.");
 
-        // 1. Resolver a empresa pelo slug.
+        // 1. Validar se a barbearia existe e está ativa.
         var empresaId =
             await _repositorioBarbearia.ObterEmpresaIdAtivaPorSlugAsync(
                 slug.Trim(),
@@ -166,23 +167,22 @@ public class BarbeariasPublicasController : ControllerBase
         if (empresaId is null)
             return NotFound("Barbearia não encontrada ou indisponível.");
 
-        // 2. Normalizar o telefone brasileiro.
+        // 2. Normalizar telefone brasileiro.
         var telefoneE164 = NormalizarTelefoneBrasil(request.Telefone);
 
         if (telefoneE164 is null)
             return BadRequest(
                 "Telefone inválido. Informe um celular brasileiro com DDD.");
 
-        // 3. Solicitar OTP para cadastro público.
+        // 3. Criar desafio global, sem vinculação à empresa.
         var resultado = await _iniciarVerificacao.IniciarAsync(
-            empresaId.Value,
             telefoneE164,
-            cancellationToken,
-            FinalidadeDesafioVerificacaoWhatsApp.CadastroClientePublico);
+            cancellationToken);
 
-        // 4. O envio será processado pela Outbox.
+        // 4. A Outbox SaaS encaminhará o evento ao workflow institucional.
         return Accepted(resultado);
     }
+
 
     private static string? NormalizarTelefoneBrasil(string telefone)
     {

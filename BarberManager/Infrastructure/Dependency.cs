@@ -286,9 +286,9 @@ namespace Infrastructure
     IEnviarOtpInstitucionalService,
     EnviarOtpInstitucionalService>();
 
-            services.Configure<VerificacaoClienteOptions>(
-    configuration.GetSection(
-        VerificacaoClienteOptions.SectionName));
+            services.AddScoped<
+             IConfirmarVerificacaoClienteService,
+             ConfirmarVerificacaoClienteService>();
 
 
             return services;

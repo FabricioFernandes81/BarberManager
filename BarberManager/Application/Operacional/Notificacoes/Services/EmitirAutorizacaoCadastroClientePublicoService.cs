@@ -16,14 +16,20 @@ public sealed class EmitirAutorizacaoCadastroClientePublicoService
 {
     private const int DuracaoAutorizacaoMinutos = 10;
 
-    private readonly IConfirmarVerificacaoWhatsAppService _confirmacaoService;
-    private readonly IRepositorioDesafioVerificacaoWhatsApp _repositorioDesafio;
-    private readonly IRepositorioAutorizacaoCadastroClientePublico _repositorioAutorizacao;
+    private readonly IConfirmarVerificacaoClienteService
+        _confirmacaoService;
+
+    private readonly IRepositorioDesafioVerificacaoCliente
+        _repositorioDesafio;
+
+    private readonly IRepositorioAutorizacaoCadastroClientePublico
+        _repositorioAutorizacao;
+
     private readonly IUnitOfWorkFactory _unitOfWorkFactory;
 
     public EmitirAutorizacaoCadastroClientePublicoService(
-        IConfirmarVerificacaoWhatsAppService confirmacaoService,
-        IRepositorioDesafioVerificacaoWhatsApp repositorioDesafio,
+        IConfirmarVerificacaoClienteService confirmacaoService,
+        IRepositorioDesafioVerificacaoCliente repositorioDesafio,
         IRepositorioAutorizacaoCadastroClientePublico repositorioAutorizacao,
         IUnitOfWorkFactory unitOfWorkFactory)
     {
@@ -42,13 +48,11 @@ public sealed class EmitirAutorizacaoCadastroClientePublicoService
     {
         ValidarEntrada(empresaId, desafioId, codigo);
 
-        // 1. Confirma o OTP exclusivamente para cadastro público.
+        // 1. Confirma o OTP global no contexto SaaS.
         var confirmacao = await _confirmacaoService.ConfirmarAsync(
-            empresaId,
             desafioId,
             codigo,
-            cancellationToken,
-            FinalidadeDesafioVerificacaoWhatsApp.CadastroClientePublico);
+            cancellationToken);
 
         if (!confirmacao.Confirmado)
         {
@@ -59,10 +63,9 @@ public sealed class EmitirAutorizacaoCadastroClientePublicoService
                 null);
         }
 
-        // 2. Recupera o desafio confirmado.
-        var desafio = await _repositorioDesafio.ObterPorIdEEmpresaAsync(
+        // 2. Recupera o desafio confirmado no banco SaaS.
+        var desafio = await _repositorioDesafio.ObterPorIdAsync(
             desafioId,
-            empresaId,
             FinalidadeDesafioVerificacaoWhatsApp.CadastroClientePublico,
             cancellationToken);
 
@@ -79,9 +82,12 @@ public sealed class EmitirAutorizacaoCadastroClientePublicoService
 
         var agoraUtc = DateTime.UtcNow;
 
-        // 3. Impede a emissão baseada em uma confirmação antiga.
-        if (desafio.DataConfirmacaoUtc.Value
-            .AddMinutes(DuracaoAutorizacaoMinutos) <= agoraUtc)
+        // 3. A confirmação não pode ser reutilizada indefinidamente.
+        var expiraConfirmacaoUtc =
+            desafio.DataConfirmacaoUtc.Value.AddMinutes(
+                DuracaoAutorizacaoMinutos);
+
+        if (expiraConfirmacaoUtc <= agoraUtc)
         {
             return new(
                 false,
@@ -103,8 +109,8 @@ public sealed class EmitirAutorizacaoCadastroClientePublicoService
             SHA256.HashData(
                 Encoding.UTF8.GetBytes(token)));
 
-        var expiraEmUtc = agoraUtc.AddMinutes(
-            DuracaoAutorizacaoMinutos);
+        // A autorização nunca ultrapassa a validade da confirmação.
+        var expiraEmUtc = expiraConfirmacaoUtc;
 
         var autorizacao = new AutorizacaoCadastroClientePublico
         {
@@ -115,7 +121,7 @@ public sealed class EmitirAutorizacaoCadastroClientePublicoService
             ExpiraEmUtc = expiraEmUtc
         };
 
-        // 6. Persiste dentro da transação operacional.
+        // 6. Persiste a autorização no contexto operacional.
         await using var unitOfWork =
             _unitOfWorkFactory.Create(TransactionContext.Operacional);
 
