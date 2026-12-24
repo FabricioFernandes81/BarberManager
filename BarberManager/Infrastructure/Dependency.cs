@@ -290,7 +290,17 @@ namespace Infrastructure
              IConfirmarVerificacaoClienteService,
              ConfirmarVerificacaoClienteService>();
 
+            services.Configure<VerificacaoClienteOptions>(
+    configuration.GetSection(
+        VerificacaoClienteOptions.SectionName));
 
+            services.AddScoped<
+                IIniciarVerificacaoClienteService,
+                IniciarVerificacaoClienteService>();
+
+            services.AddScoped<
+                IConfirmarVerificacaoClienteService,
+                ConfirmarVerificacaoClienteService>();
             return services;
         }
     }
