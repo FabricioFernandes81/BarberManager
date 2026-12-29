@@ -301,6 +301,10 @@ namespace Infrastructure
             services.AddScoped<
                 IConfirmarVerificacaoClienteService,
                 ConfirmarVerificacaoClienteService>();
+
+            services.AddScoped<
+      IRepositorioAutorizacaoAgendamentoPublico,
+      RepositorioAutorizacaoAgendamentoPublico>();
             return services;
         }
     }

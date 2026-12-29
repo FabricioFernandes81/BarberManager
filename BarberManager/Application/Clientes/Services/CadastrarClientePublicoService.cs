@@ -12,6 +12,7 @@ using Application.Interfaces.Empresas;
 using Application.Interfaces.Notificacoes;
 using Domain.Entities.AuthUsers;
 using Domain.Entities.Clientes;
+using Domain.Entities.Notificacoes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 
@@ -23,8 +24,13 @@ public sealed class CadastrarClientePublicoService
     private readonly UserManager<Usuario> _userManager;
     private readonly IRepositorioCliente _repositorioCliente;
     private readonly IRepositorioBarbeariaPublica _repositorioBarbearia;
+
     private readonly IRepositorioAutorizacaoCadastroClientePublico
         _repositorioAutorizacao;
+
+    private readonly IRepositorioAutorizacaoAgendamentoPublico
+        _repositorioAutorizacaoAgendamento;
+
     private readonly IConsultaUsuarioIdentity _consultaIdentity;
     private readonly IUnitOfWorkFactory _unitOfWorkFactory;
     private readonly ILogger<CadastrarClientePublicoService> _logger;
@@ -34,6 +40,8 @@ public sealed class CadastrarClientePublicoService
         IRepositorioCliente repositorioCliente,
         IRepositorioBarbeariaPublica repositorioBarbearia,
         IRepositorioAutorizacaoCadastroClientePublico repositorioAutorizacao,
+        IRepositorioAutorizacaoAgendamentoPublico
+            repositorioAutorizacaoAgendamento,
         IConsultaUsuarioIdentity consultaIdentity,
         IUnitOfWorkFactory unitOfWorkFactory,
         ILogger<CadastrarClientePublicoService> logger)
@@ -42,6 +50,8 @@ public sealed class CadastrarClientePublicoService
         _repositorioCliente = repositorioCliente;
         _repositorioBarbearia = repositorioBarbearia;
         _repositorioAutorizacao = repositorioAutorizacao;
+        _repositorioAutorizacaoAgendamento =
+            repositorioAutorizacaoAgendamento;
         _consultaIdentity = consultaIdentity;
         _unitOfWorkFactory = unitOfWorkFactory;
         _logger = logger;
@@ -51,14 +61,20 @@ public sealed class CadastrarClientePublicoService
         CadastrarClientePublicoCommand command,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
+
         cancellationToken.ThrowIfCancellationRequested();
 
-        // 1. Normalizar e validar os dados.
+        // 1. Validar e normalizar os dados cadastrais.
+
         var telefone = NormalizarTelefone(command.Telefone);
         var cpf = NormalizarCpf(command.Cpf);
         var email = NormalizarEmail(command.Email);
 
         ValidarCpf(cpf);
+
+        if (string.IsNullOrWhiteSpace(command.NomeCompleto))
+            throw Erro("O nome completo é obrigatório.");
 
         var partesNome = command.NomeCompleto
             .Trim()
@@ -73,7 +89,29 @@ public sealed class CadastrarClientePublicoService
             ? string.Join(" ", partesNome.Skip(1))
             : null;
 
-        // 2. Resolver a empresa pelo slug.
+        // 2. Validar os dados da intenção de agendamento.
+
+        if (command.ServicoId == Guid.Empty)
+            throw Erro("Serviço não informado.");
+
+        if (command.ProfissionalId == Guid.Empty)
+            throw Erro("Profissional não informado.");
+
+        if (command.DataHoraInicio <= DateTimeOffset.UtcNow)
+            throw Erro("O horário do agendamento deve ser futuro.");
+
+        // 3. Validar o token de autorização do cadastro.
+
+        if (string.IsNullOrWhiteSpace(command.TokenAutorizacaoPublica))
+            throw Erro("Token de autorização não informado.");
+
+        var tokenCadastroHash = Convert.ToHexString(
+            SHA256.HashData(
+                Encoding.UTF8.GetBytes(
+                    command.TokenAutorizacaoPublica.Trim())));
+
+        // 4. Resolver a empresa pelo slug.
+
         var empresaId =
             await _repositorioBarbearia.ObterEmpresaIdAtivaPorSlugAsync(
                 command.Slug.Trim(),
@@ -82,13 +120,8 @@ public sealed class CadastrarClientePublicoService
         if (empresaId is null)
             throw Erro("Barbearia não encontrada ou indisponível.");
 
-        // 3. Preparar o hash do token.
-        var tokenHash = Convert.ToHexString(
-            SHA256.HashData(
-                Encoding.UTF8.GetBytes(
-                    command.TokenAutorizacaoPublica.Trim())));
+        // 5. Localizar contas Identity pelo telefone e e-mail.
 
-        // 4. Localizar contas pelo telefone e e-mail.
         var usuariosTelefone =
             await _consultaIdentity.ObterUsuariosPorTelefoneAsync(
                 telefone,
@@ -110,7 +143,6 @@ public sealed class CadastrarClientePublicoService
         var usuarioTelefone = usuariosTelefone.SingleOrDefault();
         var usuarioEmail = usuariosEmail.SingleOrDefault();
 
-        // Telefone e e-mail não podem identificar contas diferentes.
         if (usuarioTelefone is not null &&
             usuarioEmail is not null &&
             usuarioTelefone.Id != usuarioEmail.Id)
@@ -119,7 +151,6 @@ public sealed class CadastrarClientePublicoService
                 "O telefone e o e-mail informados pertencem a contas diferentes.");
         }
 
-        // O e-mail não pode ser utilizado para assumir outra conta.
         if (usuarioTelefone is null && usuarioEmail is not null)
         {
             throw Erro(
@@ -130,10 +161,13 @@ public sealed class CadastrarClientePublicoService
         var usuarioCriado = false;
 
         var emailAnterior = usuario?.Email;
+
         var telefoneConfirmadoAnterior =
             usuario?.PhoneNumberConfirmed ?? false;
 
         var emailFoiAtualizado = false;
+
+        // 6. Iniciar a transação operacional.
 
         await using var unitOfWork =
             _unitOfWorkFactory.Create(TransactionContext.Operacional);
@@ -142,22 +176,24 @@ public sealed class CadastrarClientePublicoService
 
         try
         {
-            // 5. Consumir a autorização dentro da transação operacional.
-            var autorizacao =
+            // 7. Consumir a autorização do cadastro público.
+
+            var autorizacaoCadastro =
                 await _repositorioAutorizacao.ConsumirSeValidaAsync(
                     empresaId.Value,
                     telefone,
-                    tokenHash,
+                    tokenCadastroHash,
                     DateTime.UtcNow,
                     cancellationToken);
 
-            if (autorizacao is null)
+            if (autorizacaoCadastro is null)
             {
                 throw Erro(
                     "Autorização inválida, expirada ou já utilizada.");
             }
 
-            // 6. Criar ou atualizar a conta Identity.
+            // 8. Criar ou atualizar a conta Identity.
+
             if (usuario is null)
             {
                 usuario = new Usuario
@@ -189,7 +225,8 @@ public sealed class CadastrarClientePublicoService
             }
             else
             {
-                // Não substituir silenciosamente um e-mail existente.
+                // Não permitir substituir silenciosamente um e-mail existente.
+
                 if (!string.IsNullOrWhiteSpace(usuario.Email) &&
                     !string.Equals(
                         usuario.Email.Trim(),
@@ -200,11 +237,8 @@ public sealed class CadastrarClientePublicoService
                         "O e-mail informado é diferente do e-mail da conta existente.");
                 }
 
-                // A confirmação OTP comprova a posse do telefone.
                 usuario.PhoneNumberConfirmed = true;
 
-                // Se a conta não possui e-mail, associar o informado.
-                // A confirmação do e-mail continua pendente.
                 if (string.IsNullOrWhiteSpace(usuario.Email))
                     usuario.Email = email;
 
@@ -220,7 +254,8 @@ public sealed class CadastrarClientePublicoService
                 emailFoiAtualizado = true;
             }
 
-            // 7. Verificar CPF em outros perfis.
+            // 9. Verificar se o CPF já pertence a outro cliente.
+
             var cpfEmUso =
                 await _repositorioCliente.ExisteCpfEmOutroClienteAsync(
                     cpf,
@@ -233,15 +268,18 @@ public sealed class CadastrarClientePublicoService
                     "O CPF informado já está vinculado a outro cliente.");
             }
 
-            // 8. Localizar perfil operacional.
+            // 10. Localizar o perfil operacional.
+
             var cliente =
                 await _repositorioCliente.ObterPorUsuarioIdAsync(
                     usuario.Id,
                     cancellationToken);
 
-            if (cliente is not null)
+            var clienteExistente = cliente is not null;
+
+            if (clienteExistente)
             {
-                if (!cliente.Ativo)
+                if (!cliente!.Ativo)
                     throw Erro("O perfil de cliente está inativo.");
 
                 if (!string.IsNullOrWhiteSpace(cliente.Cpf))
@@ -260,7 +298,8 @@ public sealed class CadastrarClientePublicoService
                         cancellationToken);
                 }
 
-                // 9. Verificar vínculo com a empresa.
+                // 11. Validar o vínculo com a empresa.
+
                 var vinculo =
                     await _repositorioCliente.ObterVinculoAsync(
                         cliente.Id,
@@ -278,42 +317,66 @@ public sealed class CadastrarClientePublicoService
                     throw Erro(
                         "O vínculo com esta barbearia está inativo.");
                 }
+            }
+            else
+            {
+                // 12. Criar o perfil operacional e o vínculo.
 
-                await unitOfWork.CommitTransactionAsync(
+                cliente = new Cliente
+                {
+                    Id = Guid.NewGuid(),
+                    UsuarioId = usuario.Id,
+                    Nome = nome,
+                    Sobrenome = sobrenome,
+                    Cpf = cpf,
+                    DataNascimento = null,
+                    Ativo = true
+                };
+
+                await _repositorioCliente.CriarComVinculoAsync(
+                    cliente,
+                    CriarVinculo(cliente.Id, empresaId.Value),
                     cancellationToken);
-
-                return Sucesso(cliente.Id, true);
             }
 
-            // 10. Criar perfil e vínculo.
-            cliente = new Cliente
-            {
-                Id = Guid.NewGuid(),
-                UsuarioId = usuario.Id,
-                Nome = nome,
-                Sobrenome = sobrenome,
-                Cpf = cpf,
-                DataNascimento = null,
-                Ativo = true
-            };
+            // 13. Emitir autorização para o agendamento.
 
-            await _repositorioCliente.CriarComVinculoAsync(
-                cliente,
-                CriarVinculo(cliente.Id, empresaId.Value),
-                cancellationToken);
+            // Este método apenas adiciona a entidade ao DbContext.
+            // Não abre outra transação e não executa commit.
+
+            var autorizacaoAgendamento =
+                await EmitirAutorizacaoAgendamentoAsync(
+                    empresaId.Value,
+                    cliente!.Id,
+                    command,
+                    cancellationToken);
+
+            // 14. Confirmar a transação operacional.
+
+            // O cadastro, o vínculo e a autorização de agendamento
+            // serão persistidos na mesma transação.
 
             await unitOfWork.CommitTransactionAsync(
                 cancellationToken);
 
             _logger.LogInformation(
-                "Cadastro público concluído. ClienteId: {ClienteId}, EmpresaId: {EmpresaId}",
+                "Cadastro público concluído. ClienteId: {ClienteId}, EmpresaId: {EmpresaId}, ClienteExistente: {ClienteExistente}",
                 cliente.Id,
-                empresaId.Value);
+                empresaId.Value,
+                clienteExistente);
 
-            return Sucesso(cliente.Id, false);
+            // 15. Retornar o token somente depois do commit.
+
+            return Sucesso(
+                cliente.Id,
+                clienteExistente,
+                autorizacaoAgendamento.Token,
+                autorizacaoAgendamento.ExpiraEmUtc);
         }
         catch
         {
+            // 16. Reverter a transação operacional.
+
             try
             {
                 await unitOfWork.RollbackTransactionAsync(
@@ -325,6 +388,8 @@ public sealed class CadastrarClientePublicoService
                     rollbackException,
                     "Falha ao reverter a transação operacional do cadastro público.");
             }
+
+            // 17. Compensar operações realizadas no Identity.
 
             if (usuarioCriado && usuario is not null)
             {
@@ -342,6 +407,48 @@ public sealed class CadastrarClientePublicoService
 
             throw;
         }
+    }
+
+    private async Task<(string Token, DateTime ExpiraEmUtc)>
+        EmitirAutorizacaoAgendamentoAsync(
+            Guid empresaId,
+            Guid clienteId,
+            CadastrarClientePublicoCommand command,
+            CancellationToken cancellationToken)
+    {
+        // Gerar token criptograficamente seguro.
+
+        var tokenBytes = RandomNumberGenerator.GetBytes(32);
+
+        var token = Convert.ToBase64String(tokenBytes)
+            .Replace("+", "-")
+            .Replace("/", "_")
+            .TrimEnd('=');
+
+        // Armazenar somente o hash SHA-256.
+
+        var tokenHash = Convert.ToHexString(
+            SHA256.HashData(
+                Encoding.UTF8.GetBytes(token)));
+
+        var expiraEmUtc = DateTime.UtcNow.AddMinutes(10);
+
+        var autorizacao = new AutorizacaoAgendamentoPublico
+        {
+            EmpresaId = empresaId,
+            ClienteId = clienteId,
+            ServicoId = command.ServicoId,
+            ProfissionalId = command.ProfissionalId,
+            DataHoraInicio = command.DataHoraInicio,
+            TokenHash = tokenHash,
+            ExpiraEmUtc = expiraEmUtc
+        };
+
+        await _repositorioAutorizacaoAgendamento.AdicionarAsync(
+            autorizacao,
+            cancellationToken);
+
+        return (token, expiraEmUtc);
     }
 
     private async Task CompensarUsuarioCriadoAsync(
@@ -365,7 +472,8 @@ public sealed class CadastrarClientePublicoService
                 return;
             }
 
-            var resultado = await _userManager.DeleteAsync(usuario);
+            var resultado =
+                await _userManager.DeleteAsync(usuario);
 
             if (!resultado.Succeeded)
             {
@@ -394,8 +502,7 @@ public sealed class CadastrarClientePublicoService
         try
         {
             usuario.Email = emailAnterior;
-            usuario.PhoneNumberConfirmed =
-                telefoneConfirmadoAnterior;
+            usuario.PhoneNumberConfirmed = telefoneConfirmadoAnterior;
 
             var resultado =
                 await _userManager.UpdateAsync(usuario);
@@ -432,6 +539,9 @@ public sealed class CadastrarClientePublicoService
 
     private static string NormalizarTelefone(string telefone)
     {
+        if (string.IsNullOrWhiteSpace(telefone))
+            throw Erro("Telefone obrigatório.");
+
         var numeros = new string(
             telefone.Where(char.IsDigit).ToArray());
 
@@ -439,20 +549,28 @@ public sealed class CadastrarClientePublicoService
             numeros = numeros[2..];
 
         if (numeros.Length != 11 || numeros[2] != '9')
+        {
             throw Erro(
                 "Informe um celular brasileiro válido com DDD.");
+        }
 
         return $"+55{numeros}";
     }
 
     private static string NormalizarCpf(string cpf)
     {
+        if (string.IsNullOrWhiteSpace(cpf))
+            throw Erro("CPF obrigatório.");
+
         return new string(
             cpf.Where(char.IsDigit).ToArray());
     }
 
     private static string NormalizarEmail(string email)
     {
+        if (string.IsNullOrWhiteSpace(email))
+            throw Erro("E-mail obrigatório.");
+
         var normalizado = email.Trim();
 
         if (!new EmailAddressAttribute().IsValid(normalizado))
@@ -493,16 +611,20 @@ public sealed class CadastrarClientePublicoService
 
     private static CadastrarClientePublicoResultadoDto Sucesso(
         Guid clienteId,
-        bool clienteExistente)
+        bool clienteExistente,
+        string tokenAutorizacaoAgendamento,
+        DateTime expiraEmUtc)
     {
-        return new(
+        return new CadastrarClientePublicoResultadoDto(
             true,
             clienteExistente ? "ClienteExistente" : "ClienteCriado",
             clienteExistente
                 ? "Cliente localizado e vinculado à barbearia."
                 : "Cliente cadastrado com sucesso.",
             clienteId,
-            clienteExistente);
+            clienteExistente,
+            tokenAutorizacaoAgendamento,
+            expiraEmUtc);
     }
 
     private static CustomValidationException Erro(string mensagem)

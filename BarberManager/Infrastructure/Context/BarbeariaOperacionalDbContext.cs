@@ -156,6 +156,9 @@ namespace Infrastructure.Context
         public DbSet<AutorizacaoCadastroClientePublico>
     AutorizacoesCadastroClientePublico
     => Set<AutorizacaoCadastroClientePublico>();
+
+        public DbSet<AutorizacaoAgendamentoPublico> AutorizacoesAgendamentoPublico
+    => Set<AutorizacaoAgendamentoPublico>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -256,8 +259,9 @@ namespace Infrastructure.Context
 
             modelBuilder.ApplyConfiguration(
                 new OpcaoInteracaoWhatsAppConfiguration());
+            modelBuilder.ApplyConfiguration(
+    new AutorizacaoAgendamentoPublicoConfiguration());
 
-        
 
             SeedProfissionais.SeedProfissial(modelBuilder);
             SeedModuloServicos.SeedIniciarServico(modelBuilder);
