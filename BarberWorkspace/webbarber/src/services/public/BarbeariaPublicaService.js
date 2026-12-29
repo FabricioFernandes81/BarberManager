@@ -126,6 +126,35 @@ async confirmarVerificacaoCadastro(slug, desafioId, codigo) {
         }
     );
 },
+async cadastrarClientePublico(slug, dados) {
+    if (!slug?.trim()) {
+        throw new Error("Slug da barbearia não informado.");
+    }
+
+    if (!dados?.tokenAutorizacaoPublica) {
+        throw new Error("Autorização de cadastro não informada.");
+    }
+
+    return apiClienteRequest(
+        `${BASE_URL}/${encodeURIComponent(slug.trim())}/cadastro`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nomeCompleto: dados.nomeCompleto,
+                telefone: dados.telefone,
+                cpf: dados.cpf,
+                email: dados.email,
+                tokenAutorizacaoPublica:
+                    dados.tokenAutorizacaoPublica
+            }),
+            skipAuth: true
+        }
+    );
+},
+
 
 
 };
