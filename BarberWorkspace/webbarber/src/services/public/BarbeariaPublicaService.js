@@ -126,6 +126,7 @@ async confirmarVerificacaoCadastro(slug, desafioId, codigo) {
         }
     );
 },
+
 async cadastrarClientePublico(slug, dados) {
     if (!slug?.trim()) {
         throw new Error("Slug da barbearia não informado.");
@@ -133,6 +134,14 @@ async cadastrarClientePublico(slug, dados) {
 
     if (!dados?.tokenAutorizacaoPublica) {
         throw new Error("Autorização de cadastro não informada.");
+    }
+
+    if (!dados.servicoId || !dados.profissionalId) {
+        throw new Error("Serviço e profissional são obrigatórios.");
+    }
+
+    if (!dados.dataHoraInicio) {
+        throw new Error("Horário do agendamento não informado.");
     }
 
     return apiClienteRequest(
@@ -148,12 +157,42 @@ async cadastrarClientePublico(slug, dados) {
                 cpf: dados.cpf,
                 email: dados.email,
                 tokenAutorizacaoPublica:
-                    dados.tokenAutorizacaoPublica
+                    dados.tokenAutorizacaoPublica,
+                servicoId: dados.servicoId,
+                profissionalId: dados.profissionalId,
+                dataHoraInicio: dados.dataHoraInicio
             }),
             skipAuth: true
         }
     );
 },
+async criarAgendamentoPublico(slug, dados) {
+    if (!slug?.trim()) {
+        throw new Error("Slug da barbearia não informado.");
+    }
+
+    if (!dados?.tokenAutorizacaoAgendamento) {
+        throw new Error("Autorização de agendamento não informada.");
+    }
+
+    return apiClienteRequest(
+        `${BASE_URL}/${encodeURIComponent(slug.trim())}/agendamentos`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                tokenAutorizacaoAgendamento:
+                    dados.tokenAutorizacaoAgendamento,
+                observacoes: dados.observacoes ?? null
+            }),
+            skipAuth: true
+        }
+    );
+},
+
+
 
 
 

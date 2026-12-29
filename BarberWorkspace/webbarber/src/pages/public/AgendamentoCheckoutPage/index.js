@@ -130,6 +130,11 @@ const [cadastrandoCliente, setCadastrandoCliente] =
 const [resultadoCadastro, setResultadoCadastro] =
     useState(null);
 
+  const [tokenAutorizacaoAgendamento, setTokenAutorizacaoAgendamento] =
+    useState(null);
+
+const [resultadoAgendamento, setResultadoAgendamento] =
+    useState(null);  
     // Consulta disponibilidade
     useEffect(() => {
         if (
@@ -154,7 +159,9 @@ const [resultadoCadastro, setResultadoCadastro] =
             setCodigoOtp("");
             setAutorizacaoCadastro(null);
             setDadosClienteValidados(false);
-
+            setTokenAutorizacaoAgendamento(null);
+            setResultadoAgendamento(null);
+            setResultadoCadastro(null);
             try {
                 const resultado =
                     await BarbeariaPublicaService.listarDisponibilidade(
@@ -408,64 +415,145 @@ setResultadoCadastro(null);
 }
 
 
+
 async function finalizarCadastroPublico() {
     setErroCadastro("");
 
-    if (!autorizacaoCadastro?.token) {
-        setErroCadastro(
-            "A autorização do cadastro não foi encontrada. Confirme seu WhatsApp novamente."
-        );
-        return;
-    }
-
-    if (
-        autorizacaoCadastro.expiraEmUtc &&
-        new Date(autorizacaoCadastro.expiraEmUtc).getTime() <= Date.now()
-    ) {
-        setAutorizacaoCadastro(null);
-
-        setErroCadastro(
-            "A autorização expirou. Será necessário realizar uma nova verificação."
-        );
-
-        return;
-    }
+    let tokenAgendamento = tokenAutorizacaoAgendamento;
 
     try {
         setCadastrandoCliente(true);
 
-        const resultado =
-            await BarbeariaPublicaService.cadastrarClientePublico(
-                slug,
-                {
-                    nomeCompleto: dadosCliente.nomeCompleto.trim(),
-                    telefone: dadosCliente.telefone,
-                    cpf: dadosCliente.cpf.replace(/\D/g, ""),
-                    email: dadosCliente.email.trim(),
-                    tokenAutorizacaoPublica: autorizacaoCadastro.token
-                }
-            );
+        // 1. Validar a seleção.
 
-        if (!resultado?.sucesso) {
+        if (
+            !servico?.id ||
+            !profissional?.id ||
+            !horarioSelecionado?.dataHoraInicio
+        ) {
             throw new Error(
-                resultado?.mensagem ||
-                "Não foi possível concluir o cadastro."
+                "Selecione um serviço, profissional e horário."
             );
         }
 
-        setResultadoCadastro(resultado);
-        setAutorizacaoCadastro(null);
+        // 2. Se o cadastro ainda não foi realizado,
+        // utilizar a autorização OTP para cadastrar o cliente.
+
+        if (!resultadoCadastro) {
+            if (!autorizacaoCadastro?.token) {
+                throw new Error(
+                    "A autorização do cadastro não foi encontrada. " +
+                    "Confirme seu WhatsApp novamente."
+                );
+            }
+
+            if (
+                autorizacaoCadastro.expiraEmUtc &&
+                new Date(autorizacaoCadastro.expiraEmUtc).getTime()
+                    <= Date.now()
+            ) {
+                setAutorizacaoCadastro(null);
+
+                throw new Error(
+                    "A autorização expirou. Realize novamente a verificação."
+                );
+            }
+
+            const cadastro =
+                await BarbeariaPublicaService.cadastrarClientePublico(
+                    slug,
+                    {
+                        nomeCompleto:
+                            dadosCliente.nomeCompleto.trim(),
+
+                        telefone: dadosCliente.telefone,
+
+                        cpf: dadosCliente.cpf.replace(/\D/g, ""),
+
+                        email: dadosCliente.email.trim(),
+
+                        tokenAutorizacaoPublica:
+                            autorizacaoCadastro.token,
+
+                        servicoId: servico.id,
+
+                        profissionalId: profissional.id,
+
+                        dataHoraInicio:
+                            horarioSelecionado.dataHoraInicio
+                    }
+                );
+
+            if (!cadastro?.sucesso) {
+                throw new Error(
+                    cadastro?.mensagem ||
+                    "Não foi possível concluir o cadastro."
+                );
+            }
+
+            if (!cadastro?.tokenAutorizacaoAgendamento) {
+                throw new Error(
+                    "O cadastro foi concluído, mas a API não retornou " +
+                    "a autorização do agendamento."
+                );
+            }
+
+            // O cadastro foi concluído.
+            // Guardar a autorização temporária para a próxima operação.
+
+            setResultadoCadastro(cadastro);
+
+            tokenAgendamento =
+                cadastro.tokenAutorizacaoAgendamento;
+
+            setTokenAutorizacaoAgendamento(tokenAgendamento);
+
+            setAutorizacaoCadastro(null);
+        }
+
+        // 3. Validar a autorização do agendamento.
+
+        if (!tokenAgendamento) {
+            throw new Error(
+                "Autorização de agendamento não encontrada."
+            );
+        }
+
+        // 4. Criar o agendamento na API Cliente.
+
+        const agendamento =
+            await BarbeariaPublicaService.criarAgendamentoPublico(
+                slug,
+                {
+                    tokenAutorizacaoAgendamento: tokenAgendamento,
+                    observacoes: null
+                }
+            );
+
+        if (!agendamento?.id) {
+            throw new Error(
+                "A API não confirmou a criação do agendamento."
+            );
+        }
+
+        // 5. Finalizar o fluxo.
+
+        setResultadoAgendamento(agendamento);
+
+        setTokenAutorizacaoAgendamento(null);
+
         setEtapaCheckout(4);
 
     } catch (error) {
         setErroCadastro(
             error.message ||
-            "Ocorreu um erro ao concluir o cadastro."
+            "Não foi possível concluir o agendamento."
         );
     } finally {
         setCadastrandoCliente(false);
     }
 }
+
     if (!servico || !profissional) {
         return (
             <section className="checkout-publico">
@@ -844,47 +932,60 @@ async function finalizarCadastroPublico() {
                     </div>
                 )}
 
-            {!autorizacaoCadastro && (
-                <form onSubmit={confirmarCodigoVerificacao}>
-                    <div className="checkout-campo checkout-otp-campo">
-                        <label htmlFor="codigoOtp">
-                            Código de verificação
-                        </label>
+            
+{autorizacaoCadastro && !resultadoCadastro && (
+    <div className="checkout-autorizacao">
+        <div className="checkout-autorizacao-icone">
+            ✓
+        </div>
 
-                        <input
-                            id="codigoOtp"
-                            name="codigoOtp"
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            maxLength={6}
-                            placeholder="000000"
-                            value={codigoOtp}
-                            onChange={(event) =>
-                                setCodigoOtp(
-                                    event.target.value
-                                        .replace(/\D/g, "")
-                                        .slice(0, 6)
-                                )
-                            }
-                            required
-                        />
-                    </div>
+        <h3>WhatsApp confirmado!</h3>
 
-                    <button
-                        type="submit"
-                        className="checkout-continuar-btn"
-                        disabled={
-                            confirmandoCodigo ||
-                            codigoOtp.length !== 6
-                        }
-                    >
-                        {confirmandoCodigo
-                            ? "Validando código..."
-                            : "Confirmar código"}
-                    </button>
-                </form>
-            )}
+        <p>
+            Sua identidade foi verificada.
+            Agora vamos concluir seu cadastro e confirmar o agendamento.
+        </p>
+
+        <button
+            type="button"
+            className="checkout-continuar-btn"
+            disabled={cadastrandoCliente}
+            onClick={finalizarCadastroPublico}
+        >
+            {cadastrandoCliente
+                ? "Concluindo agendamento..."
+                : "Confirmar meu agendamento"}
+        </button>
+    </div>
+)}
+
+{resultadoCadastro && tokenAutorizacaoAgendamento && (
+    <div className="checkout-autorizacao">
+        <h3>Cadastro concluído!</h3>
+
+        <p>
+            Estamos aguardando a confirmação do seu horário.
+        </p>
+
+        {erroCadastro && (
+            <div className="checkout-cadastro-erro" role="alert">
+                {erroCadastro}
+            </div>
+        )}
+
+        <button
+            type="button"
+            className="checkout-continuar-btn"
+            disabled={cadastrandoCliente}
+            onClick={finalizarCadastroPublico}
+        >
+            {cadastrandoCliente
+                ? "Confirmando horário..."
+                : "Tentar confirmar agendamento"}
+        </button>
+    </div>
+)}
+
 
             {autorizacaoCadastro && (
                 <div className="checkout-autorizacao">
@@ -924,42 +1025,68 @@ async function finalizarCadastroPublico() {
     )}
 
     {/* ETAPA 4 - CADASTRO CONCLUÍDO */}
-    {etapaCheckout === 4 && resultadoCadastro && (
-        <div className="checkout-etapa checkout-etapa-finalizada">
-            <div className="checkout-autorizacao-icone">
-                ✓
-            </div>
+    
+{/* ETAPA 4 - AGENDAMENTO CONFIRMADO */}
+{etapaCheckout === 4 && resultadoAgendamento && (
+    <div className="checkout-etapa checkout-etapa-finalizada">
 
-            <h2>Cadastro concluído!</h2>
+        <div className="checkout-autorizacao-icone">
+            ✓
+        </div>
+
+        <h2>Agendamento confirmado!</h2>
+
+        <p>
+            Seu horário foi registrado com sucesso.
+        </p>
+
+        <div className="checkout-dados-sucesso">
+            <strong>Dados do atendimento</strong>
 
             <p>
-                {resultadoCadastro.mensagem}
+                Serviço: {servico.nome}
             </p>
 
-            {resultadoCadastro.clienteExistente && (
-                <p>
-                    Identificamos seu cadastro anterior e
-                    realizamos o vínculo com esta barbearia.
-                </p>
-            )}
+            <p>
+                Profissional: {nomeProfissional}
+            </p>
 
-            <div className="checkout-dados-sucesso">
-                <strong>
-                    Cliente cadastrado com sucesso.
-                </strong>
+            <p>
+                Data e horário:{" "}
+                {formatarDataHora(
+                    resultadoAgendamento.dataHoraInicio
+                )}
+            </p>
 
-                <p>
-                    Identificador: {resultadoCadastro.clienteId}
-                </p>
-            </div>
+            <p>
+                Valor:{" "}
+                {formatarValor(resultadoAgendamento.valorTotal)}
+            </p>
 
-            <p className="checkout-aviso-agendamento">
-                Seu cadastro foi concluído. A confirmação
-                definitiva do agendamento será realizada na
-                próxima etapa de integração.
+            <p>
+                Status: {resultadoAgendamento.status}
+            </p>
+
+            <p>
+                Código do agendamento: {resultadoAgendamento.id}
             </p>
         </div>
-    )}
+
+        <p>
+            Você receberá as informações e o lembrete
+            pelo WhatsApp, conforme a programação da barbearia.
+        </p>
+
+        <Link
+            to={`/b/${encodeURIComponent(slug)}`}
+            className="checkout-btn checkout-btn-primary"
+        >
+            Voltar para a barbearia
+        </Link>
+
+    </div>
+)}
+
 
 </div>
 
