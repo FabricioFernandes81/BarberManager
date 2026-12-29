@@ -981,10 +981,10 @@ async function finalizarCadastroPublico() {
 
                 <h3>WhatsApp confirmado!</h3>
 
-                <p>
+               <p>
                     Sua identidade foi verificada.
-                    Agora vamos concluir seu cadastro e confirmar
-                    o agendamento.
+                    Agora vamos enviar sua solicitação de agendamento
+                    para a barbearia.
                 </p>
 
                 <button
@@ -995,7 +995,7 @@ async function finalizarCadastroPublico() {
                 >
                     {cadastrandoCliente
                         ? "Concluindo agendamento..."
-                        : "Confirmar meu agendamento"}
+                        : "Solicitar agendamento"}
                 </button>
             </div>
         )}
@@ -1005,9 +1005,10 @@ async function finalizarCadastroPublico() {
             <div className="checkout-autorizacao">
                 <h3>Cadastro concluído!</h3>
 
-                <p>
-                    Estamos aguardando a confirmação do seu horário.
-                </p>
+              <p>
+    Seu cadastro foi concluído. Estamos finalizando
+    sua solicitação de agendamento.
+</p>
 
                 <button
                     type="button"
@@ -1036,65 +1037,102 @@ async function finalizarCadastroPublico() {
 
     
 {/* ETAPA 4 - AGENDAMENTO CONFIRMADO */}
-{etapaCheckout === 4 && resultadoAgendamento && (
-    <div className="checkout-etapa checkout-etapa-finalizada">
 
-        <div className="checkout-autorizacao-icone">
-            ✓
+{/* ETAPA 4 - RESULTADO DO AGENDAMENTO */}
+
+{etapaCheckout === 4 && resultadoAgendamento && (() => {
+    const status = String(
+        resultadoAgendamento.status || ""
+    ).toLowerCase();
+
+    const confirmado = status === "confirmado";
+    const pendente = status === "pendente";
+
+    const titulo = confirmado
+        ? "Agendamento confirmado!"
+        : pendente
+            ? "Solicitação recebida!"
+            : "Agendamento registrado";
+
+    const mensagem = confirmado
+        ? "Seu horário foi confirmado pela barbearia."
+        : pendente
+            ? "Sua solicitação foi enviada. Aguarde a confirmação da barbearia."
+            : "Seu agendamento foi registrado. Consulte a barbearia para obter mais informações.";
+
+    return (
+        <div className="checkout-etapa checkout-etapa-finalizada">
+
+            <div className="checkout-autorizacao-icone">
+                {confirmado ? "✓" : pendente ? "⌛" : "i"}
+            </div>
+
+            <h2>{titulo}</h2>
+
+            <p>{mensagem}</p>
+
+            <div className="checkout-dados-sucesso">
+                <strong>Dados do atendimento</strong>
+
+                <p>
+                    Serviço: {servico.nome}
+                </p>
+
+                <p>
+                    Profissional: {nomeProfissional}
+                </p>
+
+                <p>
+                    Data e horário:{" "}
+                    {formatarDataHora(
+                        resultadoAgendamento.dataHoraInicio
+                    )}
+                </p>
+
+                <p>
+                    Valor:{" "}
+                    {formatarValor(resultadoAgendamento.valorTotal)}
+                </p>
+
+                <p>
+                    Status: {resultadoAgendamento.status}
+                </p>
+
+                <p>
+                    Código do agendamento: {resultadoAgendamento.id}
+                </p>
+            </div>
+
+            {pendente && (
+                <div className="checkout-aviso-agendamento">
+                    <strong>Aguardando confirmação</strong>
+
+                    <p>
+                        A barbearia analisará sua solicitação.
+                        Você receberá uma mensagem pelo WhatsApp
+                        quando o horário for confirmado.
+                    </p>
+                </div>
+            )}
+
+            {confirmado && (
+                <p>
+                    Você receberá as informações e os lembretes
+                    pelo WhatsApp, conforme a programação da barbearia.
+                </p>
+            )}
+
+            <Link
+                to={`/b/${encodeURIComponent(slug)}`}
+                className="checkout-btn checkout-btn-primary"
+            >
+                Voltar para a barbearia
+            </Link>
+
         </div>
+    );
+})()}
 
-        <h2>Agendamento confirmado!</h2>
-
-        <p>
-            Seu horário foi registrado com sucesso.
-        </p>
-
-        <div className="checkout-dados-sucesso">
-            <strong>Dados do atendimento</strong>
-
-            <p>
-                Serviço: {servico.nome}
-            </p>
-
-            <p>
-                Profissional: {nomeProfissional}
-            </p>
-
-            <p>
-                Data e horário:{" "}
-                {formatarDataHora(
-                    resultadoAgendamento.dataHoraInicio
-                )}
-            </p>
-
-            <p>
-                Valor:{" "}
-                {formatarValor(resultadoAgendamento.valorTotal)}
-            </p>
-
-            <p>
-                Status: {resultadoAgendamento.status}
-            </p>
-
-            <p>
-                Código do agendamento: {resultadoAgendamento.id}
-            </p>
-        </div>
-
-        <p>
-            Você receberá as informações e o lembrete
-            pelo WhatsApp, conforme a programação da barbearia.
-        </p>
-
-        <Link
-            to={`/b/${encodeURIComponent(slug)}`}
-            className="checkout-btn checkout-btn-primary"
-        >
-            Voltar para a barbearia
-        </Link>
-
-    </div>
-)}
 
 
 </div>

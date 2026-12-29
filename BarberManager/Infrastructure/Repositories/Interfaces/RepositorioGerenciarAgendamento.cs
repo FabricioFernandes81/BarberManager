@@ -103,15 +103,22 @@ namespace Infrastructure.Repositories.Interfaces
                 totalPaginas);
         }
 
-        public async Task<Agendamento?> ObterParaAtualizacaoAsync(Guid empresaId, Guid agendamentoId, CancellationToken cancellationToken)
+
+        public async Task<Agendamento?> ObterParaAtualizacaoAsync(
+            Guid empresaId,
+            Guid agendamentoId,
+            CancellationToken cancellationToken)
         {
             return await _dbContext.Agendamentos
-        .Include(a => a.Servicos)
-        .SingleOrDefaultAsync(
-            a => a.EmpresaId == empresaId
-              && a.Id == agendamentoId,
-            cancellationToken);
+                .Include(a => a.Cliente)
+                .Include(a => a.Profissional)
+                .Include(a => a.Servicos)
+                .SingleOrDefaultAsync(
+                    a => a.EmpresaId == empresaId &&
+                         a.Id == agendamentoId,
+                    cancellationToken);
         }
+
 
         public async Task InvalidarLembretesPendentesAsync(
     Guid empresaId,
