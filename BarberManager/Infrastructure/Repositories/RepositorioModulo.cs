@@ -33,5 +33,62 @@ namespace Infrastructure.Repositories
                 })
                 .ToListAsync(cancellationToken);
         }
+
+
+        public async Task<bool> EmpresaPossuiModuloContratadoAsync(
+            Guid empresaId,
+            string codigoModulo,
+            DateTime agoraUtc,
+            CancellationToken cancellationToken = default)
+        {
+            if (empresaId == Guid.Empty)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(codigoModulo))
+                return false;
+
+            if (agoraUtc.Kind != DateTimeKind.Utc)
+            {
+                throw new ArgumentException(
+                    "A data de referência deve estar em UTC.",
+                    nameof(agoraUtc));
+            }
+
+            return await _dbContext.Assinaturas
+                .AsNoTracking()
+                .AnyAsync(a =>
+                    a.EmpresaId == empresaId &&
+
+                    a.Empresa.Ativa == StatusGeral.Ativo &&
+
+                    a.Ativa == StatusAssinaturaCliente.Ativa &&
+
+                    a.DataInicio <= agoraUtc &&
+
+                    a.Plano.Ativo == StatusGeral.Ativo &&
+
+                    a.Plano.Modulos.Any(pm =>
+                        pm.Modulo.Codigo == codigoModulo &&
+                        pm.Modulo.Ativo == StatusGeral.Ativo) &&
+
+                    (
+                        // Trial: utiliza a data final do período gratuito.
+                        (
+                            a.Trial &&
+                            a.DataFimTrial.HasValue &&
+                            a.DataFimTrial.Value > agoraUtc
+                        )
+
+                        ||
+
+                        // Assinatura paga: utiliza a data de vencimento.
+                        (
+                            !a.Trial &&
+                            a.DataVencimento >= agoraUtc
+                        )
+                    ),
+                    cancellationToken);
+        }
+
     }
 }

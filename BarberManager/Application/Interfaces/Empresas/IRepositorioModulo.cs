@@ -6,5 +6,11 @@ namespace Application.Interfaces.Empresas
     {
         Task<List<ModuloDisponivelDto>> ListarAtivosAsync(
             CancellationToken cancellationToken = default);
+
+        Task<bool> EmpresaPossuiModuloContratadoAsync(
+    Guid empresaId,
+    string codigoModulo,
+    DateTime agoraUtc,
+    CancellationToken cancellationToken = default);
     }
 }
