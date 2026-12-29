@@ -95,6 +95,14 @@ function AgendamentoCheckoutPage() {
     const [desafioVerificacao, setDesafioVerificacao] =
         useState(null);
 
+    const [codigoOtp, setCodigoOtp] = useState("");
+
+    const [confirmandoCodigo, setConfirmandoCodigo] =
+        useState(false);
+
+    const [autorizacaoCadastro, setAutorizacaoCadastro] =
+        useState(null);
+
     const [erroCadastro, setErroCadastro] =
         useState("");
 
@@ -132,6 +140,12 @@ function AgendamentoCheckoutPage() {
             setErroDisponibilidade("");
             setHorarios([]);
             setHorarioSelecionado(null);
+
+            // Uma alteração de data invalida a etapa de confirmação.
+            setDesafioVerificacao(null);
+            setCodigoOtp("");
+            setAutorizacaoCadastro(null);
+            setDadosClienteValidados(false);
 
             try {
                 const resultado =
@@ -185,8 +199,11 @@ function AgendamentoCheckoutPage() {
             [name]: value
         }));
 
+        // Alterar qualquer dado invalida a autorização anterior.
         setDadosClienteValidados(false);
         setDesafioVerificacao(null);
+        setCodigoOtp("");
+        setAutorizacaoCadastro(null);
         setErroCadastro("");
     }
 
@@ -196,6 +213,9 @@ function AgendamentoCheckoutPage() {
 
         setErroCadastro("");
         setDadosClienteValidados(false);
+        setDesafioVerificacao(null);
+        setCodigoOtp("");
+        setAutorizacaoCadastro(null);
 
         const nome = dadosCliente.nomeCompleto.trim();
 
@@ -248,12 +268,14 @@ function AgendamentoCheckoutPage() {
             return;
         }
 
-        setDadosCliente({
+        const dadosNormalizados = {
             nomeCompleto: nome,
             telefone,
             cpf,
             email
-        });
+        };
+
+        setDadosCliente(dadosNormalizados);
 
         try {
             setSolicitandoCodigo(true);
@@ -283,11 +305,90 @@ function AgendamentoCheckoutPage() {
         }
     }
 
+    // Confirmação do código OTP
+    async function confirmarCodigoVerificacao(event) {
+        event.preventDefault();
+
+        setErroCadastro("");
+
+        if (!desafioVerificacao?.desafioId) {
+            setErroCadastro(
+                "Solicite um código de verificação antes de continuar."
+            );
+            return;
+        }
+
+        if (!/^\d{6}$/.test(codigoOtp)) {
+            setErroCadastro(
+                "Informe o código de verificação com seis dígitos."
+            );
+            return;
+        }
+
+        try {
+            setConfirmandoCodigo(true);
+
+            const resultado =
+                await BarbeariaPublicaService.confirmarVerificacaoCadastro(
+                    slug,
+                    desafioVerificacao.desafioId,
+                    codigoOtp
+                );
+
+            if (!resultado?.emitida || !resultado?.token) {
+                const mensagens = {
+                    CodigoInvalido:
+                        "Código de verificação inválido.",
+
+                    CodigoExpirado:
+                        "O código de verificação expirou.",
+
+                    DesafioExpirado:
+                        "A verificação expirou. Solicite outro código.",
+
+                    DesafioBloqueado:
+                        "O desafio foi bloqueado.",
+
+                    AutorizacaoJaEmitida:
+                        "Já existe uma autorização emitida para esta verificação.",
+
+                    ConfirmacaoExpirada:
+                        "A confirmação expirou. Solicite uma nova verificação."
+                };
+
+                throw new Error(
+                    mensagens[resultado?.status] ||
+                    "Não foi possível confirmar o código."
+                );
+            }
+
+            // O token permanece somente em memória.
+            setAutorizacaoCadastro({
+                token: resultado.token,
+                expiraEmUtc: resultado.expiraEmUtc
+            });
+
+            setCodigoOtp("");
+
+        } catch (error) {
+            setErroCadastro(
+                error.message ||
+                "Não foi possível confirmar o código."
+            );
+        } finally {
+            setConfirmandoCodigo(false);
+        }
+    }
+
     // Seleção de horário
     function selecionarHorario(horario) {
         setHorarioSelecionado(horario);
         setErroCadastro("");
+
+        // O desafio e a autorização anteriores não podem ser reutilizados.
         setDesafioVerificacao(null);
+        setCodigoOtp("");
+        setAutorizacaoCadastro(null);
         setDadosClienteValidados(false);
     }
 
@@ -568,6 +669,7 @@ function AgendamentoCheckoutPage() {
                             </button>
                         </form>
 
+                        {/* Erros de cadastro e verificação */}
                         {erroCadastro && (
                             <div
                                 className="checkout-cadastro-erro"
@@ -577,6 +679,7 @@ function AgendamentoCheckoutPage() {
                             </div>
                         )}
 
+                        {/* Código solicitado */}
                         {dadosClienteValidados &&
                             desafioVerificacao && (
                                 <div className="checkout-dados-sucesso">
@@ -590,22 +693,89 @@ function AgendamentoCheckoutPage() {
                                     </p>
 
                                     <p>
-                                        O código expira em:
-                                        {" "}
+                                        O código expira em:{" "}
                                         {formatarDataHora(
                                             desafioVerificacao.expiraEmUtc
                                         )}
                                     </p>
 
                                     <p>
-                                        Novo envio disponível em:
-                                        {" "}
+                                        Novo envio disponível em:{" "}
                                         {formatarDataHora(
                                             desafioVerificacao.proximoReenvioEmUtc
                                         )}
                                     </p>
                                 </div>
                             )}
+
+                        {/* Formulário de confirmação OTP */}
+                        {dadosClienteValidados &&
+                            desafioVerificacao &&
+                            !autorizacaoCadastro && (
+                                <form
+                                    className="checkout-otp-form"
+                                    onSubmit={confirmarCodigoVerificacao}
+                                >
+                                    <div className="checkout-campo">
+                                        <label htmlFor="codigoOtp">
+                                            Código recebido pelo WhatsApp
+                                        </label>
+
+                                        <input
+                                            id="codigoOtp"
+                                            name="codigoOtp"
+                                            type="text"
+                                            inputMode="numeric"
+                                            autoComplete="one-time-code"
+                                            maxLength={6}
+                                            placeholder="Digite os 6 dígitos"
+                                            value={codigoOtp}
+                                            onChange={(event) =>
+                                                setCodigoOtp(
+                                                    event.target.value
+                                                        .replace(/\D/g, "")
+                                                        .slice(0, 6)
+                                                )
+                                            }
+                                            required
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="checkout-continuar-btn"
+                                        disabled={
+                                            confirmandoCodigo ||
+                                            codigoOtp.length !== 6
+                                        }
+                                    >
+                                        {confirmandoCodigo
+                                            ? "Validando código..."
+                                            : "Confirmar código"}
+                                    </button>
+                                </form>
+                            )}
+
+                        {/* Confirmação concluída */}
+                        {autorizacaoCadastro && (
+                            <div className="checkout-dados-sucesso">
+                                <strong>
+                                    WhatsApp confirmado com sucesso!
+                                </strong>
+
+                                <p>
+                                    Sua verificação foi concluída.
+                                    Agora podemos prosseguir com seu cadastro.
+                                </p>
+
+                                <p>
+                                    Autorização válida até:{" "}
+                                    {formatarDataHora(
+                                        autorizacaoCadastro.expiraEmUtc
+                                    )}
+                                </p>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

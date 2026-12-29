@@ -98,6 +98,35 @@ async listarDisponibilidade(
         }
     );
 },
+async confirmarVerificacaoCadastro(slug, desafioId, codigo) {
+    if (!slug?.trim()) {
+        throw new Error("Slug da barbearia não informado.");
+    }
+
+    if (!desafioId) {
+        throw new Error("Desafio de verificação não informado.");
+    }
+
+    if (!/^\d{6}$/.test(codigo)) {
+        throw new Error("Informe o código de seis dígitos.");
+    }
+
+    return apiClienteRequest(
+        `${BASE_URL}/${encodeURIComponent(slug.trim())}/cadastro/verificacao/confirmar`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                desafioId,
+                codigo
+            }),
+            skipAuth: true
+        }
+    );
+},
+
 
 };
 

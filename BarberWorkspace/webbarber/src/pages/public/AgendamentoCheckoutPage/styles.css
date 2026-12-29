@@ -400,3 +400,34 @@
         grid-column: auto;
     }
 }
+
+
+
+.checkout-otp-form {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 10px;
+    background: var(--bm-background, #151515);
+}
+
+.checkout-otp-form .checkout-campo {
+    max-width: 100%;
+}
+
+.checkout-otp-form input {
+    text-align: center;
+    letter-spacing: 8px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.checkout-otp-form input:focus {
+    outline: none;
+    border-color: var(--bm-accent, #b58b55);
+}
+
+.checkout-otp-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
