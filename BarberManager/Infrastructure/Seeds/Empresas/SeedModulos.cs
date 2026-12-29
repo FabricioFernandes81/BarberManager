@@ -53,6 +53,8 @@ namespace Infrastructure.Seeds.Empresas
 
         public static readonly Guid Configuracoes =
             Guid.Parse("70000000-0000-0000-0000-000000000013");
+        public static readonly Guid NotificacoesWhatsApp =
+    Guid.Parse("70000000-0000-0000-0000-000000000014");
 
         public static void InicializerSeed(ModelBuilder builder)
         {
@@ -171,6 +173,14 @@ namespace Infrastructure.Seeds.Empresas
                     Nome = "Configurações",
                     Codigo = "CONFIGURACOES",
                     Descricao = "Configurações operacionais da barbearia.",
+                    Ativo = StatusGeral.Ativo,
+                    DataCadastro = DataSeed
+                }, new Modulo
+                {
+                    Id = NotificacoesWhatsApp,
+                    Nome = "Notificações WhatsApp",
+                    Codigo = "NOTIFICACOES_WHATSAPP",
+                    Descricao = "Envio automatizado de confirmações e lembretes de agendamentos pelo WhatsApp.",
                     Ativo = StatusGeral.Ativo,
                     DataCadastro = DataSeed
                 }

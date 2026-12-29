@@ -1,10 +1,6 @@
-﻿using Domain.Entities.Saas;
+﻿
+using Domain.Entities.Saas;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Seeds.Empresas
 {
@@ -14,46 +10,100 @@ namespace Infrastructure.Seeds.Empresas
         {
             var modulosBasicos = new[]
             {
-            SeedModulos.Clientes,
-            SeedModulos.Profissionais,
-            SeedModulos.Servicos,
-            SeedModulos.Agenda,
-            SeedModulos.Configuracoes
-        };
+                SeedModulos.Clientes,
+                SeedModulos.Profissionais,
+                SeedModulos.Servicos,
+                SeedModulos.Agenda,
+                SeedModulos.Configuracoes
+            };
 
             var modulosBasic = modulosBasicos
                 .Concat(new[]
                 {
-                SeedModulos.Financeiro,
-                SeedModulos.Vendas
+                    SeedModulos.Financeiro,
+                    SeedModulos.Vendas
                 }).ToArray();
 
             var modulosProfessional = modulosBasic
                 .Concat(new[]
                 {
-                SeedModulos.Estoque,
-                SeedModulos.Compras,
-                SeedModulos.Comissoes,
-                SeedModulos.Relatorios
+                    SeedModulos.Estoque,
+                    SeedModulos.Compras,
+                    SeedModulos.Comissoes,
+                    SeedModulos.Relatorios
                 }).ToArray();
 
             var modulosPremium = modulosProfessional
                 .Concat(new[]
                 {
-                SeedModulos.Fidelidade,
-                SeedModulos.Avaliacoes
+                    SeedModulos.Fidelidade,
+                    SeedModulos.Avaliacoes
                 }).ToArray();
 
             var modulosEnterprise = modulosPremium;
 
+            // Recurso adicional de notificações WhatsApp.
+            var modulosComNotificacoes = new[]
+            {
+                SeedModulos.NotificacoesWhatsApp
+            };
+
+            var modulosTrial = modulosBasicos
+                .Concat(modulosComNotificacoes)
+                .ToArray();
+
+            var modulosProfessionalComNotificacoes =
+                modulosProfessional
+                    .Concat(modulosComNotificacoes)
+                    .ToArray();
+
+            var modulosPremiumComNotificacoes =
+                modulosPremium
+                    .Concat(modulosComNotificacoes)
+                    .ToArray();
+
+            var modulosEnterpriseComNotificacoes =
+                modulosEnterprise
+                    .Concat(modulosComNotificacoes)
+                    .ToArray();
+
             var dados = new List<PlanoModulo>();
 
-            Adicionar(dados, SeedsPlanoAssinatura.Trial, modulosBasicos);
-            Adicionar(dados, SeedsPlanoAssinatura.Starter, modulosBasicos);
-            Adicionar(dados, SeedsPlanoAssinatura.Basic, modulosBasic);
-            Adicionar(dados, SeedsPlanoAssinatura.Professional, modulosProfessional);
-            Adicionar(dados, SeedsPlanoAssinatura.Premium, modulosPremium);
-            Adicionar(dados, SeedsPlanoAssinatura.Enterprise, modulosEnterprise);
+            // Trial: notificações liberadas.
+            Adicionar(
+                dados,
+                SeedsPlanoAssinatura.Trial,
+                modulosTrial);
+
+            // Starter: sem notificações.
+            Adicionar(
+                dados,
+                SeedsPlanoAssinatura.Starter,
+                modulosBasicos);
+
+            // Basic: sem notificações.
+            Adicionar(
+                dados,
+                SeedsPlanoAssinatura.Basic,
+                modulosBasic);
+
+            // Professional: notificações liberadas.
+            Adicionar(
+                dados,
+                SeedsPlanoAssinatura.Professional,
+                modulosProfessionalComNotificacoes);
+
+            // Premium: notificações liberadas.
+            Adicionar(
+                dados,
+                SeedsPlanoAssinatura.Premium,
+                modulosPremiumComNotificacoes);
+
+            // Enterprise: notificações liberadas.
+            Adicionar(
+                dados,
+                SeedsPlanoAssinatura.Enterprise,
+                modulosEnterpriseComNotificacoes);
 
             builder.Entity<PlanoModulo>().HasData(dados);
         }
@@ -74,4 +124,3 @@ namespace Infrastructure.Seeds.Empresas
         }
     }
 }
- 
