@@ -893,138 +893,147 @@ async function finalizarCadastroPublico() {
     )}
 
     {/* ETAPA 3 - VERIFICAÇÃO E CADASTRO */}
-    {etapaCheckout === 3 && (
-        <div className="checkout-etapa">
-            <div className="checkout-etapa-header">
-                <span className="checkout-etapa-numero">03</span>
+   
+{/* ETAPA 3 - VERIFICAÇÃO E CADASTRO */}
+{etapaCheckout === 3 && (
+    <div className="checkout-etapa">
+        <div className="checkout-etapa-header">
+            <span className="checkout-etapa-numero">03</span>
 
-                <div>
-                    <h2>Confirme seu WhatsApp</h2>
-                    <p>
-                        Digite o código de seis dígitos enviado
-                        para seu telefone.
-                    </p>
-                </div>
+            <div>
+                <h2>Confirme seu WhatsApp</h2>
+                <p>
+                    Digite o código de seis dígitos enviado
+                    para seu telefone.
+                </p>
             </div>
-
-            {dadosClienteValidados &&
-                desafioVerificacao && (
-                    <div className="checkout-dados-sucesso">
-                        <strong>Código solicitado com sucesso!</strong>
-
-                        <p>
-                            Enviamos um código para o WhatsApp informado.
-                        </p>
-
-                        <p>
-                            Expira em:{" "}
-                            {formatarDataHora(
-                                desafioVerificacao.expiraEmUtc
-                            )}
-                        </p>
-
-                        <p>
-                            Novo envio disponível em:{" "}
-                            {formatarDataHora(
-                                desafioVerificacao.proximoReenvioEmUtc
-                            )}
-                        </p>
-                    </div>
-                )}
-
-            
-{autorizacaoCadastro && !resultadoCadastro && (
-    <div className="checkout-autorizacao">
-        <div className="checkout-autorizacao-icone">
-            ✓
         </div>
 
-        <h3>WhatsApp confirmado!</h3>
+        {/* Confirmação do envio do OTP */}
+        {desafioVerificacao && (
+            <div className="checkout-dados-sucesso">
+                <strong>Código solicitado com sucesso!</strong>
 
-        <p>
-            Sua identidade foi verificada.
-            Agora vamos concluir seu cadastro e confirmar o agendamento.
-        </p>
+                <p>
+                    Enviamos um código para o WhatsApp informado.
+                </p>
 
-        <button
-            type="button"
-            className="checkout-continuar-btn"
-            disabled={cadastrandoCliente}
-            onClick={finalizarCadastroPublico}
-        >
-            {cadastrandoCliente
-                ? "Concluindo agendamento..."
-                : "Confirmar meu agendamento"}
-        </button>
-    </div>
-)}
-
-{resultadoCadastro && tokenAutorizacaoAgendamento && (
-    <div className="checkout-autorizacao">
-        <h3>Cadastro concluído!</h3>
-
-        <p>
-            Estamos aguardando a confirmação do seu horário.
-        </p>
-
-        {erroCadastro && (
-            <div className="checkout-cadastro-erro" role="alert">
-                {erroCadastro}
+                {desafioVerificacao.expiraEmUtc && (
+                    <p>
+                        Expira em:{" "}
+                        {formatarDataHora(
+                            desafioVerificacao.expiraEmUtc
+                        )}
+                    </p>
+                )}
             </div>
         )}
 
-        <button
-            type="button"
-            className="checkout-continuar-btn"
-            disabled={cadastrandoCliente}
-            onClick={finalizarCadastroPublico}
-        >
-            {cadastrandoCliente
-                ? "Confirmando horário..."
-                : "Tentar confirmar agendamento"}
-        </button>
+        {/* Campo para digitar e confirmar o OTP */}
+        {desafioVerificacao && !autorizacaoCadastro && (
+            <form onSubmit={confirmarCodigoVerificacao}>
+                <div className="checkout-campo checkout-otp-campo">
+                    <label htmlFor="codigoOtp">
+                        Código de verificação
+                    </label>
+
+                    <input
+                        id="codigoOtp"
+                        name="codigoOtp"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        placeholder="000000"
+                        value={codigoOtp}
+                        onChange={(event) =>
+                            setCodigoOtp(
+                                event.target.value
+                                    .replace(/\D/g, "")
+                                    .slice(0, 6)
+                            )
+                        }
+                        required
+                    />
+                </div>
+
+                <button
+                    type="submit"
+                    className="checkout-continuar-btn"
+                    disabled={
+                        confirmandoCodigo ||
+                        codigoOtp.length !== 6
+                    }
+                >
+                    {confirmandoCodigo
+                        ? "Validando código..."
+                        : "Confirmar código"}
+                </button>
+            </form>
+        )}
+
+        {/* WhatsApp confirmado */}
+        {autorizacaoCadastro && !resultadoCadastro && (
+            <div className="checkout-autorizacao">
+                <div className="checkout-autorizacao-icone">
+                    ✓
+                </div>
+
+                <h3>WhatsApp confirmado!</h3>
+
+                <p>
+                    Sua identidade foi verificada.
+                    Agora vamos concluir seu cadastro e confirmar
+                    o agendamento.
+                </p>
+
+                <button
+                    type="button"
+                    className="checkout-continuar-btn"
+                    disabled={cadastrandoCliente}
+                    onClick={finalizarCadastroPublico}
+                >
+                    {cadastrandoCliente
+                        ? "Concluindo agendamento..."
+                        : "Confirmar meu agendamento"}
+                </button>
+            </div>
+        )}
+
+        {/* Cadastro concluído, mas agendamento pendente */}
+        {resultadoCadastro && tokenAutorizacaoAgendamento && (
+            <div className="checkout-autorizacao">
+                <h3>Cadastro concluído!</h3>
+
+                <p>
+                    Estamos aguardando a confirmação do seu horário.
+                </p>
+
+                <button
+                    type="button"
+                    className="checkout-continuar-btn"
+                    disabled={cadastrandoCliente}
+                    onClick={finalizarCadastroPublico}
+                >
+                    {cadastrandoCliente
+                        ? "Confirmando horário..."
+                        : "Tentar confirmar agendamento"}
+                </button>
+            </div>
+        )}
+
+        {/* Mensagem de erro */}
+        {erroCadastro && (
+            <div
+                className="checkout-cadastro-erro"
+                role="alert"
+            >
+                {erroCadastro}
+            </div>
+        )}
     </div>
 )}
 
-
-            {autorizacaoCadastro && (
-                <div className="checkout-autorizacao">
-                    <div className="checkout-autorizacao-icone">
-                        ✓
-                    </div>
-
-                    <h3>WhatsApp confirmado!</h3>
-
-                    <p>
-                        Sua identidade foi verificada.
-                        Agora vamos concluir seu cadastro.
-                    </p>
-
-                    <button
-                        type="button"
-                        className="checkout-continuar-btn"
-                        disabled={cadastrandoCliente}
-                        onClick={finalizarCadastroPublico}
-                    >
-                        {cadastrandoCliente
-                            ? "Concluindo cadastro..."
-                            : "Concluir meu cadastro"}
-                    </button>
-                </div>
-            )}
-
-            {erroCadastro && (
-                <div
-                    className="checkout-cadastro-erro"
-                    role="alert"
-                >
-                    {erroCadastro}
-                </div>
-            )}
-        </div>
-    )}
-
-    {/* ETAPA 4 - CADASTRO CONCLUÍDO */}
     
 {/* ETAPA 4 - AGENDAMENTO CONFIRMADO */}
 {etapaCheckout === 4 && resultadoAgendamento && (
