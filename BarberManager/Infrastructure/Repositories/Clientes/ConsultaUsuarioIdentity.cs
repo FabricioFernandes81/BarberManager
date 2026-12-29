@@ -103,17 +103,32 @@ namespace Infrastructure.Services
             return clientesEncontrados.SingleOrDefault();
         }
 
+
         public async Task<IReadOnlyList<Usuario>> ObterUsuariosPorTelefoneAsync(
-    string telefone,
-    CancellationToken cancellationToken = default)
+            string telefone,
+            CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrWhiteSpace(telefone))
+                return Array.Empty<Usuario>();
+
+            cancellationToken.ThrowIfCancellationRequested();
+
             var telefoneNormalizado = new string(
                 telefone.Where(char.IsDigit).ToArray());
 
             if (string.IsNullOrWhiteSpace(telefoneNormalizado))
                 return Array.Empty<Usuario>();
 
-            return await _userManager.Users
+            // Aceita telefone com ou sem código internacional 55.
+            var telefoneLocal =
+                telefoneNormalizado.StartsWith("55") &&
+                telefoneNormalizado.Length == 13
+                    ? telefoneNormalizado[2..]
+                    : telefoneNormalizado;
+
+            var telefoneE164 = $"55{telefoneLocal}";
+
+            var usuarios = await _userManager.Users
                 .Where(x => x.PhoneNumber != null)
                 .Where(x =>
                     x.PhoneNumber!
@@ -123,11 +138,22 @@ namespace Infrastructure.Services
                         .Replace("-", "")
                         .Replace(" ", "")
                         .Replace(".", "")
-                        .Replace("/", "")
-                    == telefoneNormalizado)
+                        .Replace("/", "") == telefoneE164
+                    ||
+                    x.PhoneNumber!
+                        .Replace("+", "")
+                        .Replace("(", "")
+                        .Replace(")", "")
+                        .Replace("-", "")
+                        .Replace(" ", "")
+                        .Replace(".", "")
+                        .Replace("/", "") == telefoneLocal)
                 .Take(2)
                 .ToListAsync(cancellationToken);
+
+            return usuarios;
         }
+
 
         public async Task<IReadOnlyList<Usuario>> ObterUsuariosPorEmailAsync(
     string email,

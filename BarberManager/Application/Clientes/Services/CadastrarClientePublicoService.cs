@@ -151,13 +151,33 @@ public sealed class CadastrarClientePublicoService
                 "O telefone e o e-mail informados pertencem a contas diferentes.");
         }
 
+
         if (usuarioTelefone is null && usuarioEmail is not null)
         {
-            throw Erro(
-                "O e-mail informado já pertence a outra conta.");
+            // A conta encontrada pelo e-mail somente poderá ser recuperada
+            // se o telefone da conta corresponder ao telefone validado pelo OTP.
+
+            var telefoneConta = NormalizarTelefoneParaComparacao(
+                usuarioEmail.PhoneNumber);
+
+            var telefoneVerificado = NormalizarTelefoneParaComparacao(
+                telefone);
+
+            if (string.IsNullOrWhiteSpace(telefoneConta) ||
+                telefoneConta != telefoneVerificado)
+            {
+                throw Erro(
+                    "Já existe uma conta com este e-mail, mas o telefone " +
+                    "informado não corresponde ao telefone cadastrado. " +
+                    "Entre na sua conta ou realize a recuperação de acesso.");
+            }
+
+            // Recuperar a conta existente.
+            usuarioTelefone = usuarioEmail;
         }
 
         var usuario = usuarioTelefone;
+
         var usuarioCriado = false;
 
         var emailAnterior = usuario?.Email;
@@ -629,4 +649,24 @@ public sealed class CadastrarClientePublicoService
 
     private static CustomValidationException Erro(string mensagem)
         => new(new[] { mensagem });
+
+
+    private static string NormalizarTelefoneParaComparacao(
+        string? telefone)
+    {
+        if (string.IsNullOrWhiteSpace(telefone))
+            return string.Empty;
+
+        var numeros = new string(
+            telefone.Where(char.IsDigit).ToArray());
+
+        if (numeros.StartsWith("55") && numeros.Length == 13)
+            numeros = numeros[2..];
+
+        return numeros;
+    }
+
+
+
 }
+
