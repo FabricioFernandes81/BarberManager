@@ -3,6 +3,7 @@ using Application.Interfaces.Financeiro;
 using Domain.Entities.Common;
 using Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
 namespace Infrastructure.Notifications;
@@ -11,11 +12,13 @@ public sealed class OutboxOperacionalWriter
     : IOutboxOperacionalWriter
 {
     private readonly BarbeariaOperacionalDbContext _context;
-
+    private readonly ILogger<OutboxOperacionalWriter> _logger;
     public OutboxOperacionalWriter(
-        BarbeariaOperacionalDbContext context)
+        BarbeariaOperacionalDbContext context,
+    ILogger<OutboxOperacionalWriter> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public async Task AdicionarAsync<TPayload>(
@@ -60,7 +63,15 @@ public sealed class OutboxOperacionalWriter
                 cancellationToken);
 
         if (eventoExistente)
+        {
+            _logger.LogWarning(
+                "[OUTBOX] Evento já existente. " +
+                "EventType: {EventType}, AggregateId: {AggregateId}",
+                eventType,
+                aggregateId);
+
             return;
+        }
 
         var mensagem = new OutboxOperacionalMessage
         {
@@ -84,5 +95,14 @@ public sealed class OutboxOperacionalWriter
         await _context.OutboxMessages.AddAsync(
             mensagem,
             cancellationToken);
+
+        _logger.LogInformation(
+    "[OUTBOX] Evento adicionado ao ChangeTracker. " +
+    "EventType: {EventType}, AggregateId: {AggregateId}, " +
+    "State: {State}, ContextId: {ContextId}",
+    eventType,
+    aggregateId,
+    _context.Entry(mensagem).State,
+    _context.ContextId.InstanceId);
     }
 }

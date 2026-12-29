@@ -3,6 +3,7 @@ using Application.Common.Exceptions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Transactions;
 
@@ -11,10 +12,13 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
 {
     private readonly TContext _context;
     private IDbContextTransaction? _transaction;
-
-    public EfUnitOfWork(TContext context)
+    private readonly ILogger<EfUnitOfWork<TContext>> _logger;
+    public EfUnitOfWork(
+     TContext context,
+     ILogger<EfUnitOfWork<TContext>> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public async Task BeginTransactionAsync(
@@ -30,6 +34,7 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
             .BeginTransactionAsync(cancellationToken);
     }
 
+
     public async Task CommitTransactionAsync(
         CancellationToken cancellationToken = default)
     {
@@ -38,41 +43,44 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
             throw new InvalidOperationException(
                 "Não existe uma transação ativa.");
         }
-        /*  try
-          {
-              await _context.SaveChangesAsync(cancellationToken);
-          }
-          catch (DbUpdateConcurrencyException ex)
-          {
-              foreach (var entry in ex.Entries)
-              {
-                  Console.WriteLine(
-                      $"Entidade: {entry.Metadata.ClrType.Name}");
 
-                  Console.WriteLine(
-                      $"Estado: {entry.State}");
-
-                  foreach (var property in entry.Properties
-                               .Where(p => p.Metadata.IsPrimaryKey()))
-                  {
-                      Console.WriteLine(
-                          $"Chave {property.Metadata.Name}: {property.CurrentValue}");
-                  }
-              }
-
-              throw;
-          }*/
-
-
-        //  await _context.SaveChangesAsync(cancellationToken);
-
-        //   await _transaction.CommitAsync(cancellationToken);
         try
         {
-            await _context.SaveChangesAsync(cancellationToken);
+            // Diagnóstico: verificar entidades Outbox rastreadas.
+            var eventosOutbox = _context.ChangeTracker
+                .Entries()
+                .Where(e =>
+                    e.Metadata.ClrType.Name == "OutboxOperacionalMessage")
+                .ToList();
+
+            _logger.LogInformation(
+                "[UOW] Commit iniciado. ContextId: {ContextId}, " +
+                "Database: {Database}, Outbox rastreados: {Quantidade}",
+                _context.ContextId.InstanceId,
+                _context.Database.GetDbConnection().Database,
+                eventosOutbox.Count);
+
+            foreach (var entry in eventosOutbox)
+            {
+                _logger.LogInformation(
+                    "[UOW] Outbox Entity State: {State}",
+                    entry.State);
+            }
+
+            // Persistência.
+            var registrosSalvos =
+                await _context.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation(
+                "[UOW] SaveChanges concluído. Registros afetados: {Registros}",
+                registrosSalvos);
         }
         catch (DbUpdateConcurrencyException ex)
         {
+            _logger.LogError(
+                ex,
+                "[UOW] Erro de concorrência durante SaveChanges.");
+
             throw new ConcurrencyConflictException(
                 "O registro foi alterado por outra operação. " +
                 "Atualize os dados e tente novamente.",
@@ -80,6 +88,10 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
         }
         catch (DbUpdateException ex)
         {
+            _logger.LogError(
+                ex,
+                "[UOW] Erro de persistência durante SaveChanges.");
+
             if (EhViolacaoDeUnicidade(
                 ex,
                 "IX_AlteracoesPlanoAssinatura_AssinaturaId"))
@@ -87,13 +99,15 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
                 throw new IdempotencyConflictException(
                     "Já existe uma alteração de plano pendente para esta assinatura.");
             }
+
             if (EhViolacaoDeUnicidade(
-    ex,
-    "IX_AutorizacoesCadastroClientePublico_DesafioId"))
+                ex,
+                "IX_AutorizacoesCadastroClientePublico_DesafioId"))
             {
                 throw new IdempotencyConflictException(
                     "Já existe uma autorização emitida para este desafio.");
             }
+
             if (EhViolacaoDeUnicidade(
                 ex,
                 "IX_Faturas_AssinaturaId_PeriodoInicio_PeriodoFim"))
@@ -106,7 +120,12 @@ public sealed class EfUnitOfWork<TContext> : IUnitOfWork
         }
 
         await _transaction.CommitAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "[UOW] Transação confirmada. ContextId: {ContextId}",
+            _context.ContextId.InstanceId);
     }
+
 
     public async Task RollbackTransactionAsync(
         CancellationToken cancellationToken = default)
