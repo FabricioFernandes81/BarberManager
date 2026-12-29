@@ -5,7 +5,9 @@ using Application.Dispatcher;
 using Application.Interfaces.Empresas;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Agendamentos.DTOs;
+using Application.Operacional.Agendamentos.Queries;
 using Application.Operacional.Notificacoes.DTOs;
+using Application.Publico.Agendamentos.Commands;
 using Application.Publico.Agendamentos.Queries;
 using Application.Publico.Barbearias.DTOs;
 using Application.Publico.Barbearias.Queries;
@@ -254,22 +256,32 @@ public class BarbeariasPublicasController : ControllerBase
         return BadRequest(resultado);
     }
 
+
     [HttpPost("{slug}/cadastro")]
     [AllowAnonymous]
     [ProducesResponseType(
-    typeof(CadastrarClientePublicoResultadoDto),
-    StatusCodes.Status200OK)]
+        typeof(CadastrarClientePublicoResultadoDto),
+        StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CadastrarClientePublicoResultadoDto>>
-CadastrarCliente(
-    string slug,
-    [FromBody] CadastrarClientePublicoRequest request,
-    CancellationToken cancellationToken)
+        CadastrarCliente(
+            string slug,
+            [FromBody] CadastrarClientePublicoRequest request,
+            CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(slug))
             return BadRequest("Slug da barbearia não informado.");
+
+        if (request.ServicoId == Guid.Empty)
+            return BadRequest("Serviço não informado.");
+
+        if (request.ProfissionalId == Guid.Empty)
+            return BadRequest("Profissional não informado.");
+
+        if (request.DataHoraInicio <= DateTimeOffset.UtcNow)
+            return BadRequest("O horário do agendamento deve ser futuro.");
 
         var command = new CadastrarClientePublicoCommand(
             slug,
@@ -277,7 +289,10 @@ CadastrarCliente(
             request.Telefone,
             request.Cpf,
             request.Email,
-            request.TokenAutorizacaoPublica);
+            request.TokenAutorizacaoPublica,
+            request.ServicoId,
+            request.ProfissionalId,
+            request.DataHoraInicio);
 
         var resultado = await _dispatcher.Command<
             CadastrarClientePublicoCommand,
@@ -287,4 +302,46 @@ CadastrarCliente(
 
         return Ok(resultado);
     }
+
+
+    [HttpPost("{slug}/agendamentos")]
+    [AllowAnonymous]
+    [ProducesResponseType(
+        typeof(CriarAgendamentoDto),
+        StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CriarAgendamentoDto>>
+        CriarAgendamentoPublico(
+            string slug,
+            [FromBody] CriarAgendamentoPublicoRequest request,
+            CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+            return BadRequest("Slug da barbearia não informado.");
+
+        if (string.IsNullOrWhiteSpace(
+            request.TokenAutorizacaoAgendamento))
+        {
+            return BadRequest("Autorização de agendamento obrigatória.");
+        }
+
+        var command = new CriarAgendamentoPublicoCommand(
+            slug,
+            request.TokenAutorizacaoAgendamento,
+            request.Observacoes);
+
+        var resultado = await _dispatcher.Command<
+            CriarAgendamentoPublicoCommand,
+            CriarAgendamentoDto>(
+                command,
+                cancellationToken);
+
+        return StatusCode(
+            StatusCodes.Status201Created,
+            resultado);
+    }
+
+
 }
