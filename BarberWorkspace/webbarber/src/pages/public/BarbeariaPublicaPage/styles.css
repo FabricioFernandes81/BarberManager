@@ -234,3 +234,68 @@
 .agendamento-continuar-btn:hover {
     opacity: 0.88;
 }
+
+
+/* Resumo compacto da seleção */
+
+.agendamento-selecao-resumo {
+    width: 100%;
+    max-width: 1100px;
+    margin: 28px auto 0;
+    padding: 20px 24px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    background: var(--bm-surface, #202020);
+    border: 1px solid var(--bm-border, #353535);
+    border-radius: 12px;
+}
+
+.agendamento-selecao-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.agendamento-selecao-info > span {
+    color: var(--bm-accent, #b58b55);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.agendamento-selecao-info strong {
+    color: var(--bm-text, #ffffff);
+    font-size: 16px;
+}
+
+.agendamento-selecao-info p {
+    margin: 0;
+    color: var(--bm-text-secondary, #cccccc);
+    font-size: 13px;
+}
+
+.agendamento-selecao-resumo .agendamento-continuar-btn {
+    width: auto;
+    min-width: 230px;
+    margin: 0;
+    padding: 14px 22px;
+}
+
+@media (max-width: 600px) {
+    .agendamento-selecao-resumo {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .agendamento-selecao-resumo .agendamento-continuar-btn {
+        width: 100%;
+        min-width: 0;
+    }
+}

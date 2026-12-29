@@ -532,48 +532,36 @@ const navigate = useNavigate();
             )}
 
             {/* Resumo da seleção atual */}
-            {servicoSelecionado && profissionalSelecionado && (
-                <div className="agendamento-selecao-resumo">
-                    <h2>Resumo da sua escolha</h2>
+            
+{/* Ação para continuar após selecionar o profissional */}
+{servicoSelecionado && profissionalSelecionado && (
+    <div className="agendamento-selecao-resumo">
+        <div className="agendamento-selecao-info">
+            <span>SELEÇÃO CONFIRMADA</span>
 
-                    <p>
-                        <strong>Serviço:</strong>{" "}
-                        {servicoSelecionado.nome}
-                    </p>
+            <strong>
+                {servicoSelecionado.nome}
+            </strong>
 
-                    <p>
-                        <strong>Profissional:</strong>{" "}
-                        {profissionalSelecionado.nome}
-                        {profissionalSelecionado.sobrenome
-                            ? ` ${profissionalSelecionado.sobrenome}`
-                            : ""}
-                    </p>
+            <p>
+                {profissionalSelecionado.nome}
+                {profissionalSelecionado.sobrenome
+                    ? ` ${profissionalSelecionado.sobrenome}`
+                    : ""}
+            </p>
+        </div>
 
-                    <p>
-                        <strong>Valor:</strong>{" "}
-                        {formatarValor(
-                            profissionalSelecionado.valorPersonalizado ??
-                            servicoSelecionado.valor
-                        )}
-                    </p>
+        <button
+            type="button"
+            className="agendamento-continuar-btn"
+            onClick={continuarAgendamento}
+        >
+            Continuar agendamento
+            <span aria-hidden="true"> →</span>
+        </button>
+    </div>
+)}
 
-                    <p>
-                        <strong>Duração:</strong>{" "}
-                        {formatarDuracao(
-                            profissionalSelecionado.duracaoPersonalizada ??
-                            servicoSelecionado.duracaoMinutos
-                        )}
-                    </p>
-
-                    <button
-    type="button"
-    className="agendamento-continuar-btn"
-    onClick={continuarAgendamento}
->
-    Continuar agendamento
-</button>
-                </div>
-            )}
         </section>
     );
 }
