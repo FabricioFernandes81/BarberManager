@@ -7,12 +7,14 @@ using Application.Common.Security;
 using Application.Interfaces;
 using Application.Interfaces.Agendamentos;
 using Application.Interfaces.Clientes;
+using Application.Interfaces.Empresas;
 using Application.Interfaces.Empresas.Pagamentos;
 using Application.Interfaces.Financeiro;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Agendamentos.Services;
 using Application.Operacional.Financeiro.Services;
 using Application.Operacional.Notificacoes.Services;
+using Application.Saas.Modulos.Services;
 using Application.Saas.Notificacoes.Services;
 using Application.Saas.Pagamentos.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -90,7 +92,9 @@ public static class Dependency
         services.AddScoped<
     IIniciarVerificacaoClienteService,
     IniciarVerificacaoClienteService>();
-
+        services.AddScoped<
+    IValidadorElegibilidadeModuloSaas,
+    ValidadorElegibilidadeModuloSaas>();
 
         return services;
     }

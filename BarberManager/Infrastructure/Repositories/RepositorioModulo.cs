@@ -89,6 +89,51 @@ namespace Infrastructure.Repositories
                     ),
                     cancellationToken);
         }
+        public async Task<bool> EmpresaPossuiModuloElegivelAsync(
+    Guid empresaId,
+    string codigoModulo,
+    DateTime agoraUtc,
+    CancellationToken cancellationToken = default)
+        {
+            if (empresaId == Guid.Empty)
+                return false;
 
+            if (string.IsNullOrWhiteSpace(codigoModulo))
+                return false;
+
+            if (agoraUtc.Kind != DateTimeKind.Utc)
+            {
+                throw new ArgumentException(
+                    "A data de consulta deve estar em UTC.",
+                    nameof(agoraUtc));
+            }
+
+            return await _dbContext.Empresas
+                .AsNoTracking()
+                .Where(empresa =>
+                    empresa.Id == empresaId &&
+                    empresa.Ativa == StatusGeral.Ativo &&
+                    empresa.DataBloqueio == null)
+                .Where(empresa =>
+                    empresa.Assinaturas
+                        .OrderByDescending(assinatura => assinatura.DataInicio)
+                        .ThenByDescending(assinatura => assinatura.Id)
+                        .Take(1)
+                        .Any(assinatura =>
+                            assinatura.Ativa == StatusAssinaturaCliente.Ativa &&
+                            assinatura.DataInicio <= agoraUtc &&
+
+                            // Trial precisa estar dentro da validade.
+                            (!assinatura.Trial ||
+                             (assinatura.DataFimTrial.HasValue &&
+                              assinatura.DataFimTrial.Value > agoraUtc)) &&
+
+                            assinatura.Plano.Ativo == StatusGeral.Ativo &&
+
+                            assinatura.Plano.Modulos.Any(planoModulo =>
+                                planoModulo.Modulo.Codigo == codigoModulo &&
+                                planoModulo.Modulo.Ativo == StatusGeral.Ativo)))
+                .AnyAsync(cancellationToken);
+        }
     }
 }

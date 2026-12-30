@@ -12,5 +12,12 @@ namespace Application.Interfaces.Empresas
     string codigoModulo,
     DateTime agoraUtc,
     CancellationToken cancellationToken = default);
+
+
+        Task<bool> EmpresaPossuiModuloElegivelAsync(
+    Guid empresaId,
+    string codigoModulo,
+    DateTime agoraUtc,
+    CancellationToken cancellationToken = default);
     }
 }
