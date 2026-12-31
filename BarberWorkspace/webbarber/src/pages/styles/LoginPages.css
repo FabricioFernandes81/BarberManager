@@ -88,3 +88,83 @@
     background: #dbeafe;
     color: #1e40af;
 }
+.empresa-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.login-card .empresa-opcao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    text-align: left;
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+}
+
+.login-card .empresa-opcao:hover {
+    border-color: #1f2937;
+}
+
+.login-card .empresa-opcao-selecionada {
+    border: 2px solid #1f2937;
+    background: #f3f4f6;
+}
+
+.empresa-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.empresa-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.empresa-dados {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 4px;
+}
+
+.empresa-dados strong {
+    font-size: 14px;
+}
+
+.empresa-dados small {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.empresa-radio {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #9ca3af;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.login-card .login-button-secondary {
+    margin-top: 8px;
+    background: #e5e7eb;
+    color: #1f2937;
+}

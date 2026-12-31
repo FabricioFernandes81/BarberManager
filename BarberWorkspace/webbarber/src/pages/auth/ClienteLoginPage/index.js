@@ -28,9 +28,13 @@ const dispatch = useDispatch();
     return;
 }
 
-dispatch(
-    authLoginSuccess("cliente", resultado.expiraEm)
-);
+            dispatch(
+                authLoginSuccess(
+                    "cliente",
+                    resultado.expiraEm,
+                    resultado.accessToken
+                )
+            );
 
 navigate("/cliente", { replace: true });
         } catch (error) {

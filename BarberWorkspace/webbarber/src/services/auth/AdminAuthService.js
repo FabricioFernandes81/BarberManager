@@ -1,11 +1,10 @@
-
 import { apiAdminRequest } from "../api/ApiAdmin";
 import { salvarSessao, limparSessao } from "./SessionStorage";
 
 const TIPO_ACESSO_OPERACIONAL = 2;
 const TIPO_SESSAO = "admin";
 
-export async function loginAdmin(email, senha) {
+export async function loginAdmin(email, senha, empresaId = null) {
     const resultado = await apiAdminRequest("/api/Auth/login", {
         method: "POST",
         skipAuth: true,
@@ -15,11 +14,12 @@ export async function loginAdmin(email, senha) {
         body: JSON.stringify({
             email,
             senha,
-            tipoAcesso: TIPO_ACESSO_OPERACIONAL
+            tipoAcesso: TIPO_ACESSO_OPERACIONAL,
+            empresaId
         })
     });
 
-    // O usuário ainda precisa selecionar uma empresa.
+    // A seleção pendente não representa uma autenticação concluída.
     if (resultado.requerSelecaoEmpresa) {
         return resultado;
     }
