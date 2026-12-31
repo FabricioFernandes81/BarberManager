@@ -1,0 +1,271 @@
+
+/* =========================================
+   WEBBARBER - NAVEGAÇÃO
+   Identidade Premium Dark / Bronze
+========================================= */
+
+.wb-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    height: 70px;
+    padding: 0 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #171717;
+    border-bottom: 1px solid #333;
+    color: #f5f5f5;
+}
+
+.wb-navbar-left,
+.wb-navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.wb-sidebar-toggle {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 8px;
+
+    color: #f5f5f5;
+    background: #292929;
+    cursor: pointer;
+}
+
+.wb-sidebar-toggle:hover {
+    background: #383838;
+}
+
+.wb-sidebar-toggle span {
+    font-size: 25px;
+}
+
+.wb-brand {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.wb-brand strong {
+    color: #c49a5a;
+}
+
+.wb-user-info {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    gap: 3px;
+}
+
+.wb-user-info strong {
+    font-size: 13px;
+}
+
+.wb-user-info span {
+    font-size: 12px;
+    color: #aaa;
+}
+
+/* Estrutura da sidebar */
+
+.wb-sidebar {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+
+    width: 270px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #171717;
+    border-right: 1px solid #333;
+
+    transition: width 0.3s ease;
+}
+
+.wb-sidebar.collapsed {
+    width: 90px;
+}
+
+.wb-sidebar-content {
+    flex: 1;
+    padding: 22px 16px;
+    overflow-y: auto;
+}
+
+.wb-sidebar-title {
+    display: block;
+    margin: 0 12px 18px;
+
+    color: #888;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.wb-menu-list,
+.wb-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.wb-menu-link {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 13px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    border: 0;
+    border-radius: 8px;
+
+    color: #ddd;
+    background: transparent;
+    text-decoration: none;
+    text-align: left;
+
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.wb-menu-link:hover,
+.wb-menu-link.active {
+    color: #c49a5a;
+    background: rgba(196, 154, 90, 0.12);
+}
+
+.wb-menu-link .material-symbols-rounded {
+    font-size: 22px;
+}
+
+.wb-menu-label {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.wb-menu-arrow {
+    margin-left: auto;
+}
+
+.wb-submenu {
+    margin: 5px 0 8px 15px;
+    padding-left: 12px;
+    border-left: 1px solid #444;
+}
+
+.wb-submenu-link {
+    display: block;
+    padding: 10px 12px;
+
+    color: #aaa;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+.wb-submenu-link:hover,
+.wb-submenu-link.active {
+    color: #c49a5a;
+    background: rgba(196, 154, 90, 0.10);
+}
+
+/* Sidebar recolhida */
+
+.wb-sidebar.collapsed .wb-menu-link {
+    justify-content: center;
+    padding: 10px;
+}
+
+.wb-sidebar-footer {
+    padding: 18px;
+    border-top: 1px solid #333;
+    color: #888;
+    font-size: 12px;
+}
+
+/* Conteúdo reservado ao layout */
+
+.wb-admin-content {
+    min-width: 0;
+    min-height: calc(100vh - 70px);
+    margin-left: 270px;
+    padding: 28px;
+
+    transition: margin-left 0.3s ease;
+}
+
+.wb-admin-content.sidebar-collapsed {
+    margin-left: 90px;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+    .wb-navbar {
+        padding: 0 14px;
+    }
+
+    .wb-user-info {
+        display: none;
+    }
+
+    .wb-sidebar {
+        width: 270px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .wb-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .wb-sidebar.collapsed {
+        width: 270px;
+    }
+
+    .wb-admin-content,
+    .wb-admin-content.sidebar-collapsed {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .wb-brand {
+        font-size: 17px;
+    }
+
+    .wb-navbar-right {
+        gap: 8px;
+    }
+
+    .wb-admin-content,
+    .wb-admin-content.sidebar-collapsed {
+        padding: 15px;
+    }
+}
