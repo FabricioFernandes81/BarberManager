@@ -4,6 +4,7 @@ using Application.Interfaces;
 using Application.Interfaces.Agendamentos;
 using Application.Interfaces.Clientes;
 using Application.Interfaces.Compras;
+using Application.Interfaces.Dashboard;
 using Application.Interfaces.Empresas;
 using Application.Interfaces.Empresas.Pagamentos;
 using Application.Interfaces.Estoque;
@@ -305,6 +306,10 @@ namespace Infrastructure
             services.AddScoped<
       IRepositorioAutorizacaoAgendamentoPublico,
       RepositorioAutorizacaoAgendamentoPublico>();
+
+            services.AddScoped<
+    IRepositorioDashboardOperacional,
+    RepositorioDashboardOperacional>();
             return services;
         }
     }
