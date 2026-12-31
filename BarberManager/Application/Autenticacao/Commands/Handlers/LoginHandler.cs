@@ -160,12 +160,12 @@ namespace Application.Autenticacao.Commands.Handlers
                             if (profissional is null)
                                 return FalhaLogin();
 
-                           /* if (command.EmpresaId.HasValue &&
+                            if (command.EmpresaId.HasValue &&
                                 command.EmpresaId.Value !=
                                     profissional.EmpresaId)
                             {
                                 return FalhaLogin();
-                            }*/
+                            }
 
                             var possuiVinculo =
                                 await _repositorioUsuarioEmpresa
@@ -185,35 +185,34 @@ namespace Application.Autenticacao.Commands.Handlers
                         {
                             // Fluxo existente para administrador
                             // operacional da barbearia.
-                            var empresas =
-                                await _repositorioUsuarioEmpresa
-                                    .ObterEmpresasAtivasAsync(
-                                        usuario.Id,
-                                        cancellationToken);
+                            var empresas = await _repositorioUsuarioEmpresa
+    .ObterEmpresasAtivasAsync(
+        usuario.Id,
+        cancellationToken);
 
-                           /* if (command.EmpresaId.HasValue)
+                            if (empresas.Count == 0)
+                                return FalhaLogin();
+
+                            if (command.EmpresaId.HasValue)
                             {
-                                if (!empresas.Contains(
-                                        command.EmpresaId.Value))
-                                {
+                                // O usuário só pode selecionar uma empresa
+                                // à qual possua vínculo ativo.
+                                if (!empresas.Contains(command.EmpresaId.Value))
                                     return FalhaLogin();
-                                }
 
                                 empresaId = command.EmpresaId.Value;
                             }
                             else
-                            {*/
-                                if (empresas.Count == 0)
-                                    return FalhaLogin();
-
+                            {
+                                // Sem empresa informada, só permite entrada
+                                // direta quando existe um único vínculo.
                                 if (empresas.Count > 1)
                                 {
                                     return new LoginResult(
                                         Sucesso: false,
                                         AccessToken: null,
                                         ExpiraEm: null,
-                                        Mensagem:
-                                            "Selecione a barbearia para continuar.",
+                                        Mensagem: "Selecione a barbearia para continuar.",
                                         RequerSelecaoEmpresa: true,
                                         EmpresasDisponiveis: empresas);
                                 }
@@ -234,7 +233,7 @@ namespace Application.Autenticacao.Commands.Handlers
 
                         tipoUsuario = "Operacional";
                         break;
-                  //  }
+                    }
 
                 case TipoAcesso.Cliente:
                     {
