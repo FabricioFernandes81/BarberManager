@@ -1,11 +1,12 @@
-﻿using System.Text.RegularExpressions;
-using Application.Common.Exceptions;
+﻿using Application.Common.Exceptions;
+using Application.Interfaces.Empresas;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Notificacoes.DTOs;
 using Domain.Entities.Common.Enuns;
 using Domain.Entities.Operacional.Enums;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 namespace Application.Operacional.Notificacoes.Services;
 
 public sealed class EnvioWhatsAppService : IEnvioWhatsAppService
@@ -15,16 +16,31 @@ public sealed class EnvioWhatsAppService : IEnvioWhatsAppService
     private readonly IProtecaoCredenciaisWhatsApp _protecao;
     private readonly IEvolutionApiClient _evolutionApiClient;
 
+    private const string WorkflowNotificacao = "NotificacaoWhatsApp";
+    private const string EventTypeVerificacaoWhatsApp =
+        "CodigoVerificacaoWhatsAppSolicitado";
+
+    private const string ModuloNotificacoesWhatsApp =
+        "NOTIFICACOES_WHATSAPP";
+
+    private readonly IRepositorioOutboxOperacional _repositorioOutbox;
+    private readonly IValidadorElegibilidadeModuloSaas _validadorElegibilidade;
+
+
     public EnvioWhatsAppService(
-        IRepositorioConfiguracaoWhatsApp repositorioConfiguracao,
-        IRepositorioNotificacaoWhatsAppEnvio repositorioEnvio,
-        IProtecaoCredenciaisWhatsApp protecao,
-        IEvolutionApiClient evolutionApiClient)
+     IRepositorioConfiguracaoWhatsApp repositorioConfiguracao,
+     IRepositorioNotificacaoWhatsAppEnvio repositorioEnvio,
+     IProtecaoCredenciaisWhatsApp protecao,
+     IEvolutionApiClient evolutionApiClient,
+     IRepositorioOutboxOperacional repositorioOutbox,
+     IValidadorElegibilidadeModuloSaas validadorElegibilidade)
     {
         _repositorioConfiguracao = repositorioConfiguracao;
         _repositorioEnvio = repositorioEnvio;
         _protecao = protecao;
         _evolutionApiClient = evolutionApiClient;
+        _repositorioOutbox = repositorioOutbox;
+        _validadorElegibilidade = validadorElegibilidade;
     }
 
     public async Task<EnviarMensagemWhatsAppResultadoDto> EnviarAsync(
@@ -32,6 +48,21 @@ public sealed class EnvioWhatsAppService : IEnvioWhatsAppService
         CancellationToken cancellationToken)
     {
         ValidarRequisicao(request);
+
+        var evento = await _repositorioOutbox.ObterPorIdAsync(
+    request.OutboxEventId,
+    cancellationToken);
+
+        if (evento is null ||
+            evento.TargetWorkflow != WorkflowNotificacao ||
+            !evento.EmpresaId.HasValue ||
+            evento.EmpresaId.Value == Guid.Empty)
+        {
+            throw ErroValidacao(
+                "Evento não encontrado ou não pertence ao workflow " +
+                "de notificações WhatsApp.");
+        }
+
 
         // A empresa é determinada pelo evento persistido na Outbox.
         var empresaId = await _repositorioEnvio
@@ -44,7 +75,11 @@ public sealed class EnvioWhatsAppService : IEnvioWhatsAppService
             throw ErroValidacao(
                 "Evento não encontrado ou não pertence à empresa.");
         }
-
+        if (evento.EmpresaId.Value != empresaId.Value)
+        {
+            throw ErroValidacao(
+                "A empresa do evento não corresponde à empresa do envio.");
+        }
         // Só permite o envio se o evento estiver reservado.
         var envio = await _repositorioEnvio.ObterPorEventoAsync(
             empresaId.Value,
@@ -114,6 +149,23 @@ public sealed class EnvioWhatsAppService : IEnvioWhatsAppService
         {
             throw ErroValidacao(
                 "A configuração da instância WhatsApp está incompleta.");
+        }
+
+        // OTP não depende do módulo comercial de notificações.
+        if (evento.EventType != EventTypeVerificacaoWhatsApp)
+        {
+            var possuiAcesso =
+                await _validadorElegibilidade.EmpresaPossuiAcessoAsync(
+                    empresaId.Value,
+                    ModuloNotificacoesWhatsApp,
+                    cancellationToken);
+
+            if (!possuiAcesso)
+            {
+                throw ErroValidacao(
+                    "Empresa sem elegibilidade para o módulo " +
+                    "NOTIFICACOES_WHATSAPP. Envio bloqueado.");
+            }
         }
 
         // A credencial é descriptografada somente em memória.
