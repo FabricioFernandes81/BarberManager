@@ -1,4 +1,5 @@
-﻿using Application.Common.Security;
+﻿using Application.Autenticacao.DTOs;
+using Application.Common.Security;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +20,6 @@ namespace Application.Autenticacao.Commands
      DateTime? ExpiraEm,
      string? Mensagem,
      bool RequerSelecaoEmpresa = false,
-     IReadOnlyList<Guid>? EmpresasDisponiveis = null);
+     IReadOnlyList<EmpresaDisponivelLoginDto>? EmpresasDisponiveis = null);
 
 }

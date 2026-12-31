@@ -1,15 +1,13 @@
-﻿using Application.Common.Middlewares.Handler;
+﻿
+using Application.Common.Middlewares.Handler;
 using Application.Common.Security;
 using Application.Interfaces;
+using Application.Interfaces.Empresas;
+using Application.Autenticacao.DTOs;
 using Domain.Entities.AuthUsers;
 using Domain.Enums.AuthUsers;
 using Infrastructure.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Autenticacao.Commands.Handlers
 {
@@ -19,36 +17,37 @@ namespace Application.Autenticacao.Commands.Handlers
         private const string RoleOperacional = "AdministradorBarber";
         private const string RoleBarbeiro = "Barbeiro";
 
-
         private readonly UserManager<Usuario> _userManager;
         private readonly SignInManager<Usuario> _signInManager;
         private readonly RoleManager<Roles> _roleManager;
         private readonly IRepositorioUsuarioEmpresa _repositorioUsuarioEmpresa;
+        private readonly IRepositorioEmpresa _repositorioEmpresa;
         private readonly IResolvedorPermissoes _resolvedorPermissoes;
-        //  private readonly IRepositorioPermissoesUsuario _repositorioPermissoes;
         private readonly IValidadorEmpresaAutenticacao _validadorEmpresa;
         private readonly IJwtTokenService _jwtTokenService;
-
         private readonly IRepositorioClienteAutenticacao _repositorioClienteAutenticacao;
-
         private readonly IRepositorioProfissionalAutenticacao _repositorioProfissionalAutenticacao;
         private readonly IRepositorioUsuarioSaas _repositorioUsuarioSaas;
+
         public LoginHandler(
             UserManager<Usuario> userManager,
             SignInManager<Usuario> signInManager,
             RoleManager<Roles> roleManager,
             IRepositorioUsuarioEmpresa repositorioUsuarioEmpresa,
+            IRepositorioEmpresa repositorioEmpresa,
             IRepositorioProfissionalAutenticacao repositorioProfissionalAutenticacao,
-            // IRepositorioPermissoesUsuario repositorioPermissoes,
             IValidadorEmpresaAutenticacao validadorEmpresa,
-            IJwtTokenService jwtTokenService, IRepositorioClienteAutenticacao repositorioClienteAutenticacao,
-            IResolvedorPermissoes resolvedorPermissoes, IRepositorioUsuarioSaas repositorioUsuarioSaas)
+            IJwtTokenService jwtTokenService,
+            IRepositorioClienteAutenticacao repositorioClienteAutenticacao,
+            IResolvedorPermissoes resolvedorPermissoes,
+            IRepositorioUsuarioSaas repositorioUsuarioSaas)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
             _repositorioUsuarioEmpresa = repositorioUsuarioEmpresa;
-          //  _repositorioPermissoes = repositorioPermissoes;
+            _repositorioEmpresa = repositorioEmpresa;
+            _repositorioProfissionalAutenticacao = repositorioProfissionalAutenticacao;
             _validadorEmpresa = validadorEmpresa;
             _jwtTokenService = jwtTokenService;
             _repositorioClienteAutenticacao = repositorioClienteAutenticacao;
@@ -57,8 +56,8 @@ namespace Application.Autenticacao.Commands.Handlers
         }
 
         public async Task<LoginResult> Handle(
-           LoginCommand command,
-           CancellationToken cancellationToken)
+            LoginCommand command,
+            CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(command.Email) ||
                 string.IsNullOrWhiteSpace(command.Senha) ||
@@ -111,7 +110,6 @@ namespace Application.Autenticacao.Commands.Handlers
                     rolesAtivas.Add(role.Name);
             }
 
-
             string tipoUsuario;
             Guid? empresaId = null;
             Guid? profissionalId = null;
@@ -134,21 +132,19 @@ namespace Application.Autenticacao.Commands.Handlers
 
                 case TipoAcesso.Operacional:
                     {
-                        var ehAdministrador =
-                            rolesAtivas.Contains(
-                                RoleOperacional,
-                                StringComparer.OrdinalIgnoreCase);
+                        var ehAdministrador = rolesAtivas.Contains(
+                            RoleOperacional,
+                            StringComparer.OrdinalIgnoreCase);
 
-                        var ehBarbeiro =
-                            rolesAtivas.Contains(
-                                RoleBarbeiro,
-                                StringComparer.OrdinalIgnoreCase);
+                        var ehBarbeiro = rolesAtivas.Contains(
+                            RoleBarbeiro,
+                            StringComparer.OrdinalIgnoreCase);
 
                         if (!ehAdministrador && !ehBarbeiro)
                             return FalhaLogin();
 
-                        // O barbeiro entra pela empresa de seu próprio
-                        // cadastro. Não pode escolher outra empresa.
+                        // O barbeiro utiliza exclusivamente a empresa
+                        // vinculada ao seu cadastro profissional.
                         if (ehBarbeiro && !ehAdministrador)
                         {
                             var profissional =
@@ -161,8 +157,7 @@ namespace Application.Autenticacao.Commands.Handlers
                                 return FalhaLogin();
 
                             if (command.EmpresaId.HasValue &&
-                                command.EmpresaId.Value !=
-                                    profissional.EmpresaId)
+                                command.EmpresaId.Value != profissional.EmpresaId)
                             {
                                 return FalhaLogin();
                             }
@@ -178,55 +173,81 @@ namespace Application.Autenticacao.Commands.Handlers
                                 return FalhaLogin();
 
                             empresaId = profissional.EmpresaId;
-                            profissionalId =
-                                profissional.ProfissionalId;
+                            profissionalId = profissional.ProfissionalId;
                         }
                         else
                         {
-                            // Fluxo existente para administrador
-                            // operacional da barbearia.
-                            var empresas = await _repositorioUsuarioEmpresa
-    .ObterEmpresasAtivasAsync(
-        usuario.Id,
-        cancellationToken);
+                            // Obtém os vínculos ativos do usuário.
+                            var empresasVinculadas =
+                                await _repositorioUsuarioEmpresa
+                                    .ObterEmpresasAtivasAsync(
+                                        usuario.Id,
+                                        cancellationToken);
 
-                            if (empresas.Count == 0)
+                            if (empresasVinculadas.Count == 0)
+                                return FalhaLogin();
+
+                            // Obtém os dados de apresentação somente
+                            // das empresas ativas no SaaS.
+                            var empresasDisponiveis =
+                                await _repositorioEmpresa
+                                    .ObterEmpresasParaSelecaoAsync(
+                                        empresasVinculadas,
+                                        cancellationToken);
+
+                            if (empresasDisponiveis.Count == 0)
                                 return FalhaLogin();
 
                             if (command.EmpresaId.HasValue)
                             {
-                                // O usuário só pode selecionar uma empresa
-                                // à qual possua vínculo ativo.
-                                if (!empresas.Contains(command.EmpresaId.Value))
+                                // Confirma que a empresa selecionada
+                                // pertence aos vínculos do usuário.
+                                var possuiVinculo =
+                                    empresasVinculadas.Contains(
+                                        command.EmpresaId.Value);
+
+                                if (!possuiVinculo)
+                                    return FalhaLogin();
+
+                                // Confirma também que a empresa está
+                                // disponível e ativa no SaaS.
+                                var empresaDisponivel =
+                                    empresasDisponiveis.Any(
+                                        e => e.EmpresaId == command.EmpresaId.Value);
+
+                                if (!empresaDisponivel)
                                     return FalhaLogin();
 
                                 empresaId = command.EmpresaId.Value;
                             }
                             else
                             {
-                                // Sem empresa informada, só permite entrada
-                                // direta quando existe um único vínculo.
-                                if (empresas.Count > 1)
+                                // Uma única empresa disponível:
+                                // login direto.
+                                if (empresasDisponiveis.Count == 1)
                                 {
+                                    empresaId = empresasDisponiveis[0].EmpresaId;
+                                }
+                                else
+                                {
+                                    // Mais de uma empresa disponível:
+                                    // solicita seleção no frontend.
                                     return new LoginResult(
                                         Sucesso: false,
                                         AccessToken: null,
                                         ExpiraEm: null,
                                         Mensagem: "Selecione a barbearia para continuar.",
                                         RequerSelecaoEmpresa: true,
-                                        EmpresasDisponiveis: empresas);
+                                        EmpresasDisponiveis: empresasDisponiveis);
                                 }
-
-                                empresaId = empresas[0];
                             }
                         }
 
-                        // Valida também se a empresa está ativa no SaaS.
+                        // Validação final da empresa no SaaS.
                         var empresaAtiva =
-                            await _validadorEmpresa
-                                .EmpresaEstaAtivaAsync(
-                                    empresaId!.Value,
-                                    cancellationToken);
+                            await _validadorEmpresa.EmpresaEstaAtivaAsync(
+                                empresaId!.Value,
+                                cancellationToken);
 
                         if (!empresaAtiva)
                             return FalhaLogin();
@@ -264,17 +285,19 @@ namespace Application.Autenticacao.Commands.Handlers
             switch (tipoUsuario)
             {
                 case "Saas":
-                    permissoes = await _resolvedorPermissoes.ObterCodigosAsync(
-                        usuario.Id,
-                        ContextoRole.Saas,
-                        cancellationToken);
+                    permissoes =
+                        await _resolvedorPermissoes.ObterCodigosAsync(
+                            usuario.Id,
+                            ContextoRole.Saas,
+                            cancellationToken);
                     break;
 
                 case "Operacional":
-                    permissoes = await _resolvedorPermissoes.ObterCodigosAsync(
-                        usuario.Id,
-                        ContextoRole.Operacional,
-                        cancellationToken);
+                    permissoes =
+                        await _resolvedorPermissoes.ObterCodigosAsync(
+                            usuario.Id,
+                            ContextoRole.Operacional,
+                            cancellationToken);
                     break;
 
                 case "Cliente":
@@ -309,7 +332,6 @@ namespace Application.Autenticacao.Commands.Handlers
                 Sucesso: false,
                 AccessToken: null,
                 ExpiraEm: null,
-                Mensagem:
-                    "Email, senha, perfil ou vínculo inválido.");
+                Mensagem: "Email, senha, perfil ou vínculo inválido.");
     }
 }

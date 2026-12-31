@@ -1,4 +1,5 @@
-﻿using Application.Interfaces.Empresas;
+﻿using Application.Autenticacao.DTOs;
+using Application.Interfaces.Empresas;
 using Application.Saas.Empresas.DTOs;
 using Application.Saas.Empresas.Enums;
 using Application.Saas.Planos.DTOs;
@@ -236,6 +237,28 @@ namespace Infrastructure.Repositories
                     p.EhTrial,
                     p.DuracaoTrialDias
                     )).SingleOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<EmpresaDisponivelLoginDto>>
+    ObterEmpresasParaSelecaoAsync(
+        IReadOnlyCollection<Guid> empresasIds,
+        CancellationToken cancellationToken = default)
+        {
+            if (empresasIds.Count == 0)
+                return Array.Empty<EmpresaDisponivelLoginDto>();
+
+            return await _dbContext.Empresas
+                .AsNoTracking()
+                .Where(e =>
+                    empresasIds.Contains(e.Id) &&
+                    e.Ativa == StatusGeral.Ativo)
+                .OrderBy(e => e.NomeFantasia)
+                .Select(e => new EmpresaDisponivelLoginDto(
+                    e.Id,
+                    e.NomeFantasia,
+                    e.Slug,
+                    e.LogoUrl))
+                .ToListAsync(cancellationToken);
         }
     }
 }

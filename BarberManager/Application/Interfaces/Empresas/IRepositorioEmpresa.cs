@@ -1,4 +1,5 @@
-﻿using Application.Saas.Empresas.DTOs;
+﻿using Application.Autenticacao.DTOs;
+using Application.Saas.Empresas.DTOs;
 using Application.Saas.Empresas.Enums;
 using Application.Saas.Planos.DTOs;
 using Domain.Entities.Saas;
@@ -41,5 +42,10 @@ namespace Application.Interfaces.Empresas
         Task<GetEmpresaDetalhesDto?> ObterDetalhesAsync(
     Guid empresaId,
     CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<EmpresaDisponivelLoginDto>>
+    ObterEmpresasParaSelecaoAsync(
+        IReadOnlyCollection<Guid> empresasIds,
+        CancellationToken cancellationToken = default);
     }
 }
