@@ -269,3 +269,51 @@
         padding: 15px;
     }
 }
+
+
+
+
+/* Layout administrativo */
+
+.wb-admin-layout {
+    min-height: 100vh;
+    background: #101010;
+    color: #f5f5f5;
+}
+
+.wb-admin-body {
+    min-height: calc(100vh - 70px);
+}
+
+.wb-admin-content {
+    min-height: calc(100vh - 70px);
+    overflow-x: hidden;
+}
+
+.wb-sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .wb-sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 70px 0 0;
+        z-index: 40;
+
+        width: 100%;
+        height: calc(100% - 70px);
+
+        border: 0;
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    .wb-sidebar {
+        z-index: 50;
+    }
+
+    .wb-admin-content {
+        position: relative;
+        z-index: 1;
+    }
+}

@@ -1,23 +1,58 @@
 
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import LogoutButton from "../../components/common/LogoutButton";
+
+import Navbar from "../../components/navigation/Navbar";
+import Sidebar from "../../components/navigation/Sidebar";
+
+import "../../components/navigation/navigation.css";
 
 function AdminLayout() {
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
+
+    function handleToggleSidebar() {
+        setSidebarCollapsed(prev => !prev);
+        setMobileOpen(prev => !prev);
+    }
+
+    function handleCloseMobileSidebar() {
+        setMobileOpen(false);
+    }
+
     return (
-        <div className="layout layout-admin">
-            <header className="layout-header">
-    <strong>BarberManager</strong>
-    <span>Painel administrativo</span>
-    <LogoutButton tipo="admin" />
-</header>
+        <div className="wb-admin-layout">
+            <Navbar
+                onToggleSidebar={handleToggleSidebar}
+            />
 
-            <main className="layout-content">
-                <Outlet />
-            </main>
+            <div className="wb-admin-body">
+                <Sidebar
+                    isCollapsed={sidebarCollapsed}
+                    isMobileOpen={mobileOpen}
+                />
 
-            <footer className="layout-footer">
-                Gestão da barbearia
-            </footer>
+                {mobileOpen && (
+                    <button
+                        type="button"
+                        className="wb-sidebar-overlay"
+                        onClick={handleCloseMobileSidebar}
+                        aria-label="Fechar menu"
+                    />
+                )}
+
+                <main
+                    className={[
+                        "wb-admin-content",
+                        sidebarCollapsed
+                            ? "sidebar-collapsed"
+                            : ""
+                    ].join(" ")}
+                    onClick={handleCloseMobileSidebar}
+                >
+                    <Outlet />
+                </main>
+            </div>
         </div>
     );
 }
