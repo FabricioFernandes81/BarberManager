@@ -13,7 +13,7 @@ import BarbeariaPage from "../pages/public/BarbeariaPublicaPage";
 import AgendamentoCheckoutPage
     from "../pages/public/AgendamentoCheckoutPage";
 import WhatsAppPage from "../pages/admin/WhatsAppPage";
-
+import DashboardPage from "../pages/admin/Dashboard";
 
 
 function AppRoutes() {
@@ -94,14 +94,9 @@ function AppRoutes() {
 }>
     <Route element={<AdminLayout />}>
         <Route
-            path="/admin"
-            element={
-                <RoutePlaceholder
-                    title="Dashboard"
-                    description="Visão geral da barbearia."
-                />
-            }
-        />
+    path="/admin"
+    element={<DashboardPage />}
+/>
 
         <Route
             path="/admin/agenda"
