@@ -1,0 +1,93 @@
+import { TypeLogin } from "../action/Type/typeLogin";
+
+const initialState = {
+    dataFormLogin: {
+        email: "",
+        senha: "",
+        rememberMe: false
+    },
+
+    loading: false,
+    error: null,
+
+    isAuthenticated: false,
+    sessionInitialized: false,
+
+    accessToken: null,
+    expires: null,
+    user: null,
+    claims: null
+};
+
+export const AuthenticationReducer = (
+    state = initialState,
+    action
+) => {
+    switch (action.type) {
+
+        case TypeLogin.GET_LOGIN_REQUEST:
+            return {
+                ...state,
+                loading: true,
+                error: null
+            };
+
+        case TypeLogin.UPDATE_LOGIN_FIELD:
+            return {
+                ...state,
+                dataFormLogin: {
+                    ...state.dataFormLogin,
+                    [action.payload.field]: action.payload.value
+                }
+            };
+
+        case TypeLogin.RESET_FORM:
+            return {
+                ...state,
+                dataFormLogin: {
+                    ...initialState.dataFormLogin
+                },
+                loading: false,
+                error: null
+            };
+
+        case TypeLogin.LOGIN_SUCCESS:
+            return {
+                ...state,
+                loading: false,
+                sessionInitialized: true,
+                isAuthenticated: true,
+                error: null,
+                accessToken: action.payload.accessToken,
+                expires: action.payload.expires,
+                user: action.payload.user,
+                claims: action.payload.claims,
+                dataFormLogin: {
+                    ...state.dataFormLogin,
+                    senha: ""
+                }
+            };
+
+        case TypeLogin.LOGIN_ERROR:
+            return {
+                ...state,
+                loading: false,
+                error: action.payload
+            };
+
+        case TypeLogin.LOGIN_LOGOUT:
+            return {
+                ...initialState,
+                sessionInitialized: true
+            };
+
+        case TypeLogin.SESSION_RESTORED:
+            return {
+                ...state,
+                sessionInitialized: true
+            };
+
+        default:
+            return state;
+    }
+};
