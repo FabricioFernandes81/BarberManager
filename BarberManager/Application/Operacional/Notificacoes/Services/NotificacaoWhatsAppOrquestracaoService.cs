@@ -1,37 +1,75 @@
-﻿using System.Security.Cryptography;
-using System.Text;
-using System.Text.RegularExpressions;
-using Application.Common.Exceptions;
+﻿using Application.Common.Exceptions;
+using Application.Interfaces.Empresas;
 using Application.Interfaces.Notificacoes;
 using Application.Operacional.Notificacoes.DTOs;
+using Domain.Entities.Common;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Application.Operacional.Notificacoes.Services;
 
 public sealed class NotificacaoWhatsAppOrquestracaoService
     : INotificacaoWhatsAppOrquestracaoService
 {
+
+    private const string WorkflowNotificacao = "NotificacaoWhatsApp";
+
+    private const string EventTypeVerificacaoWhatsApp =
+        "CodigoVerificacaoWhatsAppSolicitado";
+
+    private const string ModuloNotificacoesWhatsApp =
+        "NOTIFICACOES_WHATSAPP";
+
+    private readonly IRepositorioOutboxOperacional _repositorioOutbox;
+    private readonly IValidadorElegibilidadeModuloSaas _validadorElegibilidade;
+
     private static readonly TimeSpan LeaseDuration =
         TimeSpan.FromMinutes(5);
 
     private readonly IRepositorioNotificacaoWhatsAppEnvio _repositorio;
 
     public NotificacaoWhatsAppOrquestracaoService(
-        IRepositorioNotificacaoWhatsAppEnvio repositorio)
+     IRepositorioNotificacaoWhatsAppEnvio repositorio,
+     IRepositorioOutboxOperacional repositorioOutbox,
+     IValidadorElegibilidadeModuloSaas validadorElegibilidade)
     {
         _repositorio = repositorio;
+        _repositorioOutbox = repositorioOutbox;
+        _validadorElegibilidade = validadorElegibilidade;
     }
 
     public async Task<ReservarEnvioWhatsAppResultadoDto> ReservarAsync(
-        ReservarEnvioWhatsAppRequest request,
-        CancellationToken cancellationToken)
+    ReservarEnvioWhatsAppRequest request,
+    CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         ValidarRequisicao(request);
 
-        var empresaId = await ObterEmpresaIdAsync(
+        var evento = await ObterEventoValidoAsync(
             request.OutboxEventId,
             cancellationToken);
+
+        var empresaId = evento.EmpresaId!.Value;
+
+        // OTP institucional/operacional não depende do módulo pago.
+        // Todos os demais eventos exigem elegibilidade SaaS.
+        if (evento.EventType != EventTypeVerificacaoWhatsApp)
+        {
+            var possuiAcesso =
+                await _validadorElegibilidade.EmpresaPossuiAcessoAsync(
+                    empresaId,
+                    ModuloNotificacoesWhatsApp,
+                    cancellationToken);
+
+            if (!possuiAcesso)
+            {
+                throw ErroValidacao(
+                    "Empresa sem elegibilidade para o módulo " +
+                    "NOTIFICACOES_WHATSAPP.");
+            }
+        }
 
         var hashConteudo = CalcularHash(
             request.Telefone,
@@ -52,6 +90,48 @@ public sealed class NotificacaoWhatsAppOrquestracaoService
             envio?.Id,
             envio?.Tentativas);
     }
+
+
+    private async Task<OutboxOperacionalMessage> ObterEventoValidoAsync(
+    Guid outboxEventId,
+    CancellationToken cancellationToken)
+    {
+        if (outboxEventId == Guid.Empty)
+        {
+            throw ErroValidacao(
+                "O identificador do evento é obrigatório.");
+        }
+
+        var evento = await _repositorioOutbox.ObterPorIdAsync(
+            outboxEventId,
+            cancellationToken);
+
+        if (evento is null ||
+            evento.TargetWorkflow != WorkflowNotificacao ||
+            !evento.EmpresaId.HasValue ||
+            evento.EmpresaId.Value == Guid.Empty)
+        {
+            throw ErroValidacao(
+                "Evento não encontrado ou não pertence ao workflow " +
+                "de notificações WhatsApp.");
+        }
+
+        // Confirma a empresa pelo repositório de envios,
+        // preservando a validação de workflow já existente.
+        var empresaId = await _repositorio.ObterEmpresaIdDoEventoAsync(
+            outboxEventId,
+            cancellationToken);
+
+        if (!empresaId.HasValue ||
+            empresaId.Value != evento.EmpresaId.Value)
+        {
+            throw ErroValidacao(
+                "Não foi possível validar a empresa vinculada ao evento.");
+        }
+
+        return evento;
+    }
+
 
     public async Task<bool> RegistrarAceiteAsync(
         Guid outboxEventId,
@@ -112,23 +192,14 @@ public sealed class NotificacaoWhatsAppOrquestracaoService
     }
 
     private async Task<Guid> ObterEmpresaIdAsync(
-        Guid outboxEventId,
-        CancellationToken cancellationToken)
+    Guid outboxEventId,
+    CancellationToken cancellationToken)
     {
-        if (outboxEventId == Guid.Empty)
-            throw ErroValidacao("O identificador do evento é obrigatório.");
-
-        var empresaId = await _repositorio.ObterEmpresaIdDoEventoAsync(
+        var evento = await ObterEventoValidoAsync(
             outboxEventId,
             cancellationToken);
 
-        if (!empresaId.HasValue || empresaId.Value == Guid.Empty)
-        {
-            throw ErroValidacao(
-                "Evento não encontrado ou não pertence ao workflow de notificações WhatsApp.");
-        }
-
-        return empresaId.Value;
+        return evento.EmpresaId!.Value;
     }
 
     private static void ValidarRequisicao(
