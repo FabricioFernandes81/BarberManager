@@ -1,4 +1,5 @@
 ﻿
+using Application.Interfaces.Empresas;
 using Domain.Entities.Common;
 using Domain.Entities.Common.Enuns;
 using Infrastructure.Context;
@@ -105,6 +106,10 @@ public sealed class OutboxOperacionalWorker : BackgroundService
             .GetRequiredService<BarbeariaOperacionalDbContext>();
 
         var agora = DateTime.UtcNow;
+        var validadorElegibilidade = scope.ServiceProvider
+    .GetRequiredService<IValidadorElegibilidadeModuloSaas>();
+
+
 
         List<OutboxOperacionalMessage> mensagens;
 
@@ -161,19 +166,47 @@ public sealed class OutboxOperacionalWorker : BackgroundService
             cancellationToken.ThrowIfCancellationRequested();
 
             await PublicarMensagemAsync(
-                dbContext,
-                mensagem,
-                cancellationToken);
+     dbContext,
+     mensagem,
+     validadorElegibilidade,
+     cancellationToken);
         }
     }
 
     private async Task PublicarMensagemAsync(
-        BarbeariaOperacionalDbContext dbContext,
-        OutboxOperacionalMessage mensagem,
-        CancellationToken cancellationToken)
+     BarbeariaOperacionalDbContext dbContext,
+     OutboxOperacionalMessage mensagem,
+     IValidadorElegibilidadeModuloSaas validadorElegibilidade,
+     CancellationToken cancellationToken)
     {
         try
         {
+
+            var motivoInelegibilidade = await ObterMotivoInelegibilidadeSaasAsync(
+    mensagem,
+    validadorElegibilidade,
+    cancellationToken);
+
+            if (motivoInelegibilidade is not null)
+            {
+                mensagem.Status = OutboxMessageStatus.Ignorada;
+                mensagem.ProcessedAtUtc = DateTime.UtcNow;
+                mensagem.LockedUntilUtc = null;
+                mensagem.LastError = motivoInelegibilidade;
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+
+                _logger.LogInformation(
+                    "Evento {EventId} ignorado por inelegibilidade SaaS. " +
+                    "Empresa: {EmpresaId}. Evento: {EventType}. Motivo: {Motivo}",
+                    mensagem.Id,
+                    mensagem.EmpresaId,
+                    mensagem.EventType,
+                    motivoInelegibilidade);
+
+                return;
+            }
+
             var motivoInvalidacao = await ObterMotivoInvalidacaoAsync(
     dbContext,
     mensagem,
@@ -308,7 +341,33 @@ public sealed class OutboxOperacionalWorker : BackgroundService
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+    private static async Task<string?> ObterMotivoInelegibilidadeSaasAsync(
+    OutboxOperacionalMessage mensagem,
+    IValidadorElegibilidadeModuloSaas validadorElegibilidade,
+    CancellationToken cancellationToken)
+    {
+        // A verificação de WhatsApp não depende do módulo pago.
+        if (mensagem.EventType == "CodigoVerificacaoWhatsAppSolicitado")
+            return null;
 
+        if (!mensagem.EmpresaId.HasValue ||
+            mensagem.EmpresaId.Value == Guid.Empty)
+        {
+            return "Evento sem identificação válida da empresa.";
+        }
+
+        var possuiAcesso = await validadorElegibilidade.EmpresaPossuiAcessoAsync(
+            mensagem.EmpresaId.Value,
+            "NOTIFICACOES_WHATSAPP",
+            cancellationToken);
+
+        if (!possuiAcesso)
+        {
+            return "Empresa sem elegibilidade para o módulo NOTIFICACOES_WHATSAPP.";
+        }
+
+        return null;
+    }
     private async Task<string?> ObterMotivoInvalidacaoAsync(
     BarbeariaOperacionalDbContext dbContext,
     OutboxOperacionalMessage mensagem,
