@@ -459,3 +459,9 @@
         flex-basis: 58px;
     }
 }
+.wb-agenda-evento-horario,
+.wb-agenda-evento strong,
+.wb-agenda-evento .agenda-status,
+.wb-agenda-evento small {
+    flex-shrink: 0;
+}

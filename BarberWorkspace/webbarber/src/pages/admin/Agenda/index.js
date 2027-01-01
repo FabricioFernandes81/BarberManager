@@ -18,7 +18,7 @@ const STATUS = {
 const HORA_INICIAL_PADRAO = 7;
 const HORA_FINAL_PADRAO = 22;
 const ALTURA_HORA = 64;
-const ALTURA_MINIMA_CARTAO = 62;
+const ALTURA_MINIMA_CARTAO = 112;
 
 function obterDataLocal(data = new Date()) {
     const ano = data.getFullYear();
@@ -138,51 +138,63 @@ function distribuirAgendamentos(itens, horaInicial, horaFinal) {
             const inicioReal = obterMinutos(item.dataHoraInicio);
             const fimReal = obterMinutos(item.dataHoraFim);
 
+            const inicio = Math.max(inicioReal, inicioDia);
+
+            const fim = Math.min(
+                Math.max(fimReal, inicioReal + 15),
+                fimDia
+            );
+
+            const duracao = fim - inicio;
+
+            const top =
+                (inicio - inicioDia) / 60 * ALTURA_HORA;
+
+            const height = Math.max(
+                duracao / 60 * ALTURA_HORA,
+                ALTURA_MINIMA_CARTAO
+            );
+
             return {
                 item,
-                inicio: Math.max(inicioReal, inicioDia),
-                fim: Math.min(
-                    Math.max(fimReal, inicioReal + 15),
-                    fimDia
-                )
+                inicio,
+                fim,
+                top,
+                height,
+                fimVisual: top + height
             };
         })
         .filter(evento => evento.fim > evento.inicio)
         .sort((a, b) =>
-            a.inicio - b.inicio || b.fim - a.fim
+            a.top - b.top || b.fimVisual - a.fimVisual
         );
 
+    // Cada faixa controla o término visual do último cartão alocado.
     const faixas = [];
 
     eventos.forEach(evento => {
-        let faixa = faixas.findIndex(
-            fimAnterior => fimAnterior <= evento.inicio
+        const faixaDisponivel = faixas.findIndex(
+            fimVisualAnterior =>
+                fimVisualAnterior <= evento.top
         );
 
-        if (faixa === -1) {
-            faixa = faixas.length;
-            faixas.push(0);
+        if (faixaDisponivel === -1) {
+            evento.faixa = faixas.length;
+            faixas.push(evento.fimVisual);
+        } else {
+            evento.faixa = faixaDisponivel;
+            faixas[faixaDisponivel] = evento.fimVisual;
         }
-
-        evento.faixa = faixa;
-        faixas[faixa] = evento.fim;
     });
 
-    return eventos.map(evento => {
-        const inicioRelativo = evento.inicio - inicioDia;
-        const duracao = evento.fim - evento.inicio;
+    const totalFaixas = Math.max(faixas.length, 1);
+    const larguraFaixa = 100 / totalFaixas;
 
-        return {
-            ...evento,
-            top: inicioRelativo / 60 * ALTURA_HORA,
-            height: Math.max(
-                duracao / 60 * ALTURA_HORA,
-                ALTURA_MINIMA_CARTAO
-            ),
-            width: 100 / faixas.length,
-            left: evento.faixa * (100 / faixas.length)
-        };
-    });
+    return eventos.map(evento => ({
+        ...evento,
+        width: larguraFaixa,
+        left: evento.faixa * larguraFaixa
+    }));
 }
 
 function AgendaPage() {
