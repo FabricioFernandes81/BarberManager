@@ -135,6 +135,45 @@ function obterPeriodoSemana(data) {
     };
 }
 
+function obterPeriodoMes(data) {
+    const [ano, mes] = data.split("-").map(Number);
+
+    const inicio = `${ano}-${String(mes).padStart(2, "0")}-01`;
+    const ultimoDia = new Date(ano, mes, 0).getDate();
+
+    const fim =
+        `${ano}-${String(mes).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`;
+
+    return { inicio, fim };
+}
+
+function obterDiasMes(data) {
+    const { inicio, fim } = obterPeriodoMes(data);
+
+    const primeiroDiaSemana =
+        new Date(`${inicio}T12:00:00`).getDay();
+
+    // Segunda-feira é a primeira coluna.
+    const deslocamento = primeiroDiaSemana === 0
+        ? 6
+        : primeiroDiaSemana - 1;
+
+    const totalDias = Number(fim.substring(8, 10));
+
+    const celulas = Array(deslocamento).fill(null);
+
+    for (let dia = 0; dia < totalDias; dia++) {
+        celulas.push(adicionarDias(inicio, dia));
+    }
+
+    while (celulas.length % 7 !== 0) {
+        celulas.push(null);
+    }
+
+    return celulas;
+}
+
+
 function obterDiasSemana(data) {
     const { inicio } = obterPeriodoSemana(data);
 
@@ -347,11 +386,13 @@ function AgendaPage() {
 
         try {
             const periodo = visualizacao === "semanal"
-                ? obterPeriodoSemana(dataSelecionada)
-                : {
-                    inicio: dataSelecionada,
-                    fim: dataSelecionada
-                };
+    ? obterPeriodoSemana(dataSelecionada)
+    : visualizacao === "mensal"
+        ? obterPeriodoMes(dataSelecionada)
+        : {
+            inicio: dataSelecionada,
+            fim: dataSelecionada
+        };
 
             let pagina = 1;
             let totalPaginas = 1;
@@ -417,6 +458,10 @@ function AgendaPage() {
         () => obterDiasSemana(dataSelecionada),
         [dataSelecionada]
     );
+    const diasMes = useMemo(
+    () => obterDiasMes(dataSelecionada),
+    [dataSelecionada]
+);
 
     const agendamentosPorDia = useMemo(
         () => agruparPorDia(agendamentos),
@@ -431,8 +476,10 @@ function AgendaPage() {
     const alturaTimeline =
         (intervalo.fim - intervalo.inicio) * ALTURA_HORA;
 
-    const periodoExibido = visualizacao === "semanal"
-        ? obterPeriodoSemana(dataSelecionada)
+const periodoExibido = visualizacao === "semanal"
+    ? obterPeriodoSemana(dataSelecionada)
+    : visualizacao === "mensal"
+        ? obterPeriodoMes(dataSelecionada)
         : {
             inicio: dataSelecionada,
             fim: dataSelecionada
@@ -447,14 +494,34 @@ function AgendaPage() {
     }
 
     function alterarPeriodo(diferenca) {
-        const quantidadeDias = visualizacao === "semanal"
-            ? diferenca * 7
-            : diferenca;
+    if (visualizacao === "mensal") {
+        const [ano, mes, dia] =
+            dataSelecionada.split("-").map(Number);
 
-        setDataSelecionada(
-            adicionarDias(dataSelecionada, quantidadeDias)
-        );
+        const novaData = new Date(ano, mes - 1, 1, 12);
+
+        novaData.setMonth(novaData.getMonth() + diferenca);
+
+        const ultimoDia = new Date(
+            novaData.getFullYear(),
+            novaData.getMonth() + 1,
+            0
+        ).getDate();
+
+        novaData.setDate(Math.min(dia, ultimoDia));
+
+        setDataSelecionada(obterDataLocal(novaData));
+        return;
     }
+
+    const quantidadeDias = visualizacao === "semanal"
+        ? diferenca * 7
+        : diferenca;
+
+    setDataSelecionada(
+        adicionarDias(dataSelecionada, quantidadeDias)
+    );
+}
 
     // --------------------------------------------------
     // RENDERIZAÇÃO DA TIMELINE DIÁRIA
@@ -653,6 +720,102 @@ function AgendaPage() {
     }
 
     // --------------------------------------------------
+// RENDERIZAÇÃO DA VISUALIZAÇÃO MENSAL
+// --------------------------------------------------
+
+function renderizarAgendaMensal() {
+    const hoje = obterDataLocal();
+
+    const [ano, mes] = dataSelecionada.split("-").map(Number);
+
+    const nomeMes = new Intl.DateTimeFormat("pt-BR", {
+        month: "long",
+        year: "numeric"
+    }).format(new Date(ano, mes - 1, 1, 12));
+
+    return (
+        <section className="wb-agenda-mensal-container">
+            <div className="wb-agenda-mensal-cabecalho">
+                <h3>{nomeMes}</h3>
+
+                <span>
+                    {agendamentos.length} agendamento(s) no mês
+                </span>
+            </div>
+
+            <div className="wb-agenda-mensal">
+                {[
+                    "SEG",
+                    "TER",
+                    "QUA",
+                    "QUI",
+                    "SEX",
+                    "SÁB",
+                    "DOM"
+                ].map(dia => (
+                    <div
+                        className="wb-agenda-mensal-semana"
+                        key={dia}
+                    >
+                        {dia}
+                    </div>
+                ))}
+
+                {diasMes.map((dia, indice) => {
+                    if (!dia) {
+                        return (
+                            <div
+                                className="wb-agenda-mensal-celula vazia"
+                                key={`vazio-${indice}`}
+                            />
+                        );
+                    }
+
+                    const itens = agendamentosPorDia[dia] || [];
+
+                    const selecionado = dia === dataSelecionada;
+                    const ehHoje = dia === hoje;
+
+                    return (
+                        <button
+                            type="button"
+                            key={dia}
+                            className={[
+                                "wb-agenda-mensal-celula",
+                                selecionado ? "selecionado" : "",
+                                ehHoje ? "hoje" : ""
+                            ].filter(Boolean).join(" ")}
+                            onClick={() => {
+                                setDataSelecionada(dia);
+                                setVisualizacao("diaria");
+                            }}
+                            aria-label={`${formatarData(dia)}, ${itens.length} agendamento(s)`}
+                        >
+                            <span className="wb-agenda-mensal-numero">
+                                {Number(dia.substring(8, 10))}
+                            </span>
+
+                            <span className="wb-agenda-mensal-contagem">
+                                {itens.length > 0
+                                    ? `${itens.length} atendimento(s)`
+                                    : "Sem atendimentos"}
+                            </span>
+
+                            {itens.length > 0 && (
+                                <span className="wb-agenda-mensal-indicador">
+                                    <span />
+                                    {itens.length > 99 ? "99+" : itens.length}
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+        </section>
+    );
+}
+
+    // --------------------------------------------------
     // INTERFACE
     // --------------------------------------------------
 
@@ -685,17 +848,21 @@ function AgendaPage() {
             <section className="wb-agenda-toolbar">
 
                 <div className="wb-agenda-toolbar-titulo">
-                    <h2>
-                        {visualizacao === "diaria"
-                            ? "Agenda diária"
-                            : "Agenda semanal"}
-                    </h2>
+                   <h2>
+    {visualizacao === "diaria"
+        ? "Agenda diária"
+        : visualizacao === "semanal"
+            ? "Agenda semanal"
+            : "Agenda mensal"}
+</h2>
 
-                    <p>
-                        {visualizacao === "diaria"
-                            ? "Timeline de atendimentos por profissional."
-                            : "Visão geral dos atendimentos da semana."}
-                    </p>
+<p>
+    {visualizacao === "diaria"
+        ? "Timeline de atendimentos por profissional."
+        : visualizacao === "semanal"
+            ? "Visão geral dos atendimentos da semana."
+            : "Calendário mensal de atendimentos."}
+</p>
                 </div>
 
                 <div className="wb-agenda-controles">
@@ -724,6 +891,17 @@ function AgendaPage() {
                         >
                             Semanal
                         </button>
+                        <button
+                            type="button"
+                            className={
+                                visualizacao === "mensal"
+                                    ? "ativo"
+                                    : ""
+                            }
+                            onClick={() => setVisualizacao("mensal")}
+                        >
+                            Mensal
+                        </button>
                     </div>
 
                     <div className="wb-agenda-navegacao">
@@ -731,9 +909,11 @@ function AgendaPage() {
                             type="button"
                             onClick={() => alterarPeriodo(-1)}
                             aria-label={
-                                visualizacao === "semanal"
-                                    ? "Semana anterior"
-                                    : "Dia anterior"
+                                visualizacao === "mensal"
+                                    ? "Mês anterior"
+                                    : visualizacao === "semanal"
+                                        ? "Semana anterior"
+                                        : "Dia anterior"
                             }
                         >
                             ‹
@@ -749,14 +929,18 @@ function AgendaPage() {
                         <button
                             type="button"
                             onClick={() => alterarPeriodo(1)}
-                            aria-label={
-                                visualizacao === "semanal"
-                                    ? "Próxima semana"
-                                    : "Próximo dia"
+                         aria-label={
+                                visualizacao === "mensal"
+                                    ? "Próximo mês"
+                                    : visualizacao === "semanal"
+                                        ? "Próxima semana"
+                                        : "Próximo dia"
                             }
                         >
                             ›
                         </button>
+                                
+                    
                     </div>
 
                     <input
@@ -790,10 +974,12 @@ function AgendaPage() {
             </section>
 
             <section className="wb-agenda-resumo">
-                <span>
-                    {visualizacao === "semanal"
-                        ? `Período: ${formatarData(periodoExibido.inicio)} a ${formatarData(periodoExibido.fim)}`
-                        : `Período: ${formatarData(dataSelecionada)}`}
+               <span>
+                    {visualizacao === "mensal"
+                        ? `Mês: ${formatarData(periodoExibido.inicio)} a ${formatarData(periodoExibido.fim)}`
+                        : visualizacao === "semanal"
+                            ? `Período: ${formatarData(periodoExibido.inicio)} a ${formatarData(periodoExibido.fim)}`
+                            : `Período: ${formatarData(dataSelecionada)}`}
                 </span>
 
                 <span>
@@ -823,26 +1009,28 @@ function AgendaPage() {
             )}
 
             {carregando ? (
-                <div className="wb-agenda-feedback">
-                    Carregando agenda...
-                </div>
-            ) : !erro && agendamentos.length === 0 ? (
-                <div className="wb-agenda-vazio">
-                    <span className="material-symbols-rounded">
-                        event_available
-                    </span>
+    <div className="wb-agenda-feedback">
+        Carregando agenda...
+    </div>
+) : erro ? null : visualizacao === "mensal" ? (
+    renderizarAgendaMensal()
+) : agendamentos.length === 0 ? (
+    <div className="wb-agenda-vazio">
+        <span className="material-symbols-rounded">
+            event_available
+        </span>
 
-                    <h3>Nenhum agendamento encontrado</h3>
+        <h3>Nenhum agendamento encontrado</h3>
 
-                    <p>
-                        Não existem agendamentos para o período selecionado.
-                    </p>
-                </div>
-            ) : !erro && (
-                visualizacao === "semanal"
-                    ? renderizarAgendaSemanal()
-                    : renderizarAgendaDiaria()
-            )}
+        <p>
+            Não existem agendamentos para o período selecionado.
+        </p>
+    </div>
+) : (
+    visualizacao === "semanal"
+        ? renderizarAgendaSemanal()
+        : renderizarAgendaDiaria()
+)}
 
         </div>
     );

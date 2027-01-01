@@ -587,3 +587,150 @@
         grid-template-columns: repeat(7, minmax(160px, 1fr));
     }
 }
+
+/* ==========================================
+   AGENDA MENSAL
+========================================== */
+
+.wb-agenda-mensal-container {
+    width: 100%;
+    padding: 18px;
+    border: 1px solid #333;
+    border-radius: 12px;
+    background: #141414;
+}
+
+.wb-agenda-mensal-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.wb-agenda-mensal-cabecalho h3 {
+    margin: 0;
+    color: #e0b85e;
+    font-size: 1.2rem;
+    text-transform: capitalize;
+}
+
+.wb-agenda-mensal-cabecalho span {
+    color: #999;
+    font-size: 0.85rem;
+}
+
+.wb-agenda-mensal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.wb-agenda-mensal-semana {
+    padding: 12px 4px;
+    color: #c49a5a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.wb-agenda-mensal-celula {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    min-height: 115px;
+    padding: 10px;
+    border: 1px solid #333;
+    border-radius: 9px;
+    background: #1b1b1b;
+    color: #f5f5f5;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.wb-agenda-mensal-celula:not(.vazia):hover {
+    border-color: #c49a5a;
+    background: #292219;
+}
+
+.wb-agenda-mensal-celula.vazia {
+    border-color: transparent;
+    background: transparent;
+    cursor: default;
+}
+
+.wb-agenda-mensal-celula.selecionado {
+    border: 1px solid #c49a5a;
+    background: #33291d;
+}
+
+.wb-agenda-mensal-celula.hoje .wb-agenda-mensal-numero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #c49a5a;
+    color: #171717;
+    font-weight: 700;
+}
+
+.wb-agenda-mensal-numero {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.wb-agenda-mensal-contagem {
+    color: #999;
+    font-size: 0.72rem;
+}
+
+.wb-agenda-mensal-indicador {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #e0b85e;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.wb-agenda-mensal-indicador span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c49a5a;
+}
+
+@media (max-width: 650px) {
+    .wb-agenda-mensal-container {
+        padding: 10px;
+    }
+
+    .wb-agenda-mensal {
+        gap: 3px;
+    }
+
+    .wb-agenda-mensal-celula {
+        min-height: 78px;
+        padding: 5px;
+        gap: 6px;
+    }
+
+    .wb-agenda-mensal-semana {
+        padding: 8px 2px;
+        font-size: 0.65rem;
+    }
+
+    .wb-agenda-mensal-contagem {
+        font-size: 0.58rem;
+    }
+
+    .wb-agenda-mensal-indicador {
+        font-size: 0.65rem;
+    }
+}
