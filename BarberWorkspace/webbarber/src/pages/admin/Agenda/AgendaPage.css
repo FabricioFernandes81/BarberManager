@@ -734,3 +734,232 @@
         font-size: 0.65rem;
     }
 }
+
+
+
+.wb-agendamento-detalhes-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    border: 1px solid #333;
+    border-radius: 12px;
+    background: #171717;
+}
+
+.wb-agendamento-detalhes-status > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wb-agendamento-label {
+    color: #999;
+    font-size: 0.75rem;
+}
+
+.wb-agendamento-detalhes-status small {
+    color: #bbb;
+    overflow-wrap: anywhere;
+}
+
+.wb-agendamento-detalhes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.wb-agendamento-card-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.wb-agendamento-card-titulo .material-symbols-rounded {
+    color: #c49a5a;
+    font-size: 23px;
+}
+
+.wb-agendamento-card-titulo h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.wb-agendamento-destaque {
+    margin: 0;
+    color: #f5f5f5;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.wb-agendamento-info-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.wb-agendamento-info-linha span {
+    color: #999;
+    font-size: 0.82rem;
+}
+
+.wb-agendamento-info-linha strong {
+    color: #eee;
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+.wb-agendamento-servicos {
+    margin-bottom: 14px;
+}
+
+.wb-agendamento-servicos-lista {
+    display: flex;
+    flex-direction: column;
+}
+
+.wb-agendamento-servico-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #333;
+}
+
+.wb-agendamento-servico-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.wb-agendamento-servico-item strong {
+    color: #eee;
+    font-size: 0.88rem;
+}
+
+.wb-agendamento-servico-item small {
+    color: #999;
+    font-size: 0.75rem;
+}
+
+.wb-agendamento-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 18px;
+    margin-top: 8px;
+}
+
+.wb-agendamento-total span {
+    color: #bbb;
+    font-size: 0.9rem;
+}
+
+.wb-agendamento-total strong {
+    color: #e0b85e;
+    font-size: 1.25rem;
+}
+
+.wb-agendamento-texto {
+    margin: 0;
+    color: #ccc;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.wb-agendamento-sem-dados {
+    color: #999;
+    font-size: 0.85rem;
+}
+
+.wb-agendamento-cancelamento {
+    margin-top: 14px;
+    border-color: #713b3b;
+}
+
+.wb-agendamento-detalhes-erro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 35px 20px;
+    border: 1px solid #713b3b;
+    border-radius: 12px;
+    background: #291b1b;
+    text-align: center;
+}
+
+.wb-agendamento-detalhes-erro > .material-symbols-rounded {
+    color: #e58b8b;
+    font-size: 36px;
+}
+
+.wb-agendamento-detalhes-erro h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.wb-agendamento-detalhes-erro p {
+    color: #e0b0b0;
+    font-size: 0.85rem;
+}
+
+.wb-agendamento-detalhes-erro a {
+    color: #e0b85e;
+    text-decoration: none;
+}
+
+@media (max-width: 650px) {
+    .wb-agendamento-detalhes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-agendamento-detalhes-status {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .wb-agendamento-servico-item {
+        align-items: flex-start;
+    }
+
+    .wb-agendamento-servico-item > strong {
+        white-space: nowrap;
+    }
+
+    .wb-agendamento-total strong {
+        font-size: 1.1rem;
+    }
+}
+.wb-agenda-evento,
+.wb-agenda-semanal-evento {
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.wb-agenda-evento:hover,
+.wb-agenda-semanal-evento:hover {
+    border-color: #e0b85e;
+    background-color: #302719;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.wb-agenda-evento:focus-visible,
+.wb-agenda-semanal-evento:focus-visible {
+    outline: 2px solid #e0b85e;
+    outline-offset: 2px;
+}

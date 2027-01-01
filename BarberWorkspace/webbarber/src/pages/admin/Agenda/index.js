@@ -1,6 +1,12 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState
+} from "react";
 
+import { useNavigate } from "react-router-dom";
 import AgendaService from "../../../services/admin/AgendaService";
 import { useAdminPermissions } from "../../../hooks/useAdminPermissions";
 
@@ -374,8 +380,7 @@ function AgendaPage() {
     const [agendamentos, setAgendamentos] = useState([]);
 
     const [carregando, setCarregando] = useState(false);
-    const [erro, setErro] = useState("");
-
+    const [erro, setErro] = useState("");const navigate = useNavigate();
     // --------------------------------------------------
     // CONSULTA DA AGENDA
     // --------------------------------------------------
@@ -443,6 +448,12 @@ function AgendaPage() {
     // --------------------------------------------------
     // DADOS DERIVADOS
     // --------------------------------------------------
+
+function abrirDetalhesAgendamento(agendamentoId) {
+    if (!agendamentoId) return;
+
+    navigate(`/admin/agenda/${agendamentoId}`);
+}
 
     const profissionais = useMemo(
         () => agruparPorProfissional(agendamentos),
@@ -597,16 +608,26 @@ const periodoExibido = visualizacao === "semanal"
 
                                         return (
                                             <article
-                                                className="wb-agenda-evento"
-                                                key={item.id}
-                                                style={{
-                                                    top: evento.top,
-                                                    height: evento.height,
-                                                    left: `calc(${evento.left}% + 4px)`,
-                                                    width: `calc(${evento.width}% - 8px)`
-                                                }}
-                                                title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
-                                            >
+    className="wb-agenda-evento"
+    key={item.id}
+    style={{
+        top: evento.top,
+        height: evento.height,
+        left: `calc(${evento.left}% + 4px)`,
+        width: `calc(${evento.width}% - 8px)`
+    }}
+    title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
+    onClick={() => abrirDetalhesAgendamento(item.id)}
+    onKeyDown={e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            abrirDetalhesAgendamento(item.id);
+        }
+    }}
+    role="button"
+    tabIndex={0}
+    aria-label={`Ver detalhes do agendamento de ${item.nomeCliente}`}
+>
                                                 <div className="wb-agenda-evento-horario">
                                                     {formatarHora(item.dataHoraInicio)}
                                                     {" - "}
@@ -677,10 +698,20 @@ const periodoExibido = visualizacao === "semanal"
                                     ) : (
                                         itens.map(item => (
                                             <article
-                                                className="wb-agenda-semanal-evento"
-                                                key={item.id}
-                                                title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
-                                            >
+    className="wb-agenda-semanal-evento"
+    key={item.id}
+    title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
+    onClick={() => abrirDetalhesAgendamento(item.id)}
+    onKeyDown={e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            abrirDetalhesAgendamento(item.id);
+        }
+    }}
+    role="button"
+    tabIndex={0}
+    aria-label={`Ver detalhes do agendamento de ${item.nomeCliente}`}
+>
                                                 <strong>
                                                     {formatarHora(item.dataHoraInicio)}
                                                     {" - "}
