@@ -24,15 +24,18 @@ namespace Application.Operacional.Agendamentos.Commands.Handlers
         private readonly ITenantContext _tenantContext;
 
         private readonly IUsuarioLogado _usuarioLogado;
+        private readonly IAutorizadorAgendamentoService _autorizador;
 
         public ConcluirAtendimentoHandler(
             IRepositorioGerenciarAgendamento repositorioAgendamento,
             ITenantContext tenantContext,
-            IUsuarioLogado usuarioLogado)
+            IUsuarioLogado usuarioLogado,
+            IAutorizadorAgendamentoService autorizador)
         {
             _repositorioAgendamento = repositorioAgendamento;
             _tenantContext = tenantContext;
             _usuarioLogado = usuarioLogado;
+            _autorizador = autorizador;
         }
 
         public async Task<ConcluirAtendimentoDto> Handle(
@@ -81,6 +84,11 @@ namespace Application.Operacional.Agendamentos.Commands.Handlers
                         "Agendamento não encontrado."
                     });
             }
+
+            // Validar autorização antes de qualquer alteração.
+            await _autorizador.ValidarAcessoAsync(
+                agendamento,
+                cancellationToken);
 
             if (agendamento.Status != StatusAgendamento.EmAtendimento)
             {

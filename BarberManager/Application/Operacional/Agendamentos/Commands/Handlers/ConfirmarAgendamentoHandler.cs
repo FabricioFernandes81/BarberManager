@@ -20,19 +20,22 @@ public class ConfirmarAgendamentoHandler
     private readonly IUsuarioLogado _usuarioLogado;
     private readonly IConsultaUsuarioIdentity _consultaUsuarioIdentity;
     private readonly IOutboxOperacionalWriter _outboxWriter;
+    private readonly IAutorizadorAgendamentoService _autorizador;
+
 
     public ConfirmarAgendamentoHandler(
         IRepositorioGerenciarAgendamento repositorio,
         ITenantContext tenantContext,
         IUsuarioLogado usuarioLogado,
         IConsultaUsuarioIdentity consultaUsuarioIdentity,
-        IOutboxOperacionalWriter outboxWriter)
+        IOutboxOperacionalWriter outboxWriter, IAutorizadorAgendamentoService autorizador)
     {
         _repositorio = repositorio;
         _tenantContext = tenantContext;
         _usuarioLogado = usuarioLogado;
         _consultaUsuarioIdentity = consultaUsuarioIdentity;
         _outboxWriter = outboxWriter;
+        _autorizador = autorizador;
     }
 
     public async Task<ConfirmarAgendamentoDto> Handle(
@@ -70,6 +73,11 @@ public class ConfirmarAgendamentoHandler
             throw Validacao(
                 "Agendamento não encontrado para a empresa informada.");
         }
+
+        // Validar autorização antes de qualquer alteração.
+        await _autorizador.ValidarAcessoAsync(
+            agendamento,
+            cancellationToken);
 
         if (agendamento.Status != StatusAgendamento.Pendente)
         {

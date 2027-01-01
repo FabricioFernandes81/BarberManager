@@ -18,13 +18,14 @@ namespace Application.Operacional.Agendamentos.Commands.Handlers
         private readonly ITenantContext _tenantContext;
         private readonly IUsuarioLogado _usuarioLogado;
         private readonly IRepositorioGerenciarAgendamento _repositorio;
+        private readonly IAutorizadorAgendamentoService _autorizador;
 
-
-        public CancelarAgendamentoHandler(ITenantContext tenantContext, IUsuarioLogado usuarioLogado, IRepositorioGerenciarAgendamento repositorio)
+        public CancelarAgendamentoHandler(ITenantContext tenantContext, IUsuarioLogado usuarioLogado, IRepositorioGerenciarAgendamento repositorio, IAutorizadorAgendamentoService autorizador)
         {
             _repositorio = repositorio;
             _tenantContext = tenantContext;
             _usuarioLogado = usuarioLogado;
+            _autorizador = autorizador;
         }
 
 
@@ -79,7 +80,10 @@ namespace Application.Operacional.Agendamentos.Commands.Handlers
                 throw Erro(
                     "Agendamento não encontrado para a empresa.");
             }
-
+            // Validar autorização antes de qualquer alteração.
+            await _autorizador.ValidarAcessoAsync(
+                agendamento,
+                cancellationToken);
             // 6. Validar a transição de status.
 
             if (agendamento.Status is not (

@@ -95,6 +95,12 @@ public static class Dependency
         services.AddScoped<
     IValidadorElegibilidadeModuloSaas,
     ValidadorElegibilidadeModuloSaas>();
+        services.AddScoped<
+IAutorizadorAgendamentoService,
+AutorizadorAgendamentoService>();
+
+
+
 
         return services;
     }
@@ -109,7 +115,7 @@ public static class Dependency
         services.AddScoped<
             IAuthorizationHandler,
             PermissionHandler>();
-
+ 
         return services;
     }
 }

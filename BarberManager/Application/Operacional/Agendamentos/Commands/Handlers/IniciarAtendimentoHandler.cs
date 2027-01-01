@@ -25,17 +25,20 @@ namespace Application.Operacional.Agendamentos.Commands.Handlers
         private readonly ITenantContext _tenantContext;
         private readonly IUsuarioLogado _usuarioLogado;
         private readonly IRepositorioVenda _repositorioVenda;
+        private readonly IAutorizadorAgendamentoService _autorizador;
+
 
         public IniciarAtendimentoHandler(
             IRepositorioGerenciarAgendamento repositorio,
             ITenantContext tenantContext,
               IRepositorioVenda repositorioVenda,
-            IUsuarioLogado usuarioLogado)
+            IUsuarioLogado usuarioLogado, IAutorizadorAgendamentoService autorizador)
         {
             _repositorio = repositorio;
             _tenantContext = tenantContext;
             _repositorioVenda = repositorioVenda;
             _usuarioLogado = usuarioLogado;
+            _autorizador = autorizador;
         }
 
         public async Task<IniciarAtendimentoDto> Handle(
@@ -73,6 +76,11 @@ namespace Application.Operacional.Agendamentos.Commands.Handlers
                 throw Validacao(
                     "Agendamento não encontrado para a empresa informada.");
             }
+
+            // Validar autorização antes de qualquer alteração.
+            await _autorizador.ValidarAcessoAsync(
+                agendamento,
+                cancellationToken);
 
             if (agendamento.Status != StatusAgendamento.Confirmado &&
                 agendamento.Status != StatusAgendamento.EmAtendimento)
