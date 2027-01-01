@@ -1,6 +1,12 @@
 
 export const menuConfig = [
     {
+        id: "dashboard",
+        label: "Dashboard",
+        path: "/admin",
+        icon: "dashboard"
+    },
+    {
         id: "cadastros",
         label: "Cadastros",
         path: "/admin",

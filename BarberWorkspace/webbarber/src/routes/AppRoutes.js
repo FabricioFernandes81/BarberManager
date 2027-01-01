@@ -14,7 +14,7 @@ import AgendamentoCheckoutPage
     from "../pages/public/AgendamentoCheckoutPage";
 import WhatsAppPage from "../pages/admin/WhatsAppPage";
 import DashboardPage from "../pages/admin/Dashboard";
-
+import AgendaPage from "../pages/admin/Agenda";
 
 function AppRoutes() {
     return (
@@ -99,14 +99,9 @@ function AppRoutes() {
 />
 
         <Route
-            path="/admin/agenda"
-            element={
-                <RoutePlaceholder
-                    title="Agenda"
-                    description="Gestão dos agendamentos."
-                />
-            }
-        />
+    path="/admin/agenda"
+    element={<AgendaPage />}
+/>
 
         <Route
             path="/admin/clientes"
