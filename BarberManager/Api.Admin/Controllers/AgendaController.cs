@@ -159,5 +159,31 @@ namespace Api.Admin.Controllers
 
             return Ok(resultado);
         }
+
+
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(
+    typeof(AgendamentoDetalhesDto),
+    StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<AgendamentoDetalhesDto>> ObterDetalhes(
+    [FromRoute] Guid id,
+    CancellationToken cancellationToken)
+        {
+            var query = new ObterAgendamentoDetalhesQuery(id);
+
+            var resultado = await _dispatcher.Query<
+                ObterAgendamentoDetalhesQuery,
+                AgendamentoDetalhesDto?>(
+                    query,
+                    cancellationToken);
+
+            if (resultado is null)
+                return NotFound();
+
+            return Ok(resultado);
+        }
     }
 }

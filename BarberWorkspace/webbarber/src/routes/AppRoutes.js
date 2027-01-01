@@ -15,6 +15,9 @@ import AgendamentoCheckoutPage
 import WhatsAppPage from "../pages/admin/WhatsAppPage";
 import DashboardPage from "../pages/admin/Dashboard";
 import AgendaPage from "../pages/admin/Agenda";
+import DetalhesAgendamentoPage
+    from "../pages/admin/Agenda/Detalhes";
+
 
 function AppRoutes() {
     return (
@@ -103,6 +106,11 @@ function AppRoutes() {
     element={<AgendaPage />}
 />
 
+<Route
+    path="/admin/agenda/:id"
+    element={<DetalhesAgendamentoPage />}
+/>
+ {/* Demais rotas administrativas */}
         <Route
             path="/admin/clientes"
             element={

@@ -26,5 +26,10 @@ namespace Application.Interfaces.Agendamentos
     Guid agendamentoId,
     string motivo,
     CancellationToken cancellationToken);
+
+        Task<AgendamentoDetalhesDto?> ObterDetalhesAsync(
+    Guid empresaId,
+    Guid agendamentoId,
+    CancellationToken cancellationToken);
     }
 }

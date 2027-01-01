@@ -36,8 +36,19 @@ export async function obterAgendaPeriodo({
     );
 }
 
-const AgendaService = {
-    obterAgendaPeriodo
-};
+export async function obterDetalhesAgendamento(agendamentoId) {
+    if (!agendamentoId) {
+        throw new Error("Informe o identificador do agendamento.");
+    }
 
+    return apiAdminRequest(
+        `/api/Agenda/${encodeURIComponent(agendamentoId)}`,
+        { method: "GET" }
+    );
+}
+
+const AgendaService = {
+    obterAgendaPeriodo,
+    obterDetalhesAgendamento
+};
 export default AgendaService;

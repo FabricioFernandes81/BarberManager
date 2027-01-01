@@ -143,5 +143,42 @@ namespace Infrastructure.Repositories.Interfaces
                 lembrete.LastError = motivo;
             }
         }
+
+        public async Task<AgendamentoDetalhesDto?> ObterDetalhesAsync(
+    Guid empresaId,
+    Guid agendamentoId,
+    CancellationToken cancellationToken)
+        {
+            return await _dbContext.Agendamentos
+                .AsNoTracking()
+                .Where(a =>
+                    a.EmpresaId == empresaId &&
+                    a.Id == agendamentoId)
+                .Select(a => new AgendamentoDetalhesDto(
+                    a.Id,
+                    a.ClienteId,
+                    a.Cliente.Nome,
+                    a.ProfissionalId,
+                    a.Profissional.Nome,
+                    a.DataHoraInicio,
+                    a.DataHoraFim,
+                    a.Status,
+                    a.ValorTotal,
+                    a.Observacoes,
+                    a.DataCancelamento,
+                    a.MotivoCancelamento,
+                    a.Servicos
+                        .Where(s => s.EmpresaId == empresaId)
+                        .OrderBy(s => s.Ordem)
+                        .Select(s => new AgendamentoServicoDetalhesDto(
+                            s.ServicoId,
+                            s.NomeServico,
+                            s.Valor,
+                            s.DuracaoMinutos,
+                            s.Ordem))
+                        .ToList()
+                ))
+                .SingleOrDefaultAsync(cancellationToken);
+        }
     }
 }
