@@ -89,3 +89,57 @@
         padding: 18px;
     }
 }
+
+.wb-agendamento-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    margin-bottom: 18px;
+    border: 1px solid #333;
+    border-radius: 12px;
+    background: #171717;
+}
+
+.wb-agendamento-acoes-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.wb-agendamento-acoes-botoes button {
+    padding: 11px 18px;
+    border: 1px solid #c49a5a;
+    border-radius: 8px;
+    background: #c49a5a;
+    color: #171717;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wb-agendamento-acoes-botoes button:hover {
+    background: #e0b85e;
+}
+
+.wb-agendamento-acoes-botoes button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.wb-agendamento-acoes-botoes .wb-btn-cancelar {
+    border-color: #a94442;
+    background: #a94442;
+    color: #fff;
+}
+
+.wb-agendamento-mensagem-sucesso {
+    color: #65c98b !important;
+}
+
+.wb-agendamento-mensagem-erro {
+    color: #ff7777 !important;
+}
+
+.wb-agendamento-sem-acoes {
+    color: #999 !important;
+}

@@ -47,8 +47,67 @@ export async function obterDetalhesAgendamento(agendamentoId) {
     );
 }
 
+export async function confirmarAgendamento(agendamentoId) {
+    if (!agendamentoId) {
+        throw new Error("Informe o identificador do agendamento.");
+    }
+
+    return apiAdminRequest("/api/Agenda/confirmar", {
+        method: "POST",
+        body: JSON.stringify({
+            agendamentoId
+        })
+    });
+}
+
+export async function iniciarAtendimento(agendamentoId) {
+    if (!agendamentoId) {
+        throw new Error("Informe o identificador do agendamento.");
+    }
+
+    return apiAdminRequest("/api/Agenda/iniciar-atendimento", {
+        method: "POST",
+        body: JSON.stringify({
+            agendamentoId
+        })
+    });
+}
+
+export async function concluirAtendimento(agendamentoId) {
+    if (!agendamentoId) {
+        throw new Error("Informe o identificador do agendamento.");
+    }
+
+    return apiAdminRequest("/api/Agenda/concluir-atendimento", {
+        method: "POST",
+        body: JSON.stringify({
+            agendamentoId
+        })
+    });
+}
+
+export async function cancelarAgendamento(agendamentoId, motivo = null) {
+    if (!agendamentoId) {
+        throw new Error("Informe o identificador do agendamento.");
+    }
+
+    return apiAdminRequest("/api/Agenda/cancelar", {
+        method: "POST",
+        body: JSON.stringify({
+            agendamentoId,
+            motivo
+        })
+    });
+}
+
+
 const AgendaService = {
     obterAgendaPeriodo,
-    obterDetalhesAgendamento
+    obterDetalhesAgendamento,
+    confirmarAgendamento,
+    iniciarAtendimento,
+    concluirAtendimento,
+    cancelarAgendamento
 };
+
 export default AgendaService;

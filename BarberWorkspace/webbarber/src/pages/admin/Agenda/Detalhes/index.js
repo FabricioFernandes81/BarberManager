@@ -42,7 +42,9 @@ function DetalhesAgendamentoPage() {
     const [agendamento, setAgendamento] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
-
+    const [executandoAcao, setExecutandoAcao] = useState(false);
+    const [mensagem, setMensagem] = useState("");
+    const [erroAcao, setErroAcao] = useState("");
     useEffect(() => {
         let ativo = true;
 
@@ -78,6 +80,73 @@ function DetalhesAgendamentoPage() {
             ativo = false;
         };
     }, [id]);
+
+
+    async function executarAcao(acao) {
+    if (!agendamento || executandoAcao) return;
+
+    setExecutandoAcao(true);
+    setMensagem("");
+    setErroAcao("");
+
+    try {
+        let resultado;
+
+        switch (acao) {
+            case "confirmar":
+                resultado = await AgendaService.confirmarAgendamento(
+                    agendamento.id
+                );
+                setMensagem("Agendamento confirmado com sucesso.");
+                break;
+
+            case "iniciar":
+                resultado = await AgendaService.iniciarAtendimento(
+                    agendamento.id
+                );
+                setMensagem("Atendimento iniciado com sucesso.");
+                break;
+
+            case "concluir":
+                resultado = await AgendaService.concluirAtendimento(
+                    agendamento.id
+                );
+                setMensagem("Atendimento concluído com sucesso.");
+                break;
+
+            case "cancelar": {
+                const motivo = window.prompt(
+                    "Informe o motivo do cancelamento:"
+                );
+
+                if (motivo === null) return;
+
+                resultado = await AgendaService.cancelarAgendamento(
+                    agendamento.id,
+                    motivo.trim() || null
+                );
+
+                setMensagem("Agendamento cancelado com sucesso.");
+                break;
+            }
+
+            default:
+                return;
+        }
+
+        const atualizado =
+            await AgendaService.obterDetalhesAgendamento(id);
+
+        setAgendamento(atualizado);
+
+    } catch (error) {
+        setErroAcao(
+            error.message || "Não foi possível executar a operação."
+        );
+    } finally {
+        setExecutandoAcao(false);
+    }
+}
 
     if (carregando) {
         return (
@@ -146,7 +215,95 @@ function DetalhesAgendamentoPage() {
                             <small>{agendamento.id}</small>
                         </div>
                     </section>
+                    <section className="wb-agendamento-acoes">
 
+    <div className="wb-agendamento-card-titulo">
+        <span className="material-symbols-rounded">
+            settings
+        </span>
+
+        <h2>Ações do agendamento</h2>
+    </div>
+
+    {mensagem && (
+        <p className="wb-agendamento-mensagem-sucesso">
+            {mensagem}
+        </p>
+    )}
+
+    {erroAcao && (
+        <p className="wb-agendamento-mensagem-erro">
+            {erroAcao}
+        </p>
+    )}
+
+    <div className="wb-agendamento-acoes-botoes">
+
+        {agendamento.status === 1 && (
+            <>
+                <button
+                    type="button"
+                    disabled={executandoAcao}
+                    onClick={() => executarAcao("confirmar")}
+                >
+                    Confirmar agendamento
+                </button>
+
+                <button
+                    type="button"
+                    className="wb-btn-cancelar"
+                    disabled={executandoAcao}
+                    onClick={() => executarAcao("cancelar")}
+                >
+                    Cancelar agendamento
+                </button>
+            </>
+        )}
+
+        {agendamento.status === 2 && (
+            <>
+                <button
+                    type="button"
+                    disabled={executandoAcao}
+                    onClick={() => executarAcao("iniciar")}
+                >
+                    Iniciar atendimento
+                </button>
+
+                <button
+                    type="button"
+                    className="wb-btn-cancelar"
+                    disabled={executandoAcao}
+                    onClick={() => executarAcao("cancelar")}
+                >
+                    Cancelar agendamento
+                </button>
+            </>
+        )}
+
+        {agendamento.status === 3 && (
+            <button
+                type="button"
+                disabled={executandoAcao}
+                onClick={() => executarAcao("concluir")}
+            >
+                Concluir atendimento
+            </button>
+        )}
+
+        {agendamento.status >= 4 && (
+            <p className="wb-agendamento-sem-acoes">
+                Não existem ações disponíveis para este status.
+            </p>
+        )}
+
+    </div>
+
+    {executandoAcao && (
+        <small>Processando operação...</small>
+    )}
+
+</section>
                     <section className="wb-agendamento-detalhes-grid">
 
                         <article className="wb-agendamento-detalhes-card">
