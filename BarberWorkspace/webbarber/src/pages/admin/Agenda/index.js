@@ -18,7 +18,7 @@ const STATUS = {
 const HORA_INICIAL_PADRAO = 7;
 const HORA_FINAL_PADRAO = 22;
 const ALTURA_HORA = 64;
-const ALTURA_MINIMA_CARTAO = 44;
+const ALTURA_MINIMA_CARTAO = 62;
 
 function obterDataLocal(data = new Date()) {
     const ano = data.getFullYear();
