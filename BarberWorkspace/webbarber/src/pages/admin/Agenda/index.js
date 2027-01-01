@@ -15,6 +15,8 @@ const STATUS = {
     6: "Não compareceu"
 };
 
+const TIME_ZONE = "America/Sao_Paulo";
+
 const HORA_INICIAL_PADRAO = 7;
 const HORA_FINAL_PADRAO = 22;
 const ALTURA_HORA = 64;
@@ -35,9 +37,24 @@ function formatarData(data) {
     return `${dia}/${mes}/${ano}`;
 }
 
+function obterDataISOEmFuso(data) {
+    const partes = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date(data));
+
+    const ano = partes.find(p => p.type === "year").value;
+    const mes = partes.find(p => p.type === "month").value;
+    const dia = partes.find(p => p.type === "day").value;
+
+    return `${ano}-${mes}-${dia}`;
+}
+
 function obterPartesData(data) {
     const partes = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Sao_Paulo",
+        timeZone: TIME_ZONE,
         hour: "2-digit",
         minute: "2-digit",
         hourCycle: "h23"
@@ -51,6 +68,7 @@ function obterPartesData(data) {
 
 function obterMinutos(data) {
     const partes = obterPartesData(data);
+
     return partes.hora * 60 + partes.minuto;
 }
 
@@ -60,8 +78,18 @@ function formatarHora(data) {
     return new Intl.DateTimeFormat("pt-BR", {
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "America/Sao_Paulo"
+        timeZone: TIME_ZONE
     }).format(new Date(data));
+}
+
+function formatarDiaSemana(data) {
+    return new Intl.DateTimeFormat("pt-BR", {
+        weekday: "short",
+        timeZone: TIME_ZONE
+    })
+        .format(new Date(`${data}T12:00:00`))
+        .replace(".", "")
+        .toUpperCase();
 }
 
 function obterStatus(status) {
@@ -71,6 +99,60 @@ function obterStatus(status) {
 function obterClasseStatus(status) {
     return `agenda-status status-${status}`;
 }
+
+// --------------------------------------------------
+// CÁLCULO DO PERÍODO SEMANAL
+// --------------------------------------------------
+
+function adicionarDias(data, quantidade) {
+    const resultado = new Date(`${data}T12:00:00`);
+
+    resultado.setDate(resultado.getDate() + quantidade);
+
+    return obterDataLocal(resultado);
+}
+
+function obterInicioSemana(data) {
+    const referencia = new Date(`${data}T12:00:00`);
+
+    const diaSemana = referencia.getDay();
+
+    const diferenca = diaSemana === 0
+        ? -6
+        : 1 - diaSemana;
+
+    referencia.setDate(referencia.getDate() + diferenca);
+
+    return obterDataLocal(referencia);
+}
+
+function obterPeriodoSemana(data) {
+    const inicio = obterInicioSemana(data);
+
+    return {
+        inicio,
+        fim: adicionarDias(inicio, 6)
+    };
+}
+
+function obterDiasSemana(data) {
+    const { inicio } = obterPeriodoSemana(data);
+
+    return Array.from({ length: 7 }, (_, indice) => {
+        const dataDia = adicionarDias(inicio, indice);
+
+        return {
+            data: dataDia,
+            dia: formatarDiaSemana(dataDia),
+            numero: dataDia.substring(8, 10),
+            dataFormatada: formatarData(dataDia)
+        };
+    });
+}
+
+// --------------------------------------------------
+// AGRUPAMENTO POR PROFISSIONAL
+// --------------------------------------------------
 
 function agruparPorProfissional(agendamentos) {
     const grupos = {};
@@ -102,6 +184,38 @@ function agruparPorProfissional(agendamentos) {
         .sort((a, b) => a.nome.localeCompare(b.nome));
 }
 
+// --------------------------------------------------
+// AGRUPAMENTO SEMANAL POR DATA
+// --------------------------------------------------
+
+function agruparPorDia(agendamentos) {
+    const grupos = {};
+
+    agendamentos.forEach(item => {
+        const data = obterDataISOEmFuso(item.dataHoraInicio);
+
+        if (!grupos[data]) {
+            grupos[data] = [];
+        }
+
+        grupos[data].push(item);
+    });
+
+    Object.values(grupos).forEach(itens => {
+        itens.sort(
+            (a, b) =>
+                new Date(a.dataHoraInicio) -
+                new Date(b.dataHoraInicio)
+        );
+    });
+
+    return grupos;
+}
+
+// --------------------------------------------------
+// INTERVALO DA TIMELINE DIÁRIA
+// --------------------------------------------------
+
 function obterIntervaloTimeline(profissionais) {
     const todos = profissionais.flatMap(p => p.itens);
 
@@ -128,6 +242,10 @@ function obterIntervaloTimeline(profissionais) {
         fim: Math.min(24, Math.max(HORA_FINAL_PADRAO, maiorHora))
     };
 }
+
+// --------------------------------------------------
+// DISTRIBUIÇÃO DOS CARTÕES NA TIMELINE
+// --------------------------------------------------
 
 function distribuirAgendamentos(itens, horaInicial, horaFinal) {
     const inicioDia = horaInicial * 60;
@@ -169,7 +287,6 @@ function distribuirAgendamentos(itens, horaInicial, horaFinal) {
             a.top - b.top || b.fimVisual - a.fimVisual
         );
 
-    // Cada faixa controla o término visual do último cartão alocado.
     const faixas = [];
 
     eventos.forEach(evento => {
@@ -197,6 +314,10 @@ function distribuirAgendamentos(itens, horaInicial, horaFinal) {
     }));
 }
 
+// --------------------------------------------------
+// COMPONENTE PRINCIPAL
+// --------------------------------------------------
+
 function AgendaPage() {
     const { hasRole } = useAdminPermissions();
 
@@ -207,25 +328,41 @@ function AgendaPage() {
         obterDataLocal()
     );
 
+    const [visualizacao, setVisualizacao] = useState("diaria");
+
     const [statusSelecionado, setStatusSelecionado] = useState("");
+
     const [agendamentos, setAgendamentos] = useState([]);
+
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState("");
+
+    // --------------------------------------------------
+    // CONSULTA DA AGENDA
+    // --------------------------------------------------
 
     const carregarAgenda = useCallback(async () => {
         setCarregando(true);
         setErro("");
 
         try {
+            const periodo = visualizacao === "semanal"
+                ? obterPeriodoSemana(dataSelecionada)
+                : {
+                    inicio: dataSelecionada,
+                    fim: dataSelecionada
+                };
+
             let pagina = 1;
             let totalPaginas = 1;
+
             let todosAgendamentos = [];
 
             while (pagina <= totalPaginas) {
                 const resultado =
                     await AgendaService.obterAgendaPeriodo({
-                        inicio: dataSelecionada,
-                        fim: dataSelecionada,
+                        inicio: periodo.inicio,
+                        fim: periodo.fim,
                         pageNumber: pagina,
                         pageSize: 100,
                         status: statusSelecionado || null
@@ -237,12 +374,14 @@ function AgendaPage() {
                 ];
 
                 totalPaginas = resultado.totalPaginas || 0;
+
                 pagina++;
             }
 
             setAgendamentos(todosAgendamentos);
         } catch (error) {
             setAgendamentos([]);
+
             setErro(
                 error.message ||
                 "Não foi possível carregar a agenda."
@@ -250,11 +389,19 @@ function AgendaPage() {
         } finally {
             setCarregando(false);
         }
-    }, [dataSelecionada, statusSelecionado]);
+    }, [
+        dataSelecionada,
+        statusSelecionado,
+        visualizacao
+    ]);
 
     useEffect(() => {
         carregarAgenda();
     }, [carregarAgenda]);
+
+    // --------------------------------------------------
+    // DADOS DERIVADOS
+    // --------------------------------------------------
 
     const profissionais = useMemo(
         () => agruparPorProfissional(agendamentos),
@@ -266,6 +413,16 @@ function AgendaPage() {
         [profissionais]
     );
 
+    const diasSemana = useMemo(
+        () => obterDiasSemana(dataSelecionada),
+        [dataSelecionada]
+    );
+
+    const agendamentosPorDia = useMemo(
+        () => agruparPorDia(agendamentos),
+        [agendamentos]
+    );
+
     const horas = Array.from(
         { length: intervalo.fim - intervalo.inicio },
         (_, index) => intervalo.inicio + index
@@ -274,18 +431,230 @@ function AgendaPage() {
     const alturaTimeline =
         (intervalo.fim - intervalo.inicio) * ALTURA_HORA;
 
+    const periodoExibido = visualizacao === "semanal"
+        ? obterPeriodoSemana(dataSelecionada)
+        : {
+            inicio: dataSelecionada,
+            fim: dataSelecionada
+        };
+
+    // --------------------------------------------------
+    // NAVEGAÇÃO
+    // --------------------------------------------------
+
     function irParaHoje() {
         setDataSelecionada(obterDataLocal());
     }
 
-    function alterarDia(diferenca) {
-        const data = new Date(
-            `${dataSelecionada}T12:00:00`
-        );
+    function alterarPeriodo(diferenca) {
+        const quantidadeDias = visualizacao === "semanal"
+            ? diferenca * 7
+            : diferenca;
 
-        data.setDate(data.getDate() + diferenca);
-        setDataSelecionada(obterDataLocal(data));
+        setDataSelecionada(
+            adicionarDias(dataSelecionada, quantidadeDias)
+        );
     }
+
+    // --------------------------------------------------
+    // RENDERIZAÇÃO DA TIMELINE DIÁRIA
+    // --------------------------------------------------
+
+    function renderizarAgendaDiaria() {
+        return (
+            <section className="wb-agenda-timeline-scroll">
+                <div className="wb-agenda-timeline">
+
+                    <div className="wb-agenda-eixo">
+                        <div className="wb-agenda-eixo-header" />
+
+                        <div
+                            className="wb-agenda-eixo-horas"
+                            style={{ height: alturaTimeline }}
+                        >
+                            {horas.map(hora => (
+                                <div
+                                    className="wb-agenda-hora"
+                                    key={hora}
+                                    style={{
+                                        top:
+                                            (hora - intervalo.inicio) *
+                                            ALTURA_HORA
+                                    }}
+                                >
+                                    {String(hora).padStart(2, "0")}:00
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {profissionais.map(profissional => {
+                        const eventos = distribuirAgendamentos(
+                            profissional.itens,
+                            intervalo.inicio,
+                            intervalo.fim
+                        );
+
+                        return (
+                            <div
+                                className="wb-agenda-coluna"
+                                key={profissional.id}
+                            >
+                                <header className="wb-agenda-coluna-header">
+                                    <span>{profissional.nome}</span>
+
+                                    <small>
+                                        {profissional.itens.length}
+                                        {" agendamento(s)"}
+                                    </small>
+                                </header>
+
+                                <div
+                                    className="wb-agenda-timeline-coluna"
+                                    style={{ height: alturaTimeline }}
+                                >
+                                    {horas.map(hora => (
+                                        <div
+                                            className="wb-agenda-linha-hora"
+                                            key={hora}
+                                            style={{
+                                                top:
+                                                    (hora - intervalo.inicio) *
+                                                    ALTURA_HORA
+                                            }}
+                                        />
+                                    ))}
+
+                                    {eventos.map(evento => {
+                                        const item = evento.item;
+
+                                        return (
+                                            <article
+                                                className="wb-agenda-evento"
+                                                key={item.id}
+                                                style={{
+                                                    top: evento.top,
+                                                    height: evento.height,
+                                                    left: `calc(${evento.left}% + 4px)`,
+                                                    width: `calc(${evento.width}% - 8px)`
+                                                }}
+                                                title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
+                                            >
+                                                <div className="wb-agenda-evento-horario">
+                                                    {formatarHora(item.dataHoraInicio)}
+                                                    {" - "}
+                                                    {formatarHora(item.dataHoraFim)}
+                                                </div>
+
+                                                <strong>
+                                                    {item.nomeCliente}
+                                                </strong>
+
+                                                <span className={obterClasseStatus(item.status)}>
+                                                    {obterStatus(item.status)}
+                                                </span>
+
+                                                <small>
+                                                    {Number(item.valorTotal || 0)
+                                                        .toLocaleString("pt-BR", {
+                                                            style: "currency",
+                                                            currency: "BRL"
+                                                        })}
+                                                </small>
+                                            </article>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </section>
+        );
+    }
+
+    // --------------------------------------------------
+    // RENDERIZAÇÃO DA VISUALIZAÇÃO SEMANAL
+    // --------------------------------------------------
+
+    function renderizarAgendaSemanal() {
+        return (
+            <section className="wb-agenda-timeline-scroll">
+                <div className="wb-agenda-semanal">
+
+                    {diasSemana.map(dia => {
+                        const itens =
+                            agendamentosPorDia[dia.data] || [];
+
+                        return (
+                            <div
+                                className="wb-agenda-dia"
+                                key={dia.data}
+                            >
+                                <header className="wb-agenda-dia-header">
+                                    <strong>{dia.dia}</strong>
+
+                                    <span>{dia.numero}</span>
+
+                                    <small>
+                                        {itens.length}
+                                        {" atendimento(s)"}
+                                    </small>
+                                </header>
+
+                                <div className="wb-agenda-dia-itens">
+                                    {itens.length === 0 ? (
+                                        <span className="wb-agenda-dia-vazio">
+                                            Sem atendimentos
+                                        </span>
+                                    ) : (
+                                        itens.map(item => (
+                                            <article
+                                                className="wb-agenda-semanal-evento"
+                                                key={item.id}
+                                                title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
+                                            >
+                                                <strong>
+                                                    {formatarHora(item.dataHoraInicio)}
+                                                    {" - "}
+                                                    {formatarHora(item.dataHoraFim)}
+                                                </strong>
+
+                                                <span>
+                                                    {item.nomeCliente}
+                                                </span>
+
+                                                <small>
+                                                    {item.nomeProfissional || "Profissional"}
+                                                </small>
+
+                                                <span className={obterClasseStatus(item.status)}>
+                                                    {obterStatus(item.status)}
+                                                </span>
+
+                                                <small>
+                                                    {Number(item.valorTotal || 0)
+                                                        .toLocaleString("pt-BR", {
+                                                            style: "currency",
+                                                            currency: "BRL"
+                                                        })}
+                                                </small>
+                                            </article>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
+
+                </div>
+            </section>
+        );
+    }
+
+    // --------------------------------------------------
+    // INTERFACE
+    // --------------------------------------------------
 
     return (
         <div className="wb-agenda">
@@ -293,6 +662,7 @@ function AgendaPage() {
             <header className="wb-agenda-header">
                 <div>
                     <h1>Minha agenda</h1>
+
                     <p>
                         Acompanhe os horários e status dos atendimentos.
                     </p>
@@ -307,24 +677,64 @@ function AgendaPage() {
                     <span className="material-symbols-rounded">
                         refresh
                     </span>
+
                     Atualizar
                 </button>
             </header>
 
             <section className="wb-agenda-toolbar">
+
                 <div className="wb-agenda-toolbar-titulo">
-                    <h2>Agenda diária</h2>
+                    <h2>
+                        {visualizacao === "diaria"
+                            ? "Agenda diária"
+                            : "Agenda semanal"}
+                    </h2>
+
                     <p>
-                        Timeline de atendimentos por profissional.
+                        {visualizacao === "diaria"
+                            ? "Timeline de atendimentos por profissional."
+                            : "Visão geral dos atendimentos da semana."}
                     </p>
                 </div>
 
                 <div className="wb-agenda-controles">
+
+                    <div className="wb-agenda-visualizacoes">
+                        <button
+                            type="button"
+                            className={
+                                visualizacao === "diaria"
+                                    ? "ativo"
+                                    : ""
+                            }
+                            onClick={() => setVisualizacao("diaria")}
+                        >
+                            Diária
+                        </button>
+
+                        <button
+                            type="button"
+                            className={
+                                visualizacao === "semanal"
+                                    ? "ativo"
+                                    : ""
+                            }
+                            onClick={() => setVisualizacao("semanal")}
+                        >
+                            Semanal
+                        </button>
+                    </div>
+
                     <div className="wb-agenda-navegacao">
                         <button
                             type="button"
-                            onClick={() => alterarDia(-1)}
-                            aria-label="Dia anterior"
+                            onClick={() => alterarPeriodo(-1)}
+                            aria-label={
+                                visualizacao === "semanal"
+                                    ? "Semana anterior"
+                                    : "Dia anterior"
+                            }
                         >
                             ‹
                         </button>
@@ -338,8 +748,12 @@ function AgendaPage() {
 
                         <button
                             type="button"
-                            onClick={() => alterarDia(1)}
-                            aria-label="Próximo dia"
+                            onClick={() => alterarPeriodo(1)}
+                            aria-label={
+                                visualizacao === "semanal"
+                                    ? "Próxima semana"
+                                    : "Próximo dia"
+                            }
                         >
                             ›
                         </button>
@@ -361,18 +775,26 @@ function AgendaPage() {
                         }
                         aria-label="Filtrar por status"
                     >
-                        <option value="">Todos os status</option>
+                        <option value="">
+                            Todos os status
+                        </option>
+
                         {Object.entries(STATUS).map(([valor, nome]) => (
                             <option key={valor} value={valor}>
                                 {nome}
                             </option>
                         ))}
                     </select>
+
                 </div>
             </section>
 
             <section className="wb-agenda-resumo">
-                <span>Período: {formatarData(dataSelecionada)}</span>
+                <span>
+                    {visualizacao === "semanal"
+                        ? `Período: ${formatarData(periodoExibido.inicio)} a ${formatarData(periodoExibido.fim)}`
+                        : `Período: ${formatarData(dataSelecionada)}`}
+                </span>
 
                 <span>
                     {ehAdministrador
@@ -390,7 +812,11 @@ function AgendaPage() {
             {erro && (
                 <div className="wb-agenda-erro">
                     <span>{erro}</span>
-                    <button type="button" onClick={carregarAgenda}>
+
+                    <button
+                        type="button"
+                        onClick={carregarAgenda}
+                    >
                         Tentar novamente
                     </button>
                 </div>
@@ -405,117 +831,19 @@ function AgendaPage() {
                     <span className="material-symbols-rounded">
                         event_available
                     </span>
+
                     <h3>Nenhum agendamento encontrado</h3>
+
                     <p>
-                        Não existem agendamentos para a data selecionada.
+                        Não existem agendamentos para o período selecionado.
                     </p>
                 </div>
             ) : !erro && (
-                <section className="wb-agenda-timeline-scroll">
-                    <div className="wb-agenda-timeline">
-
-                        <div className="wb-agenda-eixo">
-                            <div className="wb-agenda-eixo-header" />
-
-                            <div
-                                className="wb-agenda-eixo-horas"
-                                style={{ height: alturaTimeline }}
-                            >
-                                {horas.map(hora => (
-                                    <div
-                                        className="wb-agenda-hora"
-                                        key={hora}
-                                        style={{
-                                            top: (hora - intervalo.inicio) *
-                                                ALTURA_HORA
-                                        }}
-                                    >
-                                        {String(hora).padStart(2, "0")}:00
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {profissionais.map(profissional => {
-                            const eventos = distribuirAgendamentos(
-                                profissional.itens,
-                                intervalo.inicio,
-                                intervalo.fim
-                            );
-
-                            return (
-                                <div
-                                    className="wb-agenda-coluna"
-                                    key={profissional.id}
-                                >
-                                    <header className="wb-agenda-coluna-header">
-                                        <span>{profissional.nome}</span>
-                                        <small>
-                                            {profissional.itens.length} agendamento(s)
-                                        </small>
-                                    </header>
-
-                                    <div
-                                        className="wb-agenda-timeline-coluna"
-                                        style={{ height: alturaTimeline }}
-                                    >
-                                        {horas.map(hora => (
-                                            <div
-                                                className="wb-agenda-linha-hora"
-                                                key={hora}
-                                                style={{
-                                                    top: (hora - intervalo.inicio) *
-                                                        ALTURA_HORA
-                                                }}
-                                            />
-                                        ))}
-
-                                        {eventos.map(evento => {
-                                            const item = evento.item;
-
-                                            return (
-                                                <article
-                                                    className="wb-agenda-evento"
-                                                    key={item.id}
-                                                    style={{
-                                                        top: evento.top,
-                                                        height: evento.height,
-                                                        left: `calc(${evento.left}% + 4px)`,
-                                                        width: `calc(${evento.width}% - 8px)`
-                                                    }}
-                                                    title={`${item.nomeCliente} | ${formatarHora(item.dataHoraInicio)} - ${formatarHora(item.dataHoraFim)}`}
-                                                >
-                                                    <div className="wb-agenda-evento-horario">
-                                                        {formatarHora(item.dataHoraInicio)}
-                                                        {" - "}
-                                                        {formatarHora(item.dataHoraFim)}
-                                                    </div>
-
-                                                    <strong>
-                                                        {item.nomeCliente}
-                                                    </strong>
-
-                                                    <span className={obterClasseStatus(item.status)}>
-                                                        {obterStatus(item.status)}
-                                                    </span>
-
-                                                    <small>
-                                                        {Number(item.valorTotal || 0)
-                                                            .toLocaleString("pt-BR", {
-                                                                style: "currency",
-                                                                currency: "BRL"
-                                                            })}
-                                                    </small>
-                                                </article>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
+                visualizacao === "semanal"
+                    ? renderizarAgendaSemanal()
+                    : renderizarAgendaDiaria()
             )}
+
         </div>
     );
 }
