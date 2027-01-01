@@ -299,3 +299,163 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+
+/* Timeline diária */
+
+.wb-agenda-timeline-scroll {
+    width: 100%;
+    overflow: auto;
+    border: 1px solid #333;
+    border-radius: 12px;
+    background: #111;
+}
+
+.wb-agenda-timeline {
+    display: flex;
+    align-items: stretch;
+    min-width: max-content;
+    padding: 0 10px 12px 0;
+}
+
+.wb-agenda-eixo {
+    width: 72px;
+    flex: 0 0 72px;
+}
+
+.wb-agenda-eixo-header {
+    height: 54px;
+    border-bottom: 1px solid #333;
+    background: #171717;
+}
+
+.wb-agenda-eixo-horas {
+    position: relative;
+}
+
+.wb-agenda-hora {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    padding-right: 10px;
+    transform: translateY(-8px);
+    color: #999;
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.wb-agenda-timeline .wb-agenda-coluna {
+    width: 290px;
+    flex: 0 0 290px;
+    margin-left: 10px;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+}
+
+.wb-agenda-timeline .wb-agenda-coluna-header {
+    height: 54px;
+    margin-bottom: 8px;
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    background: #191919;
+}
+
+.wb-agenda-timeline-coluna {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #303030;
+    border-radius: 10px;
+    background-color: #111;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 15px,
+        rgba(255, 255, 255, 0.035) 15px,
+        rgba(255, 255, 255, 0.035) 16px
+    );
+}
+
+.wb-agenda-linha-hora {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    border-top: 1px solid #383838;
+    pointer-events: none;
+}
+
+.wb-agenda-evento {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 9px;
+    border: 1px solid #80643d;
+    border-left: 3px solid #c49a5a;
+    border-radius: 9px;
+    background: #211d17;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.wb-agenda-evento-horario {
+    color: #e0b85e;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.wb-agenda-evento strong {
+    overflow: hidden;
+    color: #f5f5f5;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wb-agenda-evento .agenda-status {
+    align-self: flex-start;
+}
+
+.wb-agenda-evento small {
+    color: #aaa;
+    font-size: 0.7rem;
+}
+
+.wb-agenda-evento .status-1 {
+    border-left-color: #d58a42;
+}
+
+.wb-agenda-evento .status-2 {
+    border-left-color: #c49a5a;
+}
+
+.wb-agenda-evento .status-3 {
+    border-left-color: #528fbd;
+}
+
+.wb-agenda-evento .status-4 {
+    border-left-color: #388c64;
+}
+
+.wb-agenda-evento .status-5,
+.wb-agenda-evento .status-6 {
+    border-left-color: #b44646;
+}
+
+@media (max-width: 650px) {
+    .wb-agenda-timeline .wb-agenda-coluna {
+        width: 270px;
+        flex-basis: 270px;
+    }
+
+    .wb-agenda-eixo {
+        width: 58px;
+        flex-basis: 58px;
+    }
+}

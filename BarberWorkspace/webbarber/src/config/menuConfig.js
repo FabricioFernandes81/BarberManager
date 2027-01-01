@@ -20,5 +20,12 @@ export const menuConfig = [
                 permission: "cliente.visualizar"
             }
         ]
-    }
+    },
+    {
+    id: "agenda",
+    label: "Agenda",
+    path: "/admin/agenda",
+    icon: "calendar_month",
+    roles: ["AdministradorBarber", "Barbeiro"]
+},
 ];
