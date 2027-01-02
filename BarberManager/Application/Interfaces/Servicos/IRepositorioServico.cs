@@ -24,6 +24,11 @@ namespace Application.Interfaces.Servicos
     ListarDisponiveisAgendamentoOnlineAsync(
         Guid empresaId,
         CancellationToken cancellationToken);
+
+        Task<IReadOnlyCollection<Servico>> ObterPorIdsAsync(
+    Guid empresaId,
+    IReadOnlyCollection<Guid> servicoIds,
+    CancellationToken cancellationToken);
     }
 
 

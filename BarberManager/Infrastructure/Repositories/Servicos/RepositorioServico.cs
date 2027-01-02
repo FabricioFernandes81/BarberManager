@@ -75,5 +75,22 @@ namespace Infrastructure.Repositories.Servicos
                 null,
                 cancellationToken);
         }
+
+        public async Task<IReadOnlyCollection<Servico>> ObterPorIdsAsync(
+    Guid empresaId,
+    IReadOnlyCollection<Guid> servicoIds,
+    CancellationToken cancellationToken)
+        {
+            if (servicoIds.Count == 0)
+                return Array.Empty<Servico>();
+
+            return await _context.Servicos
+                .AsNoTracking()
+                .Where(servico =>
+                    servico.EmpresaId == empresaId &&
+                    servico.Ativo == StatusGeral.Ativo &&
+                    servicoIds.Contains(servico.Id))
+                .ToListAsync(cancellationToken);
+        }
     }
 }
