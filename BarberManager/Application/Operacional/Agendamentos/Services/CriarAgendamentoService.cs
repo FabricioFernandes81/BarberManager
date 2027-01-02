@@ -40,11 +40,21 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
         // 2. Validar os identificadores obrigatórios.
 
         if (command.ClienteId == Guid.Empty ||
-            command.ProfissionalId == Guid.Empty ||
-            command.ServicoId == Guid.Empty)
+            command.ProfissionalId == Guid.Empty)
         {
-            throw Erro(
-                "Cliente, profissional e serviço são obrigatórios.");
+            throw Erro("Cliente e profissional são obrigatórios.");
+        }
+
+        if (command.ServicoIds is null ||
+            command.ServicoIds.Count == 0 ||
+            command.ServicoIds.Any(id => id == Guid.Empty))
+        {
+            throw Erro("Informe ao menos um serviço válido.");
+        }
+
+        if (command.ServicoIds.Distinct().Count() != command.ServicoIds.Count)
+        {
+            throw Erro("Não é permitido informar serviços duplicados.");
         }
 
         // 3. Validar a data e o horário.
@@ -53,12 +63,12 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
 
         if (inicio <= DateTimeOffset.Now)
         {
-            throw Erro(
-                "O horário do agendamento deve ser futuro.");
+            throw Erro("O horário do agendamento deve ser futuro.");
         }
 
         var data = DateOnly.FromDateTime(inicio.DateTime);
         var diaSemana = data.DayOfWeek;
+        var horaInicio = TimeOnly.FromDateTime(inicio.DateTime);
 
         // 4. Validar o cliente.
 
@@ -93,25 +103,10 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
         if (profissional is null ||
             profissional.Status != StatusProfissional.Ativo)
         {
-            throw Erro(
-                "Profissional não encontrado ou inativo.");
+            throw Erro("Profissional não encontrado ou inativo.");
         }
 
-        /// 6. Validar os identificadores dos serviços.
-
-        if (command.ServicoIds is null ||
-            command.ServicoIds.Count == 0 ||
-            command.ServicoIds.Any(id => id == Guid.Empty))
-        {
-            throw Erro("Informe ao menos um serviço válido.");
-        }
-
-        if (command.ServicoIds.Distinct().Count() != command.ServicoIds.Count)
-        {
-            throw Erro("Não é permitido informar serviços duplicados.");
-        }
-
-        // 7. Consultar e validar os serviços.
+        // 6. Consultar e validar todos os serviços.
 
         var servicos = await _repositorio.ObterServicosAsync(
             empresaId,
@@ -121,22 +116,26 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
         if (servicos.Count != command.ServicoIds.Count ||
             servicos.Any(s => s.Ativo != StatusGeral.Ativo))
         {
-            throw Erro("Um ou mais serviços não foram encontrados ou estão inativos.");
+            throw Erro(
+                "Um ou mais serviços não foram encontrados ou estão inativos.");
         }
 
-        // 8. Validar os vínculos do profissional com todos os serviços.
+        // 7. Validar os vínculos do profissional com todos os serviços.
 
-        var vinculos = await _repositorio.ObterVinculosProfissionalServicosAsync(
-            empresaId,
-            command.ProfissionalId,
-            command.ServicoIds,
-            cancellationToken);
+        var vinculos =
+            await _repositorio.ObterVinculosProfissionalServicosAsync(
+                empresaId,
+                command.ProfissionalId,
+                command.ServicoIds,
+                cancellationToken);
 
         if (vinculos.Count != command.ServicoIds.Count)
         {
             throw Erro(
                 "O profissional não está habilitado para um ou mais serviços.");
         }
+
+        // 8. Montar a sequência de serviços e calcular seus valores.
 
         var servicosSelecionados = command.ServicoIds
             .Select(id =>
@@ -168,23 +167,31 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
             })
             .ToList();
 
-        // 9. Calcular os valores consolidados.
+        // 9. Calcular duração, valor e ocupação total.
 
         var duracao = servicosSelecionados.Sum(x => x.Duracao);
-
         var valor = servicosSelecionados.Sum(x => x.Valor);
-
         var intervalo = servicosSelecionados.Sum(x => x.Intervalo);
 
         var fim = inicio.AddMinutes(duracao);
-
         var fimOcupacao = fim.AddMinutes(intervalo);
 
         var servicoNomes = string.Join(
             ", ",
             servicosSelecionados.Select(x => x.Servico.Nome));
 
-        // 10. Obter os horários de funcionamento e a jornada.
+        // 10. Impedir que o agendamento ultrapasse a meia-noite.
+
+        if (DateOnly.FromDateTime(fimOcupacao.DateTime) != data)
+        {
+            throw Erro(
+                "O agendamento não pode ultrapassar o dia de atendimento.");
+        }
+
+        var horaFimOcupacao =
+            TimeOnly.FromDateTime(fimOcupacao.DateTime);
+
+        // 11. Obter os horários de funcionamento e a jornada.
 
         var funcionamento = await _repositorio.ObterFuncionamentoAsync(
             empresaId,
@@ -203,7 +210,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 "Não há horário de funcionamento ou jornada nesse dia.");
         }
 
-        // 11. Validar feriados.
+        // 12. Validar feriados.
 
         if (await _repositorio.ExisteFeriadoAsync(
             empresaId,
@@ -214,7 +221,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 "Não é possível agendar em um feriado cadastrado.");
         }
 
-        // 12. Obter a tolerância de encerramento.
+        // 13. Obter a tolerância de encerramento.
 
         var configuracaoEmpresa =
             await _repositorio.ObterConfiguracaoAgendaEmpresaAsync(
@@ -238,7 +245,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 "A tolerância de encerramento não pode ser negativa.");
         }
 
-        // 13. Validar expediente da empresa e jornada profissional.
+        // 14. Validar expediente da empresa e jornada profissional.
 
         var dentroFuncionamento = funcionamento.Any(h =>
             h.Ativo &&
@@ -265,7 +272,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 "considerando a tolerância de encerramento configurada.");
         }
 
-        // 14. Validar bloqueios de agenda.
+        // 15. Validar bloqueios de agenda.
 
         var bloqueios = await _repositorio.ObterBloqueiosAsync(
             empresaId,
@@ -286,7 +293,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
             throw Erro("O horário solicitado está bloqueado.");
         }
 
-        // 15. Validar conflitos com outros agendamentos.
+        // 16. Validar conflitos com outros agendamentos.
 
         var agendamentos = await _repositorio.ObterAgendamentosAsync(
             empresaId,
@@ -307,7 +314,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 "O profissional já possui um agendamento nesse intervalo.");
         }
 
-        // 16. Criar o agendamento.
+        // 17. Criar o agendamento com todos os serviços.
 
         var agendamento = new Agendamento
         {
@@ -321,22 +328,21 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
             ValorTotal = valor,
             Observacoes = command.Observacoes?.Trim(),
 
-            Servicos = new List<AgendamentoServico>
-            {
-                new()
+            Servicos = servicosSelecionados
+                .Select((item, index) => new AgendamentoServico
                 {
                     Id = Guid.NewGuid(),
                     EmpresaId = empresaId,
-                    ServicoId = servico.Id,
-                    NomeServico = servico.Nome,
-                    Valor = valor,
-                    DuracaoMinutos = duracao,
-                    Ordem = 1
-                }
-            }
+                    ServicoId = item.Servico.Id,
+                    NomeServico = item.Servico.Nome,
+                    Valor = item.Valor,
+                    DuracaoMinutos = item.Duracao,
+                    Ordem = index + 1
+                })
+                .ToList()
         };
 
-        // 17. Programar lembrete de confirmação no WhatsApp.
+        // 18. Programar lembrete de confirmação no WhatsApp.
 
         const int antecedenciaMinutos = 12 * 60;
 
@@ -381,7 +387,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 ClienteNome: clienteNome,
                 TelefoneCliente: telefone,
                 ProfissionalNome: profissionalNome,
-                ServicoNome: servico.Nome,
+                ServicoNome: servicoNomes,
                 DataHoraInicio: agendamento.DataHoraInicio,
                 DataHoraFim: agendamento.DataHoraFim,
                 AntecedenciaMinutos: antecedenciaMinutos,
@@ -401,7 +407,7 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                     : null);
         }
 
-        // 18. Persistir o agendamento.
+        // 19. Persistir o agendamento.
         // O TransactionMiddleware fará o commit,
         // incluindo a mensagem da Outbox.
 
@@ -409,21 +415,21 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
             agendamento,
             cancellationToken);
 
-        // 19. Retornar o resultado.
+        // 20. Retornar o resultado.
 
         return new CriarAgendamentoDto(
-           agendamento.Id,
-           agendamento.ClienteId,
-           agendamento.ProfissionalId,
-           agendamento.Servicos
-               .OrderBy(s => s.Ordem)
-               .Select(s => s.ServicoId)
-               .ToList(),
-           agendamento.DataHoraInicio,
-           agendamento.DataHoraFim,
-           agendamento.Observacoes,
-           agendamento.ValorTotal,
-           agendamento.Status.ToString());
+            agendamento.Id,
+            agendamento.ClienteId,
+            agendamento.ProfissionalId,
+            agendamento.Servicos
+                .OrderBy(s => s.Ordem)
+                .Select(s => s.ServicoId)
+                .ToList(),
+            agendamento.DataHoraInicio,
+            agendamento.DataHoraFim,
+            agendamento.Observacoes,
+            agendamento.ValorTotal,
+            agendamento.Status.ToString());
     }
 
     private static bool EstaDentroDoHorarioComTolerancia(
