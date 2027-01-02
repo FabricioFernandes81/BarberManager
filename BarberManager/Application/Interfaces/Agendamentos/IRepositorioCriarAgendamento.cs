@@ -78,5 +78,18 @@ namespace Application.Interfaces.Agendamentos
         Task<string?> ObterTelefoneClienteAsync(
     Guid usuarioId,
     CancellationToken cancellationToken);
+
+
+        Task<List<Servico>> ObterServicosAsync(
+            Guid empresaId,
+            IReadOnlyCollection<Guid> servicoIds,
+            CancellationToken cancellationToken);
+
+        Task<List<ProfissionalServicos>> ObterVinculosProfissionalServicosAsync(
+            Guid empresaId,
+            Guid profissionalId,
+            IReadOnlyCollection<Guid> servicoIds,
+            CancellationToken cancellationToken);
+
     }
 }

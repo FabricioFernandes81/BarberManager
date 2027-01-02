@@ -54,13 +54,15 @@ public sealed class CriarAgendamentoWhatsAppHandler
 
         // 3. Criar o comando tradicional.
 
+
         var criarAgendamentoCommand = new CriarAgendamentoCommand(
             ClienteId: resolucao.ClienteId,
             ProfissionalId: command.ProfissionalId,
-            ServicoId: command.ServicoId,
+            ServicoIds: new[] { command.ServicoId },
             DataHoraInicio: command.DataHoraInicio,
             Observacoes: command.Observacoes
         );
+
 
         // 4. Reutilizar o serviço compartilhado.
 

@@ -206,5 +206,37 @@ namespace Infrastructure.Repositories.Interfaces
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.EmpresaId == empresaId, cancellationToken);
         }
+
+
+
+        public async Task<List<Servico>> ObterServicosAsync(
+            Guid empresaId,
+            IReadOnlyCollection<Guid> servicoIds,
+            CancellationToken cancellationToken)
+        {
+            return await _context.Servicos
+                .AsNoTracking()
+                .Where(x =>
+                    x.EmpresaId == empresaId &&
+                    servicoIds.Contains(x.Id))
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<ProfissionalServicos>>
+            ObterVinculosProfissionalServicosAsync(
+                Guid empresaId,
+                Guid profissionalId,
+                IReadOnlyCollection<Guid> servicoIds,
+                CancellationToken cancellationToken)
+        {
+            return await _context.ProfissionalServicos
+                .AsNoTracking()
+                .Where(x =>
+                    x.EmpresaId == empresaId &&
+                    x.ProfissionalId == profissionalId &&
+                    servicoIds.Contains(x.ServicoId))
+                .ToListAsync(cancellationToken);
+        }
+
     }
 }

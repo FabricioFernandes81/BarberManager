@@ -86,12 +86,14 @@ public sealed class CriarAgendamentoPublicoHandler
         // 5. Montar o comando operacional exclusivamente
         // com os dados recuperados da autorização.
 
+
         var criarAgendamentoCommand = new CriarAgendamentoCommand(
             ClienteId: autorizacao.ClienteId,
             ProfissionalId: autorizacao.ProfissionalId,
-            ServicoId: autorizacao.ServicoId,
+            ServicoIds: new[] { autorizacao.ServicoId },
             DataHoraInicio: autorizacao.DataHoraInicio,
             Observacoes: command.Observacoes);
+
 
         // 6. Executar as regras operacionais existentes.
 
