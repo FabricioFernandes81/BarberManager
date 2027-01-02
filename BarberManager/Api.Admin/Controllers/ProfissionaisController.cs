@@ -155,5 +155,32 @@ namespace Api.Admin.Controllers
 
             return Ok(resultado);
         }
+
+
+        [HttpPut("{id:guid}/servicos")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GerenciarServicos(
+    [FromRoute] Guid id,
+    [FromBody] List<GerenciarServicosProfissionalDto> servicos,
+    CancellationToken cancellationToken)
+        {
+            var command = new GerenciarServicosProfissionalCommand(
+                id,
+                servicos);
+
+            await _dispatcher.Command<
+                GerenciarServicosProfissionalCommand,
+                bool>(
+                    command,
+                    cancellationToken);
+
+            return Ok(new
+            {
+                mensagem = "Serviços do profissional atualizados com sucesso."
+            });
+        }
     }
 }
