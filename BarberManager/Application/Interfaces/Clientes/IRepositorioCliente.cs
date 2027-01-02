@@ -51,5 +51,14 @@ CancellationToken cancellationToken = default);
     Guid clienteId,
     string cpf,
     CancellationToken cancellationToken = default);
+
+
+        Task<(List<Cliente> Clientes, int TotalRegistros)>
+    ListarPorEmpresaAsync(
+        Guid empresaId,
+        int pageNumber,
+        int pageSize,
+        string? searchTerm,
+        CancellationToken cancellationToken = default);
     }
 }

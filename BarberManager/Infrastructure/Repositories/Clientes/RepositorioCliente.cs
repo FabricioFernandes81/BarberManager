@@ -179,5 +179,46 @@ namespace Infrastructure.Repositories.Clientes
 
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
+
+        public async Task<(List<Cliente> Clientes, int TotalRegistros)>
+    ListarPorEmpresaAsync(
+        Guid empresaId,
+        int pageNumber,
+        int pageSize,
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+        {
+            var query = _dbContext.Clientes
+                .AsNoTracking()
+                .Where(c =>
+                    c.Ativo &&
+                    c.Empresas.Any(e =>
+                        e.EmpresaId == empresaId &&
+                        e.Ativo));
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var termo = searchTerm.Trim();
+
+                query = query.Where(c =>
+                    c.Nome.Contains(termo) ||
+                    (c.Sobrenome != null &&
+                     c.Sobrenome.Contains(termo)) ||
+                    (c.Cpf != null &&
+                     c.Cpf.Contains(termo)));
+            }
+
+            var totalRegistros = await query.CountAsync(
+                cancellationToken);
+
+            var clientes = await query
+                .OrderBy(c => c.Nome)
+                .ThenBy(c => c.Sobrenome)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return (clientes, totalRegistros);
+        }
     }
 }
