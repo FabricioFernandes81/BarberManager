@@ -58,7 +58,7 @@ public sealed class ObterDisponibilidadePublicaHandler
             return await _disponibilidadeService.ObterAsync(
                 empresaId.Value,
                 query.ProfissionalId,
-                query.ServicoId,
+                    new[] { query.ServicoId },
                 query.Data,
                 cancellationToken);
         }

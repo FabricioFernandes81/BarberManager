@@ -45,10 +45,10 @@ public sealed class ListarDisponibilidadeWhatsAppHandler
                 "Instância WhatsApp não encontrada ou inativa.");
 
         return await _disponibilidadeService.ObterAsync(
-            configuracao.EmpresaId,
-            query.ProfissionalId,
-            query.ServicoId,
-            query.Data,
-            cancellationToken);
+     configuracao.EmpresaId,
+     query.ProfissionalId,
+     new[] { query.ServicoId },
+     query.Data,
+     cancellationToken);
     }
 }

@@ -100,6 +100,77 @@ export async function cancelarAgendamento(agendamentoId, motivo = null) {
     });
 }
 
+export async function obterDisponibilidade({
+    profissionalId,
+    servicoIds,
+    data,
+    signal
+}) {
+    if (!profissionalId) {
+        throw new Error("Informe o profissional.");
+    }
+
+    if (!Array.isArray(servicoIds) || servicoIds.length === 0) {
+        throw new Error("Selecione ao menos um serviço.");
+    }
+
+    if (!data) {
+        throw new Error("Informe a data do agendamento.");
+    }
+
+    const params = new URLSearchParams();
+
+    params.set("profissionalId", profissionalId);
+
+    servicoIds.forEach(id => {
+        params.append("servicoIds", id);
+    });
+
+    params.set("data", data);
+
+    return apiAdminRequest(
+        `/api/Agenda/disponibilidade?${params.toString()}`,
+        {
+            method: "GET",
+            signal
+        }
+    );
+}
+
+export async function criarAgendamento({
+    clienteId,
+    profissionalId,
+    servicoIds,
+    dataHoraInicio,
+    observacoes = null
+}) {
+    if (!clienteId || !profissionalId) {
+        throw new Error("Cliente e profissional são obrigatórios.");
+    }
+
+    if (!Array.isArray(servicoIds) || servicoIds.length === 0) {
+        throw new Error("Selecione ao menos um serviço.");
+    }
+
+    if (!dataHoraInicio) {
+        throw new Error("Informe o horário do agendamento.");
+    }
+
+    return apiAdminRequest("/api/Agenda", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            clienteId,
+            profissionalId,
+            servicoIds,
+            dataHoraInicio,
+            observacoes
+        })
+    });
+}
+
 
 const AgendaService = {
     obterAgendaPeriodo,
@@ -107,7 +178,9 @@ const AgendaService = {
     confirmarAgendamento,
     iniciarAtendimento,
     concluirAtendimento,
-    cancelarAgendamento
+    cancelarAgendamento,
+    obterDisponibilidade,
+    criarAgendamento
 };
 
 export default AgendaService;
