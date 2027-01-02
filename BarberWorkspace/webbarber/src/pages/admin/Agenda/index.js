@@ -449,6 +449,10 @@ function AgendaPage() {
     // DADOS DERIVADOS
     // --------------------------------------------------
 
+    function abrirNovoAgendamento() {
+    navigate("/admin/agenda/novo");
+}
+
 function abrirDetalhesAgendamento(agendamentoId) {
     if (!agendamentoId) return;
 
@@ -861,6 +865,19 @@ function renderizarAgendaMensal() {
                         Acompanhe os horários e status dos atendimentos.
                     </p>
                 </div>
+
+                {(ehAdministrador || ehBarbeiro) && (
+    <button
+        type="button"
+        className="wb-agenda-btn-novo"
+        onClick={abrirNovoAgendamento}
+    >
+        <span className="material-symbols-rounded">
+            add
+        </span>
+        Novo agendamento
+    </button>
+)}
 
                 <button
                     type="button"

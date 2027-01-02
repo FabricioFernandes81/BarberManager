@@ -55,11 +55,14 @@ namespace Application.Operacional.Profissionais.Queries.Handlers
 
             var servicosDto = profissional.Servicos
                 .Select(ps => new ProfissionalServicoDto(
-                    ps.ServicoId, ps.Servico.Nome, ps.Servico.Valor,
+                    ps.ServicoId,
+                    ps.Servico.Nome,
+                    ps.Servico.Valor,
                     ps.ValorPersonalizado,
-                    ps.Servico.DuracaoMinutos, ps.DuracaoPersonalizada,
+                    ps.Servico.DuracaoMinutos,
+                    ps.DuracaoPersonalizada,
                     ps.Ativo.ToString()
-                    )).ToArray();
+                )).ToArray();
 
             return new ProfissionalDetalheDto(
                 profissional.Id,

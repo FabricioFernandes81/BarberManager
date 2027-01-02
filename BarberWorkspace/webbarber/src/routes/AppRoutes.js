@@ -17,7 +17,8 @@ import DashboardPage from "../pages/admin/Dashboard";
 import AgendaPage from "../pages/admin/Agenda";
 import DetalhesAgendamentoPage
     from "../pages/admin/Agenda/Detalhes";
-
+import NovoAgendamentoPage
+    from "../pages/admin/Agenda/NovoAgendamento";
 
 function AppRoutes() {
     return (
@@ -109,6 +110,11 @@ function AppRoutes() {
 <Route
     path="/admin/agenda/:id"
     element={<DetalhesAgendamentoPage />}
+/>
+
+<Route
+    path="/admin/agenda/novo"
+    element={<NovoAgendamentoPage />}
 />
  {/* Demais rotas administrativas */}
         <Route

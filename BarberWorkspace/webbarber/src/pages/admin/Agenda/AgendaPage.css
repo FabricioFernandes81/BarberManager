@@ -963,3 +963,22 @@
     outline: 2px solid #e0b85e;
     outline-offset: 2px;
 }
+
+
+.wb-agenda-btn-novo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid #c49a5a;
+    border-radius: 8px;
+    background: #c49a5a;
+    color: #171717;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wb-agenda-btn-novo:hover {
+    background: #e0b85e;
+}

@@ -178,10 +178,10 @@ namespace Infrastructure.Repositories
         // =====================================================
 
         public async Task<Profissional?> ObterPorIdAsync(
-            Guid empresaId,
-            Guid profissionalId,
-            CancellationToken cancellationToken,
-            bool rastrearAlteracoes = false)
+    Guid empresaId,
+    Guid profissionalId,
+    CancellationToken cancellationToken,
+    bool rastrearAlteracoes = false)
         {
             IQueryable<Profissional> query =
                 _context.Profissionais
@@ -196,7 +196,8 @@ namespace Infrastructure.Repositories
 
             return await query
                 .Include(p => p.Servicos)
-                .AsSingleQuery()
+                    .ThenInclude(ps => ps.Servico)
+                .AsSplitQuery()
                 .SingleOrDefaultAsync(cancellationToken);
         }
 
