@@ -97,65 +97,92 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
                 "Profissional não encontrado ou inativo.");
         }
 
-        // 6. Validar o serviço.
+        /// 6. Validar os identificadores dos serviços.
 
-        var servico = await _repositorio.ObterServicoAsync(
+        if (command.ServicoIds is null ||
+            command.ServicoIds.Count == 0 ||
+            command.ServicoIds.Any(id => id == Guid.Empty))
+        {
+            throw Erro("Informe ao menos um serviço válido.");
+        }
+
+        if (command.ServicoIds.Distinct().Count() != command.ServicoIds.Count)
+        {
+            throw Erro("Não é permitido informar serviços duplicados.");
+        }
+
+        // 7. Consultar e validar os serviços.
+
+        var servicos = await _repositorio.ObterServicosAsync(
             empresaId,
-            command.ServicoId,
+            command.ServicoIds,
             cancellationToken);
 
-        if (servico is null ||
-            servico.Ativo != StatusGeral.Ativo)
+        if (servicos.Count != command.ServicoIds.Count ||
+            servicos.Any(s => s.Ativo != StatusGeral.Ativo))
         {
-            throw Erro("Serviço não encontrado ou inativo.");
+            throw Erro("Um ou mais serviços não foram encontrados ou estão inativos.");
         }
 
-        // 7. Validar o vínculo entre profissional e serviço.
+        // 8. Validar os vínculos do profissional com todos os serviços.
 
-        var vinculo =
-            await _repositorio.ObterVinculoProfissionalServicoAsync(
-                empresaId,
-                command.ProfissionalId,
-                command.ServicoId,
-                cancellationToken);
+        var vinculos = await _repositorio.ObterVinculosProfissionalServicosAsync(
+            empresaId,
+            command.ProfissionalId,
+            command.ServicoIds,
+            cancellationToken);
 
-        if (vinculo is null /* || !vinculo.Ativo */)
-        {
-            throw Erro(
-                "O profissional não está habilitado para esse serviço.");
-        }
-
-        // 8. Determinar duração, valor e intervalo do serviço.
-
-        var duracao = vinculo.DuracaoPersonalizada
-            ?? servico.DuracaoMinutos;
-
-        var valor = vinculo.ValorPersonalizado
-            ?? servico.Valor;
-
-        var intervalo = servico.IntervaloMinutos;
-
-        if (duracao <= 0 || intervalo < 0 || valor < 0)
+        if (vinculos.Count != command.ServicoIds.Count)
         {
             throw Erro(
-                "O serviço possui duração, intervalo ou valor inválido.");
+                "O profissional não está habilitado para um ou mais serviços.");
         }
+
+        var servicosSelecionados = command.ServicoIds
+            .Select(id =>
+            {
+                var servico = servicos.Single(s => s.Id == id);
+
+                var vinculo = vinculos.Single(v => v.ServicoId == id);
+
+                var duracao = vinculo.DuracaoPersonalizada
+                    ?? servico.DuracaoMinutos;
+
+                var valor = vinculo.ValorPersonalizado
+                    ?? servico.Valor;
+
+                var intervalo = servico.IntervaloMinutos;
+
+                if (duracao <= 0 || intervalo < 0 || valor < 0)
+                {
+                    throw Erro(
+                        $"O serviço '{servico.Nome}' possui duração, intervalo ou valor inválido.");
+                }
+
+                return (
+                    Servico: servico,
+                    Duracao: duracao,
+                    Valor: valor,
+                    Intervalo: intervalo
+                );
+            })
+            .ToList();
+
+        // 9. Calcular os valores consolidados.
+
+        var duracao = servicosSelecionados.Sum(x => x.Duracao);
+
+        var valor = servicosSelecionados.Sum(x => x.Valor);
+
+        var intervalo = servicosSelecionados.Sum(x => x.Intervalo);
 
         var fim = inicio.AddMinutes(duracao);
+
         var fimOcupacao = fim.AddMinutes(intervalo);
 
-        // 9. Impedir que o agendamento ultrapasse a meia-noite.
-
-        if (DateOnly.FromDateTime(fimOcupacao.DateTime) != data)
-        {
-            throw Erro(
-                "O agendamento não pode ultrapassar o dia de atendimento.");
-        }
-
-        var horaInicio = TimeOnly.FromDateTime(inicio.DateTime);
-
-        var horaFimOcupacao =
-            TimeOnly.FromDateTime(fimOcupacao.DateTime);
+        var servicoNomes = string.Join(
+            ", ",
+            servicosSelecionados.Select(x => x.Servico.Nome));
 
         // 10. Obter os horários de funcionamento e a jornada.
 
@@ -385,15 +412,18 @@ public sealed class CriarAgendamentoService : ICriarAgendamentoService
         // 19. Retornar o resultado.
 
         return new CriarAgendamentoDto(
-            agendamento.Id,
-            agendamento.ClienteId,
-            agendamento.ProfissionalId,
-            servico.Id,
-            agendamento.DataHoraInicio,
-            agendamento.DataHoraFim,
-            agendamento.Observacoes,
-            agendamento.ValorTotal,
-            agendamento.Status.ToString());
+           agendamento.Id,
+           agendamento.ClienteId,
+           agendamento.ProfissionalId,
+           agendamento.Servicos
+               .OrderBy(s => s.Ordem)
+               .Select(s => s.ServicoId)
+               .ToList(),
+           agendamento.DataHoraInicio,
+           agendamento.DataHoraFim,
+           agendamento.Observacoes,
+           agendamento.ValorTotal,
+           agendamento.Status.ToString());
     }
 
     private static bool EstaDentroDoHorarioComTolerancia(
