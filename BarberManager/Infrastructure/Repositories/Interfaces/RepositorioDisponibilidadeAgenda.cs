@@ -133,5 +133,36 @@ namespace Infrastructure.Repositories.Interfaces
                 .ThenBy(x => x.HoraInicio)
                 .ToListAsync(cancellationToken);
         }
+
+
+        public async Task<List<Servico>> ObterServicosAsync(
+    Guid empresaId,
+    IReadOnlyCollection<Guid> servicoIds,
+    CancellationToken cancellationToken)
+        {
+            return await _dbContext.Servicos
+                .AsNoTracking()
+                .Where(x =>
+                    x.EmpresaId == empresaId &&
+                    servicoIds.Contains(x.Id))
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<ProfissionalServicos>>
+            ObterVinculosProfissionalServicosAsync(
+                Guid empresaId,
+                Guid profissionalId,
+                IReadOnlyCollection<Guid> servicoIds,
+                CancellationToken cancellationToken)
+        {
+            return await _dbContext.ProfissionalServicos
+                .AsNoTracking()
+                .Where(x =>
+                    x.EmpresaId == empresaId &&
+                    x.ProfissionalId == profissionalId &&
+                    servicoIds.Contains(x.ServicoId) &&
+                    x.Ativo == StatusGeral.Ativo)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

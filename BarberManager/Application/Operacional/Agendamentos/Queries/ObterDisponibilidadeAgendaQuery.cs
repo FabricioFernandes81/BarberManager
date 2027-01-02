@@ -1,13 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Application.Operacional.Agendamentos.Queries;
 
-namespace Application.Operacional.Agendamentos.Queries
-{
-    public sealed record ObterDisponibilidadeAgendaQuery(
+public sealed record ObterDisponibilidadeAgendaQuery(
     Guid ProfissionalId,
-    Guid ServicoId,
+    IReadOnlyCollection<Guid> ServicoIds,
     DateOnly Data);
-}

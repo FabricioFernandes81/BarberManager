@@ -7,7 +7,7 @@ public interface IDisponibilidadeAgendaService
     Task<DisponibilidadeAgendaDto> ObterAsync(
         Guid empresaId,
         Guid profissionalId,
-        Guid servicoId,
+        IReadOnlyCollection<Guid> servicoIds,
         DateOnly data,
         CancellationToken cancellationToken);
 }
