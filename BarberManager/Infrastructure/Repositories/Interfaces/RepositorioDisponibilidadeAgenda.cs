@@ -29,15 +29,23 @@ namespace Infrastructure.Repositories.Interfaces
                 && x.Data == data && x.Ativo, cancellationToken);
         }
 
-        public async Task<List<Agendamento>> ObterAgendamentosAsync(Guid empresaId, Guid profissionalId, DateTimeOffset inicio, DateTimeOffset fim, CancellationToken cancellationToken)
+        public async Task<List<Agendamento>> ObterAgendamentosAsync(
+    Guid empresaId,
+    Guid profissionalId,
+    DateTimeOffset inicio,
+    DateTimeOffset fim,
+    CancellationToken cancellationToken)
         {
             return await _dbContext.Agendamentos
-                 .AsNoTracking()
-                 .Where(x => x.EmpresaId == empresaId &&
-                 x.ProfissionalId == profissionalId &&
-                 x.DataHoraInicio < fim &&
-                 x.DataHoraFim > inicio)
-                 .ToListAsync(cancellationToken);
+                .AsNoTracking()
+                .Include(x => x.Servicos)
+                    .ThenInclude(x => x.Servico)
+                .Where(x =>
+                    x.EmpresaId == empresaId &&
+                    x.ProfissionalId == profissionalId &&
+                    x.DataHoraInicio < fim &&
+                    x.DataHoraFim > inicio)
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<List<BloqueioAgenda>> ObterBloqueiosAsync(Guid empresaId, Guid profissionalId, DateTimeOffset inicio, DateTimeOffset fim, CancellationToken cancellationToken)

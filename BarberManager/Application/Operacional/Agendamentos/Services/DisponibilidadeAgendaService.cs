@@ -19,17 +19,42 @@ public sealed class DisponibilidadeAgendaService
     public async Task<DisponibilidadeAgendaDto> ObterAsync(
         Guid empresaId,
         Guid profissionalId,
-        Guid servicoId,
+        IReadOnlyCollection<Guid> servicoIds,
         DateOnly data,
         CancellationToken cancellationToken)
     {
+        // 1. Validar os identificadores.
+
         if (empresaId == Guid.Empty ||
-            profissionalId == Guid.Empty ||
-            servicoId == Guid.Empty)
+            profissionalId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Empresa, profissional e serviço devem ser informados.");
+                "Empresa e profissional devem ser informados.");
         }
+
+        if (servicoIds is null ||
+            servicoIds.Count == 0 ||
+            servicoIds.Any(id => id == Guid.Empty))
+        {
+            throw new ArgumentException(
+                "Informe ao menos um serviço válido.");
+        }
+
+        if (servicoIds.Distinct().Count() != servicoIds.Count)
+        {
+            throw new ArgumentException(
+                "Não é permitido informar serviços duplicados.");
+        }
+
+        // 2. Validar a data.
+
+        if (data < DateOnly.FromDateTime(DateTime.Today))
+        {
+            throw new ArgumentException(
+                "Não é possível consultar disponibilidade em uma data passada.");
+        }
+
+        // 3. Validar o profissional.
 
         var profissional = await _repositorio.ObterProfissionalAsync(
             empresaId,
@@ -45,38 +70,77 @@ public sealed class DisponibilidadeAgendaService
                 "Profissional inexistente ou indisponível para agendamento online.");
         }
 
-        var servico = await _repositorio.ObterServicoAsync(
+        // 4. Consultar e validar todos os serviços.
+
+        var servicos = await _repositorio.ObterServicosAsync(
             empresaId,
-            servicoId,
+            servicoIds,
             cancellationToken);
 
-        if (servico is null ||
-            servico.Ativo != StatusGeral.Ativo ||
-            !servico.PermiteAgendamentoOnline)
+        if (servicos.Count != servicoIds.Count ||
+            servicos.Any(s =>
+                s.Ativo != StatusGeral.Ativo ||
+                !s.PermiteAgendamentoOnline))
         {
             throw new InvalidOperationException(
-                "Serviço inexistente ou indisponível para agendamento online.");
+                "Um ou mais serviços são inexistentes, inativos ou indisponíveis para agendamento online.");
         }
 
-        var vinculo =
-            await _repositorio.ObterVinculoProfissionalServicoAsync(
+        // 5. Validar os vínculos do profissional.
+
+        var vinculos =
+            await _repositorio.ObterVinculosProfissionalServicosAsync(
                 empresaId,
                 profissionalId,
-                servicoId,
+                servicoIds,
                 cancellationToken);
 
-        if (vinculo is null ||
-            vinculo.Ativo != StatusGeral.Ativo)
+        if (vinculos.Count != servicoIds.Count)
         {
             throw new InvalidOperationException(
-                "O profissional não está habilitado para executar esse serviço.");
+                "O profissional não está habilitado para executar um ou mais serviços.");
         }
 
-        if (data < DateOnly.FromDateTime(DateTime.Today))
-        {
-            throw new ArgumentException(
-                "Não é possível consultar disponibilidade em uma data passada.");
-        }
+        // 6. Montar a sequência dos serviços.
+
+        var servicosSelecionados = servicoIds
+            .Select(id =>
+            {
+                var servico = servicos.Single(s => s.Id == id);
+
+                var vinculo = vinculos.Single(v => v.ServicoId == id);
+
+                var duracao = vinculo.DuracaoPersonalizada
+                    ?? servico.DuracaoMinutos;
+
+                var intervalo = servico.IntervaloMinutos;
+
+                if (duracao <= 0 || intervalo < 0)
+                {
+                    throw new InvalidOperationException(
+                        $"O serviço '{servico.Nome}' possui duração ou intervalo inválido.");
+                }
+
+                return (
+                    Servico: servico,
+                    Duracao: duracao,
+                    Intervalo: intervalo
+                );
+            })
+            .ToList();
+
+        // 7. Calcular a duração e ocupação total.
+
+        var duracaoTotal =
+            servicosSelecionados.Sum(x => x.Duracao);
+
+        var intervaloTotal =
+            servicosSelecionados.Sum(x => x.Intervalo);
+
+        var ocupacaoTotal =
+            duracaoTotal + intervaloTotal;
+
+        // 8. Montar os limites do dia.
 
         var inicioDiaLocal = data.ToDateTime(TimeOnly.MinValue);
         var fimDiaLocal = data.AddDays(1).ToDateTime(TimeOnly.MinValue);
@@ -85,6 +149,8 @@ public sealed class DisponibilidadeAgendaService
         var fimDia = CriarDataHoraLocal(fimDiaLocal);
 
         var diaSemana = data.DayOfWeek;
+
+        // 9. Consultar funcionamento e jornada.
 
         var funcionamento = await _repositorio.ObterFuncionamentoAsync(
             empresaId,
@@ -106,9 +172,11 @@ public sealed class DisponibilidadeAgendaService
         {
             return ResultadoVazio(
                 profissionalId,
-                servicoId,
+                servicoIds,
                 data);
         }
+
+        // 10. Consultar bloqueios e agendamentos existentes.
 
         var bloqueios = await _repositorio.ObterBloqueiosAsync(
             empresaId,
@@ -124,16 +192,7 @@ public sealed class DisponibilidadeAgendaService
             fimDia,
             cancellationToken);
 
-        var duracao = vinculo.DuracaoPersonalizada
-            ?? servico.DuracaoMinutos;
-
-        var intervalo = servico.IntervaloMinutos;
-
-        if (duracao <= 0 || intervalo < 0)
-        {
-            throw new InvalidOperationException(
-                "A duração ou o intervalo configurado para o serviço é inválido.");
-        }
+        // 11. Obter tolerância de encerramento.
 
         var configuracaoEmpresa =
             await _repositorio.ObterConfiguracaoAgendaEmpresaAsync(
@@ -147,11 +206,13 @@ public sealed class DisponibilidadeAgendaService
             profissional.ToleranciaEncerramentoMinutos
             ?? toleranciaEmpresa;
 
-        if (toleranciaMinutos < 0)
+        if (toleranciaEmpresa < 0 || toleranciaMinutos < 0)
         {
             throw new InvalidOperationException(
                 "A tolerância de encerramento não pode ser negativa.");
         }
+
+        // 12. Gerar horários possíveis.
 
         const int passoMinutos = 30;
 
@@ -185,24 +246,37 @@ public sealed class DisponibilidadeAgendaService
                     24 * 60);
 
                 for (var minuto = inicioMinutos;
-                     minuto + duracao + intervalo <= limiteEncerramentoMinutos;
+                     minuto + ocupacaoTotal <= limiteEncerramentoMinutos;
                      minuto += passoMinutos)
                 {
                     var hora = TimeOnly.MinValue.AddMinutes(minuto);
 
                     var inicioSlotLocal = data.ToDateTime(hora);
-                    var fimSlotLocal = inicioSlotLocal.AddMinutes(duracao);
 
-                    var inicioSlot = CriarDataHoraLocal(inicioSlotLocal);
-                    var fimSlot = CriarDataHoraLocal(fimSlotLocal);
+                    var fimSlotLocal =
+                        inicioSlotLocal.AddMinutes(duracaoTotal);
 
-                    var fimOcupacao = fimSlot.AddMinutes(intervalo);
+                    var fimOcupacaoLocal =
+                        inicioSlotLocal.AddMinutes(ocupacaoTotal);
 
-                    if (DateOnly.FromDateTime(
-                        fimOcupacao.DateTime) != data)
-                    {
+                    if (DateOnly.FromDateTime(fimOcupacaoLocal) != data)
                         continue;
-                    }
+
+                    var inicioSlot =
+                        CriarDataHoraLocal(inicioSlotLocal);
+
+                    var fimSlot =
+                        CriarDataHoraLocal(fimSlotLocal);
+
+                    var fimOcupacao =
+                        CriarDataHoraLocal(fimOcupacaoLocal);
+
+                    // 13. Impedir horários no passado.
+
+                    if (inicioSlot <= DateTimeOffset.Now)
+                        continue;
+
+                    // 14. Validar bloqueios.
 
                     var bloqueado = bloqueios.Any(b =>
                         b.Ativo &&
@@ -211,11 +285,26 @@ public sealed class DisponibilidadeAgendaService
                         inicioSlot < b.DataHoraFim &&
                         fimOcupacao > b.DataHoraInicio);
 
+                    // 15. Validar conflitos com agendamentos.
+
                     var ocupado = agendamentos.Any(a =>
-                        a.Status != StatusAgendamento.Cancelado &&
-                        a.Status != StatusAgendamento.NaoCompareceu &&
-                        inicioSlot < a.DataHoraFim &&
-                        fimOcupacao > a.DataHoraInicio);
+                    {
+                        if (a.Status == StatusAgendamento.Cancelado ||
+                            a.Status == StatusAgendamento.NaoCompareceu)
+                        {
+                            return false;
+                        }
+
+                        var intervaloExistente =
+                            a.Servicos?.Sum(s =>
+                                s.Servico?.IntervaloMinutos ?? 0) ?? 0;
+
+                        var fimOcupacaoExistente =
+                            a.DataHoraFim.AddMinutes(intervaloExistente);
+
+                        return inicioSlot < fimOcupacaoExistente &&
+                               fimOcupacao > a.DataHoraInicio;
+                    });
 
                     if (!bloqueado && !ocupado)
                     {
@@ -229,9 +318,11 @@ public sealed class DisponibilidadeAgendaService
             }
         }
 
+        // 16. Retornar disponibilidade.
+
         return new DisponibilidadeAgendaDto(
             profissionalId,
-            servicoId,
+            servicoIds.ToArray(),
             data,
             horarios
                 .DistinctBy(x => x.DataHoraInicio)
@@ -255,12 +346,12 @@ public sealed class DisponibilidadeAgendaService
 
     private static DisponibilidadeAgendaDto ResultadoVazio(
         Guid profissionalId,
-        Guid servicoId,
+        IReadOnlyCollection<Guid> servicoIds,
         DateOnly data)
     {
         return new DisponibilidadeAgendaDto(
             profissionalId,
-            servicoId,
+            servicoIds.ToArray(),
             data,
             Array.Empty<HorarioDisponivelDto>());
     }

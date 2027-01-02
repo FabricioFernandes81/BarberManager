@@ -27,15 +27,15 @@ namespace Api.Admin.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<DisponibilidadeAgendaDto>>
-       ObterDisponibilidade(
-           [FromQuery] Guid profissionalId,
-           [FromQuery] Guid servicoId,
-           [FromQuery] DateOnly data,
-           CancellationToken cancellationToken)
+    ObterDisponibilidade(
+        [FromQuery] Guid profissionalId,
+        [FromQuery] List<Guid> servicoIds,
+        [FromQuery] DateOnly data,
+        CancellationToken cancellationToken)
         {
             var query = new ObterDisponibilidadeAgendaQuery(
                 profissionalId,
-                servicoId,
+                servicoIds,
                 data);
 
             var resultado =

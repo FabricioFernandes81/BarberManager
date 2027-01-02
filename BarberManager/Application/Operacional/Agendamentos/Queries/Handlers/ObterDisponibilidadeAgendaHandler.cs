@@ -33,10 +33,10 @@ public sealed class ObterDisponibilidadeAgendaHandler
         }
 
         return await _service.ObterAsync(
-            _tenantContext.EmpresaId,
-            query.ProfissionalId,
-            query.ServicoId,
-            query.Data,
-            cancellationToken);
+     _tenantContext.EmpresaId,
+     query.ProfissionalId,
+     query.ServicoIds,
+     query.Data,
+     cancellationToken);
     }
 }
